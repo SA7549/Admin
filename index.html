@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ADMIN_KING</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 40px 15px 20px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #0a2a5e 0%, #050b18 70%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+    .box {
+      background: linear-gradient(145deg, #0d1b33, #081122);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 32px 26px;
+      max-width: 430px;
+      width: 100%;
+      margin: auto;
+      border-radius: 16px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(14, 165, 233, 0.15);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 26px;
+      letter-spacing: 0.5px;
+      color: #f8fafc;
+    }
+    .creator-banner {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #2563eb, #06b6d4);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    #friendName {
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .captcha-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+    }
+    #captchaQuestion {
+      display: block;
+      font-weight: bold;
+      font-size: 15px;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 12px 20px;
+      font-size: 16px;
+      margin-top: 16px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s, filter 0.2s;
+    }
+    button:hover {
+      filter: brightness(1.1);
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 16px;
+      min-height: 24px;
+      line-height: 1.4;
+    }
+    footer {
+      padding: 16px;
+      color: #94a3b8;
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 1.5px;
+    }
+    footer span {
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Enter Your Name</h2>
+    <div class="creator-banner">@SHIVANAND ARYAN</div>
+
+    <input
+      type="text"
+      id="friendName"
+      placeholder="EX: RAM KUMAR"
+      oninput="this.value = this.value.toUpperCase()"
+    >
+
+    <div class="captcha-box">
+      <span id="captchaQuestion"></span>
+      <input
+        type="number"
+        id="captchaInput"
+        placeholder="Enter captcha answer"
+      >
+    </div>
+
+    <button id="enterBtn" type="button" onclick="showSecret()">Enter</button>
+    <div id="result"></div>
+  </div>
+
+  <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
+
+  <script>
+    const allowedFriends = [
+      "GOPESH KUMAR",
+      "MD WHALIDUL ISLAM",
+      "SATYAM KUMAR",
+      "ANSHU KUMAR",
+      "DILKHUSH KUMAR",
+      "SHIVRAJ"
+    ];
+
+    let num1 = 0;
+    let num2 = 0;
+
+    function generateCaptcha() {
+      num1 = Math.floor(Math.random() * 9) + 1;
+      num2 = Math.floor(Math.random() * 9) + 1;
+      document.getElementById("captchaQuestion").innerText = "Captcha: " + num1 + " + " + num2 + " = ?";
+      document.getElementById("captchaInput").value = "";
+    }
+
+    function showSecret() {
+      const nameInput = document.getElementById("friendName");
+      const captchaField = document.getElementById("captchaInput");
+      const name = nameInput.value.trim();
+      const rawCaptcha = captchaField.value.trim();
+      const userAnswer = Number(rawCaptcha);
+      const mySecret = "SA@2580";
+      const resultBox = document.getElementById("result");
+
+      if (name === "") {
+        resultBox.style.color = "#ff6b6b";
+        resultBox.innerText = "Please enter your name in CAPITAL letters.";
+        return;
+      }
+
+      if (rawCaptcha === "" || userAnswer !== num1 + num2) {
+        resultBox.style.color = "#ff6b6b";
+        resultBox.innerText = "INCORRECT CAPTHA. PLEASE TRY AGAIN.";
+        generateCaptcha();
+        captchaField.focus();
+        return;
+      }
+
+      if (allowedFriends.includes(name)) {
+        resultBox.style.color = "#4cd964";
+        resultBox.innerText = "WELCOME, " + name + " YOUR ACCESS PASWORD: " + mySecret;
+      } else {
+        resultBox.style.color = "#ff6b6b";
+        resultBox.innerText = "NOT RESULT FOUND IN ADMIN DATA.";
+      }
+
+      generateCaptcha();
+    }
+
+    document.getElementById("friendName").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        document.getElementById("captchaInput").focus();
+      }
+    });
+
+    document.getElementById("captchaInput").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        showSecret();
+      }
+    });
+
+    generateCaptcha();
+  </script>
+</body>
+</html>
