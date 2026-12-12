@@ -25,22 +25,21 @@
       max-width: 920px;
       margin: auto;
     }
-    .login-card {
-      max-width: 420px;
-      margin: auto;
-      background: linear-gradient(155deg, #0e1d38, #071020);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 26px 20px;
-      border-radius: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-      text-align: center;
-    }
+    .login-card,
     .dashboard-card {
       background: linear-gradient(155deg, #0e1d38, #071020);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 24px 18px;
       border-radius: 16px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+    .login-card {
+      max-width: 420px;
+      margin: auto;
+      padding: 26px 20px;
+      text-align: center;
+    }
+    .dashboard-card {
+      padding: 24px 18px;
     }
     .header-center {
       text-align: center;
@@ -72,8 +71,9 @@
       gap: 12px;
       margin-top: 16px;
     }
-    input[type="text"],
-    input[type="password"] {
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
       width: 100%;
       padding: 12px 14px;
       border-radius: 8px;
@@ -226,25 +226,23 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- Admin Login Screen -->
     <div id="adminLoginBox" class="login-card">
       <div class="badge">@SHIVANAND ARYAN</div>
-      <h2>Owner History Login</h2>
-      <p class="sub-text">Enter your admin username and password to view records.</p>
+      <h2>Secure Admin Login</h2>
+      <p class="sub-text">Sign in with your Firebase admin email and password.</p>
       <div class="form-stack">
-        <input type="text" id="adminUserInput" placeholder="Admin Username" autocomplete="username">
+        <input type="email" id="adminEmailInput" placeholder="Admin Email" autocomplete="username">
         <input type="password" id="adminPassInput" placeholder="Admin Password" autocomplete="current-password">
-        <button class="primary-btn" type="button" onclick="verifyAdminLogin()">Unlock History</button>
+        <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Sign In & Unlock</button>
       </div>
       <div id="authError"></div>
     </div>
 
-    <!-- Protected Admin History Dashboard -->
     <div id="adminDashboard" class="dashboard-card" style="display: none;">
       <div class="header-center">
         <div class="badge">@SHIVANAND ARYAN</div>
         <h2>Admin Activity & Test History</h2>
-        <p class="sub-text">Live records from Firebase Realtime Database</p>
+        <p class="sub-text">Protected live records from Firebase Realtime Database</p>
       </div>
 
       <div class="stats-grid">
@@ -272,7 +270,7 @@
         <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Logins</button>
         <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submissions</button>
         <button class="filter-btn" onclick="loadHistoryData()">Refresh</button>
-        <button class="filter-btn" onclick="lockAdminHistory()">Lock</button>
+        <button class="filter-btn" onclick="lockAdminHistory()">Sign Out</button>
       </div>
 
       <div class="table-wrap">
@@ -284,11 +282,11 @@
   <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
 
   <script>
-    // YAHAN SE APNA USERNAME AUR STRONG PASSWORD BADAL SAKTE HAIN:
-    const ADMIN_USERNAME = "SHIVAM_KING_SING";
-    const ADMIN_PASSWORD = "SHIVAM_KING_SING_3085";
+    const FIREBASE_WEB_API_KEY = "AIzaSyC9kcdjI1DUGCKZP_T40X-69J1xNBbHM88";
+    const FIREBASE_APP_ID = "1:291513529654:web:1cebfc0ee09026f322ef97";
+    const FIREBASE_DB_BASE = "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-    const FIREBASE_HISTORY_URL = "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app/history.json";
+    let adminIdToken = "";
     let allEntries = [];
     let currentFilter = "ALL";
 
@@ -313,23 +311,54 @@
       });
     }
 
-    function verifyAdminLogin() {
-      const userVal = (document.getElementById("adminUserInput").value || "").trim();
-      const passVal = document.getElementById("adminPassInput").value || "";
+    async function signInAdmin() {
+      const email = (document.getElementById("adminEmailInput").value || "").trim();
+      const password = document.getElementById("adminPassInput").value || "";
       const errEl = document.getElementById("authError");
+      const btn = document.getElementById("loginBtn");
 
-      if (userVal === ADMIN_USERNAME && passVal === ADMIN_PASSWORD) {
+      if (!email || !password) {
+        errEl.innerText = "Please enter both email and password.";
+        return;
+      }
+
+      btn.disabled = true;
+      errEl.innerText = "Signing in...";
+
+      try {
+        const res = await fetch(
+          "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" +
+            encodeURIComponent(FIREBASE_WEB_API_KEY),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: email,
+              password: password,
+              returnSecureToken: true
+            })
+          }
+        );
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          throw new Error(data.error?.message || "Authentication failed");
+        }
+
+        adminIdToken = data.idToken;
         errEl.innerText = "";
         document.getElementById("adminLoginBox").style.display = "none";
         document.getElementById("adminDashboard").style.display = "block";
-        loadHistoryData();
-      } else {
-        errEl.innerText = "Invalid username or password.";
+        await loadHistoryData();
+      } catch (err) {
+        errEl.innerText = "Login failed: check email or password.";
+      } finally {
+        btn.disabled = false;
       }
     }
 
     function lockAdminHistory() {
-      document.getElementById("adminUserInput").value = "";
+      adminIdToken = "";
+      allEntries = [];
       document.getElementById("adminPassInput").value = "";
       document.getElementById("authError").innerText = "";
       document.getElementById("adminDashboard").style.display = "none";
@@ -405,10 +434,20 @@
     }
 
     async function loadHistoryData() {
+      if (!adminIdToken) {
+        lockAdminHistory();
+        return;
+      }
       const container = document.getElementById("historyContent");
       container.innerHTML = "<div class='empty-msg'>Loading history...</div>";
       try {
-        const res = await fetch(FIREBASE_HISTORY_URL);
+        const url = FIREBASE_DB_BASE + "/history.json?auth=" + encodeURIComponent(adminIdToken);
+        const res = await fetch(url);
+        if (res.status === 401) {
+          lockAdminHistory();
+          document.getElementById("authError").innerText = "Session expired. Please sign in again.";
+          return;
+        }
         const data = await res.json();
         if (!data) {
           allEntries = [];
@@ -426,7 +465,7 @@
       }
     }
 
-    document.getElementById("adminUserInput").addEventListener("keydown", function (e) {
+    document.getElementById("adminEmailInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
         document.getElementById("adminPassInput").focus();
@@ -436,7 +475,7 @@
     document.getElementById("adminPassInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
-        verifyAdminLogin();
+        signInAdmin();
       }
     });
 
