@@ -308,6 +308,8 @@
     const STORAGE_PREFIX = "shivanand_class10_math_50mcq_user_";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
     const REPORTS_STORE_KEY = "shivanand_class10_math_saved_reports_v1";
+    const FIREBASE_DB_URL = "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const HISTORY_QUEUE_KEY = "shivanand_firebase_history_queue_v1";
 
     const baseQuestions = [
       { topic: "Real Numbers", q: "What is the HCF of 12 and 18?", options: ["3", "6", "9", "12"], answer: 1 },
@@ -391,6 +393,69 @@
     let selectedOption = null;
     let timerInterval = null;
 
+    function readHistoryQueue() {
+      try {
+        const raw = localStorage.getItem(HISTORY_QUEUE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeHistoryQueue(list) {
+      try {
+        localStorage.setItem(HISTORY_QUEUE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    async function postSingleEntry(entry) {
+      const endpoint = FIREBASE_DB_URL.replace(/\/+$/, "") + "/history.json";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      });
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status);
+      }
+    }
+
+    async function flushHistoryQueue() {
+      const queue = readHistoryQueue();
+      if (!queue.length) return;
+      const remaining = [];
+      for (let i = 0; i < queue.length; i++) {
+        try {
+          await postSingleEntry(queue[i]);
+        } catch (e) {
+          remaining.push(queue[i]);
+        }
+      }
+      writeHistoryQueue(remaining);
+    }
+
+    function recordAdminHistory(eventName, extraData) {
+      const payload = Object.assign(
+        {
+          timestamp: new Date().toISOString(),
+          page: "Admin/Test1/index.html",
+          event: eventName,
+          studentName: state.studentName || ""
+        },
+        extraData || {}
+      );
+
+      postSingleEntry(payload)
+        .then(() => {
+          flushHistoryQueue();
+        })
+        .catch(() => {
+          const q = readHistoryQueue();
+          q.push(payload);
+          writeHistoryQueue(q);
+        });
+    }
+
     function formatTime(sec) {
       const m = Math.floor(sec / 60).toString().padStart(2, "0");
       const s = (sec % 60).toString().padStart(2, "0");
@@ -457,6 +522,10 @@
       }
 
       saveState();
+      recordAdminHistory("LOGIN", {
+        resumedExisting: Boolean(existingState),
+        completedBefore: Boolean(state.completed)
+      });
       enterQuizView();
     }
 
@@ -465,7 +534,7 @@
       document.getElementById("resultArea").style.display = "none";
 
       if (state.completed) {
-        showResult();
+        showResult(false);
         return;
       }
 
@@ -588,12 +657,12 @@
         saveState();
         loadQuestion();
       } else {
-        showResult();
+        showResult(true);
       }
     }
 
     function finishEarly() {
-      showResult();
+      showResult(true);
     }
 
     function saveStudentReport(reportId, reportData) {
@@ -628,7 +697,8 @@
       qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&data=" + encodeURIComponent(reportUrl);
     }
 
-    function showResult() {
+    function showResult(shouldLogSubmit = true) {
+      const wasAlreadyCompleted = Boolean(state.completed);
       state.completed = true;
       clearInterval(timerInterval);
       saveState();
@@ -656,6 +726,18 @@
       const reportId = cleanNameSlug + "_" + state.correctCount + "_" + state.wrongCount + "_" + state.elapsedSeconds;
 
       saveStudentReport(reportId, reportPayload);
+
+      if (shouldLogSubmit && !wasAlreadyCompleted) {
+        recordAdminHistory("SUBMIT", {
+          right: reportPayload.right,
+          wrong: reportPayload.wrong,
+          total: reportPayload.total,
+          attempted: reportPayload.attempted,
+          accuracy: reportPayload.accuracy,
+          time: reportPayload.time,
+          reportId: reportId
+        });
+      }
 
       const encodedData = encodeReportData(reportPayload);
       const qrReportUrl =
@@ -715,6 +797,7 @@
       document.getElementById("quizArea").style.display = "none";
       document.getElementById("resultArea").style.display = "none";
       document.getElementById("loginArea").style.display = "block";
+      flushHistoryQueue();
     }
 
     document.getElementById("studentNameInput").addEventListener("keydown", function (e) {
