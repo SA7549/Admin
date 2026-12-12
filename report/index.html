@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Card | @SHIVANAND ARYAN</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 24px 14px 16px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #0b2e66 0%, #050b18 72%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: linear-gradient(155deg, #0e1d38, #071020);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 26px 20px;
+      max-width: 520px;
+      width: 100%;
+      margin: auto;
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #2563eb, #06b6d4);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 1.2px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: #0b1324;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      text-align: left;
+      font-size: 14.5px;
+    }
+    .report-table th,
+    .report-table td {
+      padding: 11px 13px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .report-table tr:last-child td {
+      border-bottom: none;
+    }
+    .report-table th {
+      color: #7dd3fc;
+      font-weight: 700;
+      width: 48%;
+      background: rgba(14, 165, 233, 0.08);
+    }
+    .report-table td {
+      color: #f8fafc;
+      font-weight: 700;
+    }
+    .locked-msg {
+      padding: 18px 12px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    footer {
+      padding: 14px;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      text-align: center;
+    }
+    footer span {
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">@SHIVANAND ARYAN</div>
+    <h2>Student Report Card</h2>
+    <div id="reportContainer"></div>
+  </div>
+
+  <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
+
+  <script>
+    const REPORTS_STORE_KEY = "shivanand_class10_math_saved_reports_v1";
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getSavedReports() {
+      try {
+        const raw = localStorage.getItem(REPORTS_STORE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function decodeDataParam(encoded) {
+      try {
+        let base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) {
+          base64 += "=";
+        }
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderTable(report) {
+      return (
+        "<table class='report-table'>" +
+        "<tr><th>Student Name</th><td>" + escapeHtml(report.name) + "</td></tr>" +
+        "<tr><th>Marks Obtained</th><td>" + escapeHtml(report.right) + " / " + escapeHtml(report.total) + "</td></tr>" +
+        "<tr><th>Right Answers</th><td>" + escapeHtml(report.right) + "</td></tr>" +
+        "<tr><th>Wrong Answers</th><td>" + escapeHtml(report.wrong) + "</td></tr>" +
+        "<tr><th>Attempted</th><td>" + escapeHtml(report.attempted) + " / " + escapeHtml(report.total) + "</td></tr>" +
+        "<tr><th>Accuracy</th><td>" + escapeHtml(report.accuracy) + "%</td></tr>" +
+        "<tr><th>Time Taken</th><td>" + escapeHtml(report.time) + "</td></tr>" +
+        "</table>"
+      );
+    }
+
+    (function () {
+      const container = document.getElementById("reportContainer");
+      const params = new URLSearchParams(window.location.search);
+      const rid = params.get("rid");
+      const dataParam = params.get("data");
+
+      if (!rid && !dataParam) {
+        container.innerHTML = "<div class='locked-msg'>Report is only accessible by scanning a student's QR code.</div>";
+        return;
+      }
+
+      let report = null;
+      if (rid) {
+        const allReports = getSavedReports();
+        if (allReports && allReports[rid]) {
+          report = allReports[rid];
+        }
+      }
+
+      if (!report && dataParam) {
+        report = decodeDataParam(dataParam);
+      }
+
+      if (!report || report.name === undefined) {
+        container.innerHTML = "<div class='locked-msg'>Invalid or unavailable QR report.</div>";
+        return;
+      }
+
+      container.innerHTML = renderTable(report);
+    })();
+  </script>
+</body>
+</html>
