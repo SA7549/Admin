@@ -171,6 +171,10 @@
       background: linear-gradient(90deg, #0284c7, #2563eb);
       color: #ffffff;
     }
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .secondary-btn {
       padding: 10px 12px;
       font-size: 13px;
@@ -180,10 +184,6 @@
       background: rgba(148, 163, 184, 0.12);
       color: #e2e8f0;
       cursor: pointer;
-    }
-    .action-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
     #feedback,
     #loginError {
@@ -261,7 +261,7 @@
       <div class="login-box">
         <input type="text" id="studentNameInput" placeholder="ENTER YOUR NAME (FOR EX:- RAM)">
         <input type="password" id="passwordInput" placeholder="ENTER YOUR PASSWORD">
-        <button class="action-btn" type="button" onclick="startTest()">Start / Resume Test</button>
+        <button class="action-btn" id="startTestBtn" type="button" onclick="startTest()">Start / Resume Test</button>
       </div>
       <div id="loginError"></div>
     </div>
@@ -304,12 +304,52 @@
   <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
 
   <script>
-    const ACCESS_PASSWORD = "SA@2580";
     const STORAGE_PREFIX = "shivanand_class10_math_50mcq_user_";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
     const REPORTS_STORE_KEY = "shivanand_class10_math_saved_reports_v1";
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const HISTORY_QUEUE_KEY = "shivanand_worker_history_queue_v1";
+
+    const ALLOWED_NAMES = [];
+
+    const BLOCKED_NAMES = [
+      "abc", "abcd", "abcde", "xyz", "xyza", "qwerty", "asdf", "zxcv",
+      "test", "testing", "demo", "user", "guest", "none", "null", "na", "n/a",
+      "ff", "fff", "ffff", "aaa", "aaaa", "bbb", "ccc", "ddd", "eee", "ggg",
+      "hhh", "iii", "jjj", "kkk", "lll", "mmm", "nnn", "ooo", "ppp", "qqq",
+      "rrr", "sss", "ttt", "uuu", "vvv", "www", "yyy", "zzz", "lol", "lmao", "bruh"
+    ];
+
+    function isValidRealName(rawName) {
+      const clean = String(rawName || "").trim().replace(/\s+/g, " ");
+      const lower = clean.toLowerCase();
+
+      if (clean.length < 3 || clean.length > 35) {
+        return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
+      }
+
+      if (!/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(clean)) {
+        return { ok: false, reason: "Please use letters and spaces only." };
+      }
+
+      if (BLOCKED_NAMES.includes(lower)) {
+        return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
+      }
+
+      if (/^(.)\1{2,}$/.test(lower.replace(/\s+/g, ""))) {
+        return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
+      }
+
+      if (!/[aeiou]/i.test(clean)) {
+        return { ok: false, reason: "Please enter a valid name." };
+      }
+
+      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.includes(lower)) {
+        return { ok: false, reason: "This name is not allowed." };
+      }
+
+      return { ok: true, name: clean };
+    }
 
     const baseQuestions = [
       { topic: "Real Numbers", q: "What is the HCF of 12 and 18?", options: ["3", "6", "9", "12"], answer: 1 },
@@ -504,34 +544,74 @@
       }, 1000);
     }
 
-    function startTest() {
-      const nameVal = document.getElementById("studentNameInput").value.trim();
-      const passVal = document.getElementById("passwordInput").value;
-      const errEl = document.getElementById("loginError");
+    async function verifyTest1PasswordViaWorker(passVal) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "TEST1_VERIFY",
+          password: passVal
+        })
+      });
+      const data = await res.json();
+      return Boolean(res.ok && data && data.ok);
+    }
 
-      if (nameVal === "") {
+    async function startTest() {
+      const rawName = document.getElementById("studentNameInput").value || "";
+      const passVal = document.getElementById("passwordInput").value || "";
+      const errEl = document.getElementById("loginError");
+      const btnEl = document.getElementById("startTestBtn");
+
+      if (rawName.trim() === "") {
         errEl.innerText = "Enter your name first.";
         return;
       }
-      if (passVal !== ACCESS_PASSWORD) {
-        errEl.innerText = "Wrong Password.Please Try Again.";
+
+      const nameCheck = isValidRealName(rawName);
+      if (!nameCheck.ok) {
+        errEl.innerText = nameCheck.reason;
+        return;
+      }
+
+      if (passVal === "") {
+        errEl.innerText = "Please enter the test password.";
         return;
       }
 
       errEl.innerText = "";
-      const existingState = loadUserState(nameVal);
-      if (existingState) {
-        state = existingState;
-      } else {
-        state = createFreshState(nameVal);
-      }
+      btnEl.disabled = true;
+      btnEl.innerText = "Verifying...";
 
-      saveState();
-      recordAdminHistory("LOGIN", {
-        resumedExisting: Boolean(existingState),
-        completedBefore: Boolean(state.completed)
-      });
-      enterQuizView();
+      try {
+        const isPassValid = await verifyTest1PasswordViaWorker(passVal);
+        if (!isPassValid) {
+          errEl.innerText = "Wrong Password. Please Try Again.";
+          return;
+        }
+
+        const cleanName = nameCheck.name;
+        document.getElementById("passwordInput").value = "";
+
+        const existingState = loadUserState(cleanName);
+        if (existingState) {
+          state = existingState;
+        } else {
+          state = createFreshState(cleanName);
+        }
+
+        saveState();
+        recordAdminHistory("LOGIN", {
+          resumedExisting: Boolean(existingState),
+          completedBefore: Boolean(state.completed)
+        });
+        enterQuizView();
+      } catch (err) {
+        errEl.innerText = "Could not verify password right now. Try again.";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Start / Resume Test";
+      }
     }
 
     function enterQuizView() {
