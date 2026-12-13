@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin History Dashboard | @SHIVANAND ARYAN</title>
+  <title>History Dashboard | @SHIVANAND ARYAN</title>
   <style>
     * {
       box-sizing: border-box;
@@ -237,10 +237,10 @@
   <div class="wrap">
     <div id="adminLoginBox" class="login-card">
       <div class="badge">@SHIVANAND ARYAN</div>
-      <h2>Admin History Login</h2>
+      <h2>History Login</h2>
       <p class="sub-text">Apna naam/ID aur password daal kar login karein.</p>
       <div class="form-stack">
-        <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID (e.g. admin)" autocomplete="username">
+        <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID" autocomplete="username">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Password" autocomplete="current-password">
         <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Sign In & Unlock</button>
       </div>
@@ -250,7 +250,7 @@
     <div id="adminDashboard" class="dashboard-card" style="display: none;">
       <div class="header-center">
         <div class="badge">@SHIVANAND ARYAN</div>
-        <h2>Admin Activity & Test History</h2>
+        <h2>Activity & Test History</h2>
         <p class="sub-text" id="activeUserLabel">Live records from Firebase Realtime Database</p>
       </div>
 
@@ -274,11 +274,12 @@
       </div>
 
       <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search student or admin name...">
+        <input type="text" id="searchInput" placeholder="Search name...">
         <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
-        <button class="filter-btn" data-filter="LOGIN_GROUP" onclick="setFilter('LOGIN_GROUP', this)">Logins</button>
-        <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submissions</button>
-        <button class="filter-btn" data-filter="EXIT_GROUP" onclick="setFilter('EXIT_GROUP', this)">Exits</button>
+        <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Login</button>
+        <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submission</button>
+        <button class="filter-btn" data-filter="EXIT" onclick="setFilter('EXIT', this)">Exit</button>
+        <button class="filter-btn" data-filter="ADMIN" onclick="setFilter('ADMIN', this)">Admin</button>
         <button class="filter-btn" onclick="loadHistoryData()">Refresh</button>
         <button class="filter-btn" onclick="lockAdminHistory(true)">Sign Out</button>
       </div>
@@ -292,9 +293,20 @@
   <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
 
   <script>
-    const ADMIN_PASS_CODE = "Shiv_amahadav_7549";
+    const ADMIN_PASS_CODE = "SA@2580";
     const FIREBASE_DB_BASE = "https://history-8789-default-rtdb.asia-southeast1.firebasedatabase.app";
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+
+    // Agar sirf kuch khaas naamon ko allow karna ho toh yahan likhein, warna [] rehne dein
+    const ALLOWED_NAMES = [];
+
+    const BLOCKED_NAMES = [
+      "abc", "abcd", "abcde", "xyz", "xyza", "qwerty", "asdf", "zxcv",
+      "test", "testing", "demo", "user", "guest", "none", "null", "na", "n/a",
+      "ff", "fff", "ffff", "aaa", "aaaa", "bbb", "ccc", "ddd", "eee", "ggg",
+      "hhh", "iii", "jjj", "kkk", "lll", "mmm", "nnn", "ooo", "ppp", "qqq",
+      "rrr", "sss", "ttt", "uuu", "vvv", "www", "yyy", "zzz", "lol", "lmao", "bruh"
+    ];
 
     let isUnlocked = false;
     let currentAdminName = "";
@@ -302,6 +314,37 @@
     let exitLoggedForSession = false;
     let allEntries = [];
     let currentFilter = "ALL";
+
+    function isValidRealName(rawName) {
+      const clean = String(rawName || "").trim().replace(/\s+/g, " ");
+      const lower = clean.toLowerCase();
+
+      if (clean.length < 3 || clean.length > 35) {
+        return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
+      }
+
+      if (!/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(clean)) {
+        return { ok: false, reason: "Please use letters and spaces only." };
+      }
+
+      if (BLOCKED_NAMES.includes(lower)) {
+        return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
+      }
+
+      if (/^(.)\1{2,}$/.test(lower.replace(/\s+/g, ""))) {
+        return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
+      }
+
+      if (!/[aeiou]/i.test(clean)) {
+        return { ok: false, reason: "Please enter a valid name." };
+      }
+
+      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.includes(lower)) {
+        return { ok: false, reason: "This name is not allowed." };
+      }
+
+      return { ok: true, name: clean };
+    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -372,13 +415,19 @@
         return;
       }
 
+      const nameCheck = isValidRealName(idVal);
+      if (!nameCheck.ok) {
+        errEl.innerText = nameCheck.reason;
+        return;
+      }
+
       if (passVal !== ADMIN_PASS_CODE) {
         errEl.innerText = "Wrong Admin Password.";
         return;
       }
 
       isUnlocked = true;
-      currentAdminName = idVal;
+      currentAdminName = nameCheck.name;
       sessionStartMs = Date.now();
       exitLoggedForSession = false;
       errEl.innerText = "";
@@ -421,15 +470,15 @@
 
     function matchesFilter(ev, filterName) {
       if (filterName === "ALL") return true;
-      if (filterName === "LOGIN_GROUP") return ev === "LOGIN" || ev === "ADMIN_LOGIN";
-      if (filterName === "EXIT_GROUP") return ev === "EXIT" || ev === "ADMIN_EXIT";
+      if (filterName === "LOGIN") return ev === "LOGIN";
+      if (filterName === "SUBMIT") return ev === "SUBMIT";
+      if (filterName === "EXIT") return ev === "EXIT";
+      if (filterName === "ADMIN") return ev === "ADMIN_LOGIN" || ev === "ADMIN_EXIT";
       return ev === filterName;
     }
 
     function updateSummary(entries) {
-      const logins = entries.filter(
-        (e) => e.eventType === "LOGIN" || e.eventType === "ADMIN_LOGIN"
-      ).length;
+      const logins = entries.filter((e) => e.eventType === "LOGIN").length;
       const submits = entries.filter((e) => e.eventType === "SUBMIT");
       const accList = submits
         .map((s) => parseAccuracyNumber(s.accuracy))
@@ -504,7 +553,7 @@
         const res = await fetch(url);
         const data = await res.json();
         if (!res.ok) {
-          container.innerHTML = "<div class='empty-msg'>Database read error: check Firebase rules.</div>";
+          container.innerHTML = "<div class='empty-msg'>Database read error: check Firebase rules (.read).</div>";
           return;
         }
         if (!data) {
