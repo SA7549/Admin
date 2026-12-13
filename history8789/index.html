@@ -22,7 +22,7 @@
     }
     .wrap {
       width: 100%;
-      max-width: 920px;
+      max-width: 980px;
       margin: auto;
     }
     .login-card,
@@ -71,9 +71,8 @@
       gap: 12px;
       margin-top: 16px;
     }
-    input[type="email"],
-    input[type="password"],
-    input[type="text"] {
+    input[type="text"],
+    input[type="password"] {
       width: 100%;
       padding: 12px 14px;
       border-radius: 8px;
@@ -169,7 +168,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 680px;
+      min-width: 760px;
       font-size: 14px;
       text-align: left;
     }
@@ -205,6 +204,16 @@
       color: #86efac;
       border: 1px solid rgba(74, 222, 128, 0.4);
     }
+    .pill-exit {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+    .pill-admin {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
     .empty-msg {
       padding: 24px;
       text-align: center;
@@ -228,11 +237,11 @@
   <div class="wrap">
     <div id="adminLoginBox" class="login-card">
       <div class="badge">@SHIVANAND ARYAN</div>
-      <h2>Secure Admin Login</h2>
-      <p class="sub-text">Sign in with your Firebase admin email and password.</p>
+      <h2>Admin History Login</h2>
+      <p class="sub-text">Apna naam/ID aur password daal kar login karein.</p>
       <div class="form-stack">
-        <input type="email" id="adminEmailInput" placeholder="Admin Email" autocomplete="username">
-        <input type="password" id="adminPassInput" placeholder="Admin Password" autocomplete="current-password">
+        <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID (e.g. admin)" autocomplete="username">
+        <input type="password" id="adminPassInput" placeholder="Enter Admin Password" autocomplete="current-password">
         <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Sign In & Unlock</button>
       </div>
       <div id="authError"></div>
@@ -242,7 +251,7 @@
       <div class="header-center">
         <div class="badge">@SHIVANAND ARYAN</div>
         <h2>Admin Activity & Test History</h2>
-        <p class="sub-text">Protected live records from Firebase Realtime Database</p>
+        <p class="sub-text" id="activeUserLabel">Live records from Firebase Realtime Database</p>
       </div>
 
       <div class="stats-grid">
@@ -265,12 +274,13 @@
       </div>
 
       <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search student name...">
+        <input type="text" id="searchInput" placeholder="Search student or admin name...">
         <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
-        <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Logins</button>
+        <button class="filter-btn" data-filter="LOGIN_GROUP" onclick="setFilter('LOGIN_GROUP', this)">Logins</button>
         <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submissions</button>
+        <button class="filter-btn" data-filter="EXIT_GROUP" onclick="setFilter('EXIT_GROUP', this)">Exits</button>
         <button class="filter-btn" onclick="loadHistoryData()">Refresh</button>
-        <button class="filter-btn" onclick="lockAdminHistory()">Sign Out</button>
+        <button class="filter-btn" onclick="lockAdminHistory(true)">Sign Out</button>
       </div>
 
       <div class="table-wrap">
@@ -282,11 +292,14 @@
   <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
 
   <script>
-    const FIREBASE_WEB_API_KEY = "AIzaSyC9kcdjI1DUGCKZP_T40X-69J1xNBbHM88";
-    const FIREBASE_APP_ID = "1:291513529654:web:1cebfc0ee09026f322ef97";
-    const FIREBASE_DB_BASE = "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ADMIN_PASS_CODE = "Shiv_amahadav_7549";
+    const FIREBASE_DB_BASE = "https://history-8789-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
 
-    let adminIdToken = "";
+    let isUnlocked = false;
+    let currentAdminName = "";
+    let sessionStartMs = 0;
+    let exitLoggedForSession = false;
     let allEntries = [];
     let currentFilter = "ALL";
 
@@ -298,66 +311,100 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatIstTime(isoStr) {
-      if (!isoStr) return "-";
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return isoStr;
+    function formatDateTimeIst(item) {
+      if (item.dateIST || item.timeIST) {
+        return `${item.dateIST || "-"} • ${item.timeIST || "-"}`;
+      }
+      if (!item.createdAt) return "-";
+      const d = new Date(item.createdAt);
+      if (isNaN(d.getTime())) return item.createdAt;
       return d.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
         day: "2-digit",
-        month: "short",
+        month: "2-digit",
         year: "numeric",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
       });
     }
 
-    async function signInAdmin() {
-      const email = (document.getElementById("adminEmailInput").value || "").trim();
-      const password = document.getElementById("adminPassInput").value || "";
-      const errEl = document.getElementById("authError");
-      const btn = document.getElementById("loginBtn");
+    function formatDurationFromMs(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(totalSec / 60).toString().padStart(2, "0");
+      const s = (totalSec % 60).toString().padStart(2, "0");
+      return m + ":" + s;
+    }
 
-      if (!email || !password) {
-        errEl.innerText = "Please enter both email and password.";
+    function parseAccuracyNumber(accVal) {
+      if (accVal === undefined || accVal === null || accVal === "") return NaN;
+      const num = parseFloat(String(accVal).replace("%", "").trim());
+      return Number.isNaN(num) ? NaN : num;
+    }
+
+    async function sendAdminEvent(eventType, durationStr) {
+      if (!currentAdminName) return;
+      const payload = {
+        studentName: `${currentAdminName} (Admin)`,
+        eventType: eventType,
+        score: "Admin Panel",
+        accuracy: "",
+        duration: durationStr || ""
+      };
+      try {
+        await fetch(WORKER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+      } catch (e) {}
+    }
+
+    async function signInAdmin() {
+      const idVal = (document.getElementById("adminIdInput").value || "").trim();
+      const passVal = document.getElementById("adminPassInput").value || "";
+      const errEl = document.getElementById("authError");
+
+      if (!idVal || !passVal) {
+        errEl.innerText = "Please enter both Name/ID and Password.";
         return;
       }
 
-      btn.disabled = true;
-      errEl.innerText = "Signing in...";
-
-      try {
-        const res = await fetch(
-          "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" +
-            encodeURIComponent(FIREBASE_WEB_API_KEY),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: email,
-              password: password,
-              returnSecureToken: true
-            })
-          }
-        );
-        const data = await res.json();
-        if (!res.ok || !data.idToken) {
-          throw new Error(data.error?.message || "Authentication failed");
-        }
-
-        adminIdToken = data.idToken;
-        errEl.innerText = "";
-        document.getElementById("adminLoginBox").style.display = "none";
-        document.getElementById("adminDashboard").style.display = "block";
-        await loadHistoryData();
-      } catch (err) {
-        errEl.innerText = "Login failed: check email or password.";
-      } finally {
-        btn.disabled = false;
+      if (passVal !== ADMIN_PASS_CODE) {
+        errEl.innerText = "Wrong Admin Password.";
+        return;
       }
+
+      isUnlocked = true;
+      currentAdminName = idVal;
+      sessionStartMs = Date.now();
+      exitLoggedForSession = false;
+      errEl.innerText = "";
+
+      document.getElementById("activeUserLabel").innerText =
+        `Signed in as: ${currentAdminName} • Live records from Firebase Realtime Database`;
+      document.getElementById("adminLoginBox").style.display = "none";
+      document.getElementById("adminDashboard").style.display = "block";
+
+      await sendAdminEvent("ADMIN_LOGIN", "00:00");
+      await loadHistoryData();
     }
 
-    function lockAdminHistory() {
-      adminIdToken = "";
+    function logSessionExitIfNeeded() {
+      if (!isUnlocked || !currentAdminName || exitLoggedForSession) return;
+      exitLoggedForSession = true;
+      const dur = formatDurationFromMs(Date.now() - sessionStartMs);
+      sendAdminEvent("ADMIN_EXIT", dur);
+    }
+
+    async function lockAdminHistory(shouldSendExit = false) {
+      if (shouldSendExit) {
+        logSessionExitIfNeeded();
+      }
+      isUnlocked = false;
+      currentAdminName = "";
       allEntries = [];
       document.getElementById("adminPassInput").value = "";
       document.getElementById("authError").innerText = "";
@@ -372,11 +419,20 @@
       renderTable();
     }
 
+    function matchesFilter(ev, filterName) {
+      if (filterName === "ALL") return true;
+      if (filterName === "LOGIN_GROUP") return ev === "LOGIN" || ev === "ADMIN_LOGIN";
+      if (filterName === "EXIT_GROUP") return ev === "EXIT" || ev === "ADMIN_EXIT";
+      return ev === filterName;
+    }
+
     function updateSummary(entries) {
-      const logins = entries.filter((e) => e.event === "LOGIN").length;
-      const submits = entries.filter((e) => e.event === "SUBMIT");
+      const logins = entries.filter(
+        (e) => e.eventType === "LOGIN" || e.eventType === "ADMIN_LOGIN"
+      ).length;
+      const submits = entries.filter((e) => e.eventType === "SUBMIT");
       const accList = submits
-        .map((s) => Number(s.accuracy))
+        .map((s) => parseAccuracyNumber(s.accuracy))
         .filter((n) => !Number.isNaN(n));
       const avgAcc = accList.length
         ? Math.round(accList.reduce((a, b) => a + b, 0) / accList.length) + "%"
@@ -393,7 +449,8 @@
       const container = document.getElementById("historyContent");
 
       const filtered = allEntries.filter((item) => {
-        const matchFilter = currentFilter === "ALL" || item.event === currentFilter;
+        const ev = item.eventType || "LOG";
+        const matchFilter = matchesFilter(ev, currentFilter);
         const nameMatch = String(item.studentName || "").toLowerCase().includes(q);
         return matchFilter && nameMatch;
       });
@@ -405,58 +462,59 @@
 
       let rowsHtml = "";
       filtered.forEach((item, idx) => {
-        const isSubmit = item.event === "SUBMIT";
-        const pillClass = isSubmit ? "pill-submit" : "pill-login";
-        const scoreText = isSubmit
-          ? `${escapeHtml(item.right ?? 0)} / ${escapeHtml(item.total ?? 50)} (W: ${escapeHtml(item.wrong ?? 0)})`
-          : "-";
-        const accText = isSubmit ? `${escapeHtml(item.accuracy ?? 0)}%` : "-";
-        const timeText = isSubmit ? escapeHtml(item.time || "-") : "-";
+        const ev = item.eventType || "LOG";
+        let pillClass = "pill-login";
+        if (ev === "SUBMIT") pillClass = "pill-submit";
+        else if (ev === "EXIT" || ev === "ADMIN_EXIT") pillClass = "pill-exit";
+        else if (ev === "ADMIN_LOGIN") pillClass = "pill-admin";
+
+        const scoreText = item.score ? escapeHtml(item.score) : "-";
+        const accText = item.accuracy ? escapeHtml(item.accuracy) : "-";
+        const durText = item.duration ? escapeHtml(item.duration) : "-";
 
         rowsHtml +=
           "<tr>" +
           `<td>${idx + 1}</td>` +
           `<td><strong>${escapeHtml(item.studentName || "Unknown")}</strong></td>` +
-          `<td><span class="pill ${pillClass}">${escapeHtml(item.event || "LOG")}</span></td>` +
+          `<td><span class="pill ${pillClass}">${escapeHtml(ev)}</span></td>` +
           `<td>${scoreText}</td>` +
           `<td>${accText}</td>` +
-          `<td>${timeText}</td>` +
-          `<td>${escapeHtml(formatIstTime(item.timestamp))}</td>` +
+          `<td>${durText}</td>` +
+          `<td>${escapeHtml(formatDateTimeIst(item))}</td>` +
           "</tr>";
       });
 
       container.innerHTML =
         "<table>" +
         "<thead><tr>" +
-        "<th>#</th><th>Student Name</th><th>Event</th><th>Score</th><th>Accuracy</th><th>Time</th><th>Date & Time</th>" +
+        "<th>#</th><th>Name</th><th>Event</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th>" +
         "</tr></thead>" +
         "<tbody>" + rowsHtml + "</tbody></table>";
     }
 
     async function loadHistoryData() {
-      if (!adminIdToken) {
-        lockAdminHistory();
+      if (!isUnlocked) {
+        lockAdminHistory(false);
         return;
       }
       const container = document.getElementById("historyContent");
       container.innerHTML = "<div class='empty-msg'>Loading history...</div>";
       try {
-        const url = FIREBASE_DB_BASE + "/history.json?auth=" + encodeURIComponent(adminIdToken);
+        const url = FIREBASE_DB_BASE + "/test_history.json";
         const res = await fetch(url);
-        if (res.status === 401) {
-          lockAdminHistory();
-          document.getElementById("authError").innerText = "Session expired. Please sign in again.";
+        const data = await res.json();
+        if (!res.ok) {
+          container.innerHTML = "<div class='empty-msg'>Database read error: check Firebase rules.</div>";
           return;
         }
-        const data = await res.json();
         if (!data) {
           allEntries = [];
           updateSummary([]);
-          container.innerHTML = "<div class='empty-msg'>No records in history yet.</div>";
+          container.innerHTML = "<div class='empty-msg'>No records in test_history yet.</div>";
           return;
         }
         allEntries = Object.values(data).sort((a, b) =>
-          String(b.timestamp || "").localeCompare(String(a.timestamp || ""))
+          String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
         );
         updateSummary(allEntries);
         renderTable();
@@ -465,7 +523,7 @@
       }
     }
 
-    document.getElementById("adminEmailInput").addEventListener("keydown", function (e) {
+    document.getElementById("adminIdInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
         document.getElementById("adminPassInput").focus();
@@ -480,6 +538,10 @@
     });
 
     document.getElementById("searchInput").addEventListener("input", renderTable);
+
+    window.addEventListener("pagehide", function () {
+      logSessionExitIfNeeded();
+    });
   </script>
 </body>
 </html>
