@@ -97,6 +97,10 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
     #authError {
       min-height: 20px;
       margin-top: 10px;
@@ -293,8 +297,6 @@
   <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
 
   <script>
-    const ADMIN_PASS_CODE = "SA@Shiv_amahadav_7549";
-    const FIREBASE_DB_BASE = "https://history-8789-default-rtdb.asia-southeast1.firebasedatabase.app";
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
 
     // Agar sirf kuch khaas naamon ko allow karna ho toh yahan likhein, warna [] rehne dein
@@ -310,6 +312,7 @@
 
     let isUnlocked = false;
     let currentAdminName = "";
+    let sessionPass = "";
     let sessionStartMs = 0;
     let exitLoggedForSession = false;
     let allEntries = [];
@@ -405,10 +408,43 @@
       } catch (e) {}
     }
 
+    async function fetchHistoryViaWorker(passwordToUse) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "ADMIN_LOGIN_AND_FETCH",
+          password: passwordToUse
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Verification failed");
+      }
+      return data.history || {};
+    }
+
+    function applyHistoryObject(historyObj) {
+      if (!historyObj || typeof historyObj !== "object") {
+        allEntries = [];
+        updateSummary([]);
+        document.getElementById("historyContent").innerHTML =
+          "<div class='empty-msg'>No records in test_history yet.</div>";
+        return;
+      }
+
+      allEntries = Object.values(historyObj).sort((a, b) =>
+        String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+      );
+      updateSummary(allEntries);
+      renderTable();
+    }
+
     async function signInAdmin() {
       const idVal = (document.getElementById("adminIdInput").value || "").trim();
       const passVal = document.getElementById("adminPassInput").value || "";
       const errEl = document.getElementById("authError");
+      const btnEl = document.getElementById("loginBtn");
 
       if (!idVal || !passVal) {
         errEl.innerText = "Please enter both Name/ID and Password.";
@@ -421,24 +457,34 @@
         return;
       }
 
-      if (passVal !== ADMIN_PASS_CODE) {
-        errEl.innerText = "Wrong Admin Password.";
-        return;
-      }
-
-      isUnlocked = true;
-      currentAdminName = nameCheck.name;
-      sessionStartMs = Date.now();
-      exitLoggedForSession = false;
       errEl.innerText = "";
+      btnEl.disabled = true;
+      btnEl.innerText = "Verifying...";
 
-      document.getElementById("activeUserLabel").innerText =
-        `Signed in as: ${currentAdminName} • Live records from Firebase Realtime Database`;
-      document.getElementById("adminLoginBox").style.display = "none";
-      document.getElementById("adminDashboard").style.display = "block";
+      try {
+        const historyObj = await fetchHistoryViaWorker(passVal);
 
-      await sendAdminEvent("ADMIN_LOGIN", "00:00");
-      await loadHistoryData();
+        isUnlocked = true;
+        currentAdminName = nameCheck.name;
+        sessionPass = passVal;
+        sessionStartMs = Date.now();
+        exitLoggedForSession = false;
+        document.getElementById("adminPassInput").value = "";
+
+        document.getElementById("activeUserLabel").innerText =
+          `Signed in as: ${currentAdminName} • Verified via Cloudflare Worker`;
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminDashboard").style.display = "block";
+
+        applyHistoryObject(historyObj);
+        await sendAdminEvent("ADMIN_LOGIN", "00:00");
+        await loadHistoryData();
+      } catch (err) {
+        errEl.innerText = "Wrong Admin Password or server error.";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Sign In & Unlock";
+      }
     }
 
     function logSessionExitIfNeeded() {
@@ -454,6 +500,7 @@
       }
       isUnlocked = false;
       currentAdminName = "";
+      sessionPass = "";
       allEntries = [];
       document.getElementById("adminPassInput").value = "";
       document.getElementById("authError").innerText = "";
@@ -542,31 +589,15 @@
     }
 
     async function loadHistoryData() {
-      if (!isUnlocked) {
+      if (!isUnlocked || !sessionPass) {
         lockAdminHistory(false);
         return;
       }
       const container = document.getElementById("historyContent");
       container.innerHTML = "<div class='empty-msg'>Loading history...</div>";
       try {
-        const url = FIREBASE_DB_BASE + "/test_history.json";
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!res.ok) {
-          container.innerHTML = "<div class='empty-msg'>Database read error: check Firebase rules (.read).</div>";
-          return;
-        }
-        if (!data) {
-          allEntries = [];
-          updateSummary([]);
-          container.innerHTML = "<div class='empty-msg'>No records in test_history yet.</div>";
-          return;
-        }
-        allEntries = Object.values(data).sort((a, b) =>
-          String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
-        );
-        updateSummary(allEntries);
-        renderTable();
+        const historyObj = await fetchHistoryViaWorker(sessionPass);
+        applyHistoryObject(historyObj);
       } catch (err) {
         container.innerHTML = "<div class='empty-msg'>Could not load history data.</div>";
       }
