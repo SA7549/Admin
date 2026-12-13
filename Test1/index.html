@@ -443,6 +443,7 @@
       if (info.time) parts.push("Time: " + info.time);
 
       const payload = {
+        studentName: state.studentName || "",
         eventType: eventName,
         score: info.right !== undefined ? `${info.right}/${info.total || 50}` : (parts.join(" | ") || eventName),
         accuracy: info.accuracy !== undefined ? `${info.accuracy}%` : "",
