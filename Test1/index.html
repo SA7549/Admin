@@ -308,8 +308,8 @@
     const STORAGE_PREFIX = "shivanand_class10_math_50mcq_user_";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
     const REPORTS_STORE_KEY = "shivanand_class10_math_saved_reports_v1";
-    const FIREBASE_DB_URL = "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const HISTORY_QUEUE_KEY = "shivanand_firebase_history_queue_v1";
+    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+    const HISTORY_QUEUE_KEY = "shivanand_worker_history_queue_v1";
 
     const baseQuestions = [
       { topic: "Real Numbers", q: "What is the HCF of 12 and 18?", options: ["3", "6", "9", "12"], answer: 1 },
@@ -409,8 +409,7 @@
     }
 
     async function postSingleEntry(entry) {
-      const endpoint = FIREBASE_DB_URL.replace(/\/+$/, "") + "/history.json";
-      const res = await fetch(endpoint, {
+      const res = await fetch(WORKER_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(entry)
@@ -435,15 +434,20 @@
     }
 
     function recordAdminHistory(eventName, extraData) {
-      const payload = Object.assign(
-        {
-          timestamp: new Date().toISOString(),
-          page: "Admin/Test1/index.html",
-          event: eventName,
-          studentName: state.studentName || ""
-        },
-        extraData || {}
-      );
+      const info = extraData || {};
+      const parts = [];
+      if (state.studentName) parts.push("Student: " + state.studentName);
+      if (info.right !== undefined) parts.push("Right: " + info.right);
+      if (info.wrong !== undefined) parts.push("Wrong: " + info.wrong);
+      if (info.accuracy !== undefined) parts.push("Accuracy: " + info.accuracy + "%");
+      if (info.time) parts.push("Time: " + info.time);
+
+      const payload = {
+        eventType: eventName,
+        score: info.right !== undefined ? `${info.right}/${info.total || 50}` : (parts.join(" | ") || eventName),
+        accuracy: info.accuracy !== undefined ? `${info.accuracy}%` : "",
+        duration: info.time || ""
+      };
 
       postSingleEntry(payload)
         .then(() => {
