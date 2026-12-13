@@ -328,15 +328,16 @@
         return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
       }
 
-      if (!/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(clean)) {
-        return { ok: false, reason: "Please use letters and spaces only." };
+      if (!/^[A-Za-z.]+(?: [A-Za-z.]+)*$/.test(clean)) {
+        return { ok: false, reason: "Please use letters, spaces, or initials with dot only." };
       }
 
       if (BLOCKED_NAMES.includes(lower)) {
         return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
       }
 
-      if (/^(.)\1{2,}$/.test(lower.replace(/\s+/g, ""))) {
+      const compactLetters = lower.replace(/[^a-z]/g, "");
+      if (compactLetters.length < 3 || /^(.)\1{2,}$/.test(compactLetters)) {
         return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
       }
 
@@ -344,7 +345,7 @@
         return { ok: false, reason: "Please enter a valid name." };
       }
 
-      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.includes(lower)) {
+      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.map((n) => n.toLowerCase()).includes(lower)) {
         return { ok: false, reason: "This name is not allowed." };
       }
 
