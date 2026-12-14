@@ -162,6 +162,20 @@
       border-color: transparent;
       color: #ffffff;
     }
+    .qr-action-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(2, 132, 199, 0.2);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qr-action-btn:hover {
+      background: rgba(2, 132, 199, 0.38);
+      color: #ffffff;
+    }
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -172,7 +186,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 840px;
       font-size: 14px;
       text-align: left;
     }
@@ -223,6 +237,47 @@
       text-align: center;
       color: #94a3b8;
       font-size: 14px;
+    }
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .qr-modal-card {
+      background: linear-gradient(155deg, #0e1d38, #071020);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      max-width: 340px;
+      width: 100%;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+    .qr-modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+    .qr-modal-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    #modalQrImg {
+      display: block;
+      margin: 0 auto 14px;
+      width: 190px;
+      height: 190px;
+      padding: 8px;
+      background: #ffffff;
+      border-radius: 10px;
     }
     footer {
       padding: 14px;
@@ -280,7 +335,7 @@
       <div class="controls">
         <input type="text" id="searchInput" placeholder="Search name...">
         <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
-        <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Login</button>
+        <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Login (Entry)</button>
         <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submission</button>
         <button class="filter-btn" data-filter="EXIT" onclick="setFilter('EXIT', this)">Exit</button>
         <button class="filter-btn" data-filter="ADMIN" onclick="setFilter('ADMIN', this)">Admin</button>
@@ -294,10 +349,21 @@
     </div>
   </div>
 
+  <!-- QR Code Popup Modal for Submitted Tests -->
+  <div id="qrModal" class="qr-modal-backdrop" onclick="closeQrModal(event)">
+    <div class="qr-modal-card" onclick="event.stopPropagation()">
+      <div class="qr-modal-title" id="qrModalTitle">Submission QR Code</div>
+      <div class="qr-modal-sub" id="qrModalSub"></div>
+      <img id="modalQrImg" alt="Submission Report QR Code">
+      <button class="primary-btn" type="button" onclick="closeQrModal()">Close</button>
+    </div>
+  </div>
+
   <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
 
   <script>
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+    const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
 
     // Agar sirf kuch khaas naamon ko allow karna ho toh yahan likhein, warna [] rehne dein
     const ALLOWED_NAMES = [];
@@ -326,15 +392,16 @@
         return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
       }
 
-      if (!/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(clean)) {
-        return { ok: false, reason: "Please use letters and spaces only." };
+      if (!/^[A-Za-z.]+(?: [A-Za-z.]+)*$/.test(clean)) {
+        return { ok: false, reason: "Please use letters, spaces, or initials with dot only." };
       }
 
       if (BLOCKED_NAMES.includes(lower)) {
         return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
       }
 
-      if (/^(.)\1{2,}$/.test(lower.replace(/\s+/g, ""))) {
+      const compactLetters = lower.replace(/[^a-z]/g, "");
+      if (compactLetters.length < 3 || /^(.)\1{2,}$/.test(compactLetters)) {
         return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
       }
 
@@ -342,7 +409,7 @@
         return { ok: false, reason: "Please enter a valid name." };
       }
 
-      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.includes(lower)) {
+      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.map((n) => n.toLowerCase()).includes(lower)) {
         return { ok: false, reason: "This name is not allowed." };
       }
 
@@ -387,6 +454,58 @@
       if (accVal === undefined || accVal === null || accVal === "") return NaN;
       const num = parseFloat(String(accVal).replace("%", "").trim());
       return Number.isNaN(num) ? NaN : num;
+    }
+
+    function encodeReportData(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach((b) => {
+        bin += String.fromCharCode(b);
+      });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function buildSubmissionQrUrl(item) {
+      const studentName = String(item.studentName || "Student").trim();
+      const scoreStr = String(item.score || "0/50").trim();
+      const parts = scoreStr.split("/");
+      const rightNum = parseInt(parts[0], 10) || 0;
+      const totalNum = parseInt(parts[1], 10) || 50;
+      const accNum = parseAccuracyNumber(item.accuracy);
+      const accuracy = Number.isNaN(accNum) ? 0 : Math.round(accNum);
+      const wrongNum = Math.max(0, Math.min(totalNum, accuracy > 0 ? Math.round((rightNum * (100 - accuracy)) / accuracy) : 0));
+
+      const reportPayload = {
+        name: studentName,
+        right: rightNum,
+        wrong: wrongNum,
+        total: totalNum,
+        attempted: rightNum + wrongNum,
+        accuracy: accuracy,
+        time: item.duration || "00:00"
+      };
+
+      const slug = studentName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const rid = `${slug}_${rightNum}_${wrongNum}_${item.dateIST || ""}`;
+      const encoded = encodeReportData(reportPayload);
+      return `${REPORT_VIEW_URL}?rid=${encodeURIComponent(rid)}&data=${encodeURIComponent(encoded)}`;
+    }
+
+    function openQrForEntryIndex(idx) {
+      const item = allEntries[idx];
+      if (!item || item.eventType !== "SUBMIT") return;
+
+      const qrUrl = buildSubmissionQrUrl(item);
+      document.getElementById("qrModalTitle").innerText = `QR Code • ${item.studentName || "Student"}`;
+      document.getElementById("qrModalSub").innerText =
+        `Score: ${item.score || "-"} • Accuracy: ${item.accuracy || "-"} • Time: ${item.duration || "-"}`;
+      document.getElementById("modalQrImg").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&data=" + encodeURIComponent(qrUrl);
+      document.getElementById("qrModal").style.display = "flex";
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").style.display = "none";
     }
 
     async function sendAdminEvent(eventType, durationStr) {
@@ -519,9 +638,18 @@
       if (filterName === "ALL") return true;
       if (filterName === "LOGIN") return ev === "LOGIN";
       if (filterName === "SUBMIT") return ev === "SUBMIT";
-      if (filterName === "EXIT") return ev === "EXIT";
+      if (filterName === "EXIT") return ev === "EXIT" || ev === "ADMIN_EXIT";
       if (filterName === "ADMIN") return ev === "ADMIN_LOGIN" || ev === "ADMIN_EXIT";
       return ev === filterName;
+    }
+
+    function formatEventLabel(ev) {
+      if (ev === "LOGIN") return "LOGIN (Entry)";
+      if (ev === "EXIT") return "EXIT";
+      if (ev === "SUBMIT") return "SUBMIT";
+      if (ev === "ADMIN_LOGIN") return "ADMIN LOGIN";
+      if (ev === "ADMIN_EXIT") return "ADMIN EXIT";
+      return ev;
     }
 
     function updateSummary(entries) {
@@ -544,12 +672,14 @@
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const container = document.getElementById("historyContent");
 
-      const filtered = allEntries.filter((item) => {
-        const ev = item.eventType || "LOG";
-        const matchFilter = matchesFilter(ev, currentFilter);
-        const nameMatch = String(item.studentName || "").toLowerCase().includes(q);
-        return matchFilter && nameMatch;
-      });
+      const filtered = allEntries
+        .map((item, origIdx) => ({ item, origIdx }))
+        .filter(({ item }) => {
+          const ev = item.eventType || "LOG";
+          const matchFilter = matchesFilter(ev, currentFilter);
+          const nameMatch = String(item.studentName || "").toLowerCase().includes(q);
+          return matchFilter && nameMatch;
+        });
 
       if (!filtered.length) {
         container.innerHTML = "<div class='empty-msg'>No matching history records found.</div>";
@@ -557,7 +687,7 @@
       }
 
       let rowsHtml = "";
-      filtered.forEach((item, idx) => {
+      filtered.forEach(({ item, origIdx }, idx) => {
         const ev = item.eventType || "LOG";
         let pillClass = "pill-login";
         if (ev === "SUBMIT") pillClass = "pill-submit";
@@ -567,23 +697,28 @@
         const scoreText = item.score ? escapeHtml(item.score) : "-";
         const accText = item.accuracy ? escapeHtml(item.accuracy) : "-";
         const durText = item.duration ? escapeHtml(item.duration) : "-";
+        const qrCell =
+          ev === "SUBMIT"
+            ? `<button class="qr-action-btn" type="button" onclick="openQrForEntryIndex(${origIdx})">View QR</button>`
+            : "-";
 
         rowsHtml +=
           "<tr>" +
           `<td>${idx + 1}</td>` +
           `<td><strong>${escapeHtml(item.studentName || "Unknown")}</strong></td>` +
-          `<td><span class="pill ${pillClass}">${escapeHtml(ev)}</span></td>` +
+          `<td><span class="pill ${pillClass}">${escapeHtml(formatEventLabel(ev))}</span></td>` +
           `<td>${scoreText}</td>` +
           `<td>${accText}</td>` +
           `<td>${durText}</td>` +
           `<td>${escapeHtml(formatDateTimeIst(item))}</td>` +
+          `<td>${qrCell}</td>` +
           "</tr>";
       });
 
       container.innerHTML =
         "<table>" +
         "<thead><tr>" +
-        "<th>#</th><th>Name</th><th>Event</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th>" +
+        "<th>#</th><th>Name</th><th>Event</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th><th>QR</th>" +
         "</tr></thead>" +
         "<tbody>" + rowsHtml + "</tbody></table>";
     }
