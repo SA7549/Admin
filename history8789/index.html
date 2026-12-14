@@ -12,7 +12,11 @@
       margin: 0;
       padding: 24px 14px 18px;
       font-family: "Segoe UI", Arial, sans-serif;
-      background: radial-gradient(circle at top, #0b2e66 0%, #050b18 72%);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.2), transparent 50%),
+        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
       color: #f8fafc;
       min-height: 100vh;
       display: flex;
@@ -22,20 +26,34 @@
     }
     .wrap {
       width: 100%;
-      max-width: 1140px;
+      max-width: 1180px;
       margin: auto;
     }
     .login-card,
     .dashboard-card {
-      background: linear-gradient(155deg, #0e1d38, #071020);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.92), rgba(7, 14, 30, 0.97));
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      border-radius: 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.68),
+        0 0 32px rgba(56, 189, 248, 0.14);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.45s ease-out;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
     .login-card {
-      max-width: 420px;
+      max-width: 430px;
       margin: auto;
-      padding: 26px 20px;
+      padding: 28px 22px;
       text-align: center;
     }
     .dashboard-card {
@@ -48,17 +66,26 @@
     .badge {
       display: inline-block;
       margin-bottom: 10px;
-      padding: 5px 14px;
+      padding: 6px 15px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #0284c7, #2563eb, #06b6d4);
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
       color: #ffffff;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 12px;
       letter-spacing: 1.2px;
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
     h2 {
       margin: 0 0 6px;
-      font-size: 23px;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #fb7185, #38bdf8);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
     .sub-text {
       margin: 0;
@@ -75,27 +102,39 @@
     input[type="password"] {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 8px;
-      border: 1px solid #334155;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.28);
       background: #0b1324;
       color: #ffffff;
       font-size: 14.5px;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     input:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
     }
     .primary-btn {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: none;
-      background: linear-gradient(90deg, #0284c7, #2563eb);
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
       color: #ffffff;
       font-size: 14.5px;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.6px;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s, filter 0.2s;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .primary-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
     .primary-btn:disabled {
       opacity: 0.65;
@@ -120,21 +159,29 @@
       }
     }
     .stat-box {
-      background: rgba(11, 19, 36, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 12px;
+      background: rgba(9, 17, 36, 0.94);
+      border: 1.5px solid rgba(167, 139, 250, 0.45);
+      border-radius: 14px;
       padding: 12px;
       text-align: center;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.12);
+      animation: rgbBorderGlowSlow 8s linear infinite;
     }
     .stat-label {
       font-size: 12px;
       color: #94a3b8;
       margin-bottom: 4px;
+      font-weight: 600;
     }
     .stat-val {
       font-size: 22px;
-      font-weight: 800;
-      color: #38bdf8;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
     .controls {
       display: flex;
@@ -149,44 +196,52 @@
     }
     .filter-btn {
       padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      border: 1.5px solid rgba(167, 139, 250, 0.45);
       background: #0b1324;
       color: #e2e8f0;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+    }
+    .filter-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
     }
     .filter-btn.active {
-      background: linear-gradient(90deg, #0284c7, #2563eb);
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
       border-color: transparent;
       color: #ffffff;
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
     .qr-action-btn {
       padding: 5px 10px;
-      border-radius: 7px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(2, 132, 199, 0.2);
+      border-radius: 8px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(2, 132, 199, 0.22);
       color: #7dd3fc;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
     .qr-action-btn:hover {
-      background: rgba(2, 132, 199, 0.38);
+      background: rgba(124, 58, 237, 0.35);
       color: #ffffff;
     }
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      background: #0b1324;
+      border-radius: 14px;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      background: rgba(9, 17, 36, 0.95);
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1080px;
+      min-width: 1180px;
       font-size: 14px;
       text-align: left;
     }
@@ -194,8 +249,8 @@
       background: rgba(14, 165, 233, 0.14);
       color: #7dd3fc;
       padding: 12px;
-      font-weight: 700;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      font-weight: 800;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
     }
     td {
       padding: 11px 12px;
@@ -204,6 +259,11 @@
     }
     tr:last-child td {
       border-bottom: none;
+    }
+    .series-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #c4b5fd;
     }
     .ip-text {
       font-family: Consolas, monospace;
@@ -258,10 +318,10 @@
       z-index: 999;
     }
     .qr-modal-card {
-      background: linear-gradient(155deg, #0e1d38, #071020);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 16px;
-      max-width: 340px;
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.96), rgba(7, 14, 30, 0.99));
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      border-radius: 18px;
+      max-width: 350px;
       width: 100%;
       padding: 22px 18px;
       text-align: center;
@@ -269,7 +329,7 @@
     }
     .qr-modal-title {
       font-size: 17px;
-      font-weight: 700;
+      font-weight: 800;
       color: #7dd3fc;
       margin-bottom: 6px;
     }
@@ -289,15 +349,63 @@
       border-radius: 10px;
     }
     footer {
-      padding: 14px;
-      color: #94a3b8;
-      font-weight: 600;
-      font-size: 13px;
-      letter-spacing: 1.2px;
+      padding: 16px 10px 8px;
+      width: 100%;
+      max-width: 480px;
       text-align: center;
     }
-    footer span {
-      color: #38bdf8;
+    .creator-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+      transition: transform 0.2s ease;
+    }
+    .creator-pill:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+    .creator-rgb-text {
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    @keyframes rgbFlowSlow {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 240% center;
+      }
+    }
+    @keyframes rgbBorderGlowSlow {
+      0% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+      33% {
+        border-color: rgba(46, 196, 182, 0.75);
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+      }
+      66% {
+        border-color: rgba(168, 85, 247, 0.78);
+        box-shadow: 0 0 22px rgba(168, 85, 247, 0.28);
+      }
+      100% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
     }
   </style>
 </head>
@@ -306,7 +414,7 @@
     <div id="adminLoginBox" class="login-card">
       <div class="badge">@SHIVANAND ARYAN</div>
       <h2>History Login</h2>
-      <p class="sub-text">Enter Admin Name/ID And Password To Login .</p>
+      <p class="sub-text">Enter Admin Name/ID And Password To Login.</p>
       <div class="form-stack">
         <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID" autocomplete="username">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Password" autocomplete="current-password">
@@ -342,7 +450,7 @@
       </div>
 
       <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search name, IP, or device...">
+        <input type="text" id="searchInput" placeholder="Search name, series, subject, IP, or device...">
         <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
         <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Login (Entry)</button>
         <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submission</button>
@@ -368,7 +476,11 @@
     </div>
   </div>
 
-  <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
+  <footer>
+    <div class="creator-pill">
+      <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
+    </div>
+  </footer>
 
   <script>
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
@@ -481,6 +593,13 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatSeriesSubject(item) {
+      const series = String(item.testSeries || "").trim();
+      const subject = String(item.subject || "").trim();
+      if (series && subject) return `${series} • ${subject}`;
+      return series || subject || "-";
+    }
+
     function formatDateTimeIst(item) {
       if (item.dateIST || item.timeIST) {
         return `${item.dateIST || "-"} • ${item.timeIST || "-"}`;
@@ -533,6 +652,8 @@
       const wrongNum = Math.max(0, Math.min(totalNum, accuracy > 0 ? Math.round((rightNum * (100 - accuracy)) / accuracy) : 0));
 
       const reportPayload = {
+        testSeries: item.testSeries || "",
+        subject: item.subject || "",
         name: studentName,
         right: rightNum,
         wrong: wrongNum,
@@ -553,9 +674,10 @@
       if (!item || item.eventType !== "SUBMIT") return;
 
       const qrUrl = buildSubmissionQrUrl(item);
+      const seriesSub = formatSeriesSubject(item);
       document.getElementById("qrModalTitle").innerText = `QR Code • ${item.studentName || "Student"}`;
       document.getElementById("qrModalSub").innerText =
-        `Score: ${item.score || "-"} • Accuracy: ${item.accuracy || "-"} • Time: ${item.duration || "-"} • Device: ${item.deviceInfo || "-"} • IP: ${item.ipAddress || "-"}`;
+        `${seriesSub !== "-" ? seriesSub + " • " : ""}Score: ${item.score || "-"} • Accuracy: ${item.accuracy || "-"} • Time: ${item.duration || "-"} • Device: ${item.deviceInfo || "-"} • IP: ${item.ipAddress || "-"}`;
       document.getElementById("modalQrImg").src =
         "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&data=" + encodeURIComponent(qrUrl);
       document.getElementById("qrModal").style.display = "flex";
@@ -736,9 +858,11 @@
           const ev = item.eventType || "LOG";
           const matchFilter = matchesFilter(ev, currentFilter);
           const nameMatch = String(item.studentName || "").toLowerCase().includes(q);
+          const seriesMatch = String(item.testSeries || "").toLowerCase().includes(q);
+          const subjectMatch = String(item.subject || "").toLowerCase().includes(q);
           const ipMatch = String(item.ipAddress || "").toLowerCase().includes(q);
           const devMatch = String(item.deviceInfo || "").toLowerCase().includes(q);
-          return matchFilter && (nameMatch || ipMatch || devMatch);
+          return matchFilter && (nameMatch || seriesMatch || subjectMatch || ipMatch || devMatch);
         });
 
       if (!filtered.length) {
@@ -754,6 +878,7 @@
         else if (ev === "EXIT" || ev === "ADMIN_EXIT") pillClass = "pill-exit";
         else if (ev === "ADMIN_LOGIN") pillClass = "pill-admin";
 
+        const seriesSubText = escapeHtml(formatSeriesSubject(item));
         const scoreText = item.score ? escapeHtml(item.score) : "-";
         const accText = item.accuracy ? escapeHtml(item.accuracy) : "-";
         const durText = item.duration ? escapeHtml(item.duration) : "-";
@@ -768,6 +893,7 @@
           "<tr>" +
           `<td>${idx + 1}</td>` +
           `<td><strong>${escapeHtml(item.studentName || "Unknown")}</strong></td>` +
+          `<td><span class="series-text">${seriesSubText}</span></td>` +
           `<td><span class="pill ${pillClass}">${escapeHtml(formatEventLabel(ev))}</span></td>` +
           `<td><span class="device-text">${devText}</span></td>` +
           `<td><span class="ip-text">${ipText}</span></td>` +
@@ -782,7 +908,7 @@
       container.innerHTML =
         "<table>" +
         "<thead><tr>" +
-        "<th>#</th><th>Name</th><th>Event</th><th>Device Info</th><th>IP Address</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th><th>QR</th>" +
+        "<th>#</th><th>Name</th><th>Series / Subject</th><th>Event</th><th>Device Info</th><th>IP Address</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th><th>QR</th>" +
         "</tr></thead>" +
         "<tbody>" + rowsHtml + "</tbody></table>";
     }
