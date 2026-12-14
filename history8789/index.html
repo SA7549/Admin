@@ -22,7 +22,7 @@
     }
     .wrap {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1140px;
       margin: auto;
     }
     .login-card,
@@ -186,7 +186,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 940px;
+      min-width: 1060px;
       font-size: 14px;
       text-align: left;
     }
@@ -209,6 +209,10 @@
       font-family: Consolas, monospace;
       font-size: 12.5px;
       color: #bae6fd;
+    }
+    .device-text {
+      font-size: 12.5px;
+      color: #cbd5e1;
     }
     .pill {
       display: inline-block;
@@ -338,7 +342,7 @@
       </div>
 
       <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search name or IP...">
+        <input type="text" id="searchInput" placeholder="Search name, IP, or device...">
         <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
         <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Login (Entry)</button>
         <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submission</button>
@@ -388,6 +392,29 @@
     let exitLoggedForSession = false;
     let allEntries = [];
     let currentFilter = "ALL";
+
+    function getDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      let os = "Unknown OS";
+      if (/android/i.test(ua)) os = "Android";
+      else if (/iphone|ipad|ipod/i.test(ua)) os = "iOS";
+      else if (/windows/i.test(ua)) os = "Windows";
+      else if (/macintosh|mac os x/i.test(ua)) os = "macOS";
+      else if (/linux/i.test(ua)) os = "Linux";
+
+      let browser = "Browser";
+      if (/edg\//i.test(ua)) browser = "Edge";
+      else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = "Opera";
+      else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
+      else if (/chrome|crios/i.test(ua)) browser = "Chrome";
+      else if (/safari/i.test(ua)) browser = "Safari";
+
+      let formFactor = "Desktop";
+      if (/tablet|ipad/i.test(ua)) formFactor = "Tablet";
+      else if (/mobile|android|iphone|ipod/i.test(ua)) formFactor = "Mobile";
+
+      return `${os} • ${browser} • ${formFactor}`;
+    }
 
     function isValidRealName(rawName) {
       const clean = String(rawName || "").trim().replace(/\s+/g, " ");
@@ -503,7 +530,7 @@
       const qrUrl = buildSubmissionQrUrl(item);
       document.getElementById("qrModalTitle").innerText = `QR Code • ${item.studentName || "Student"}`;
       document.getElementById("qrModalSub").innerText =
-        `Score: ${item.score || "-"} • Accuracy: ${item.accuracy || "-"} • Time: ${item.duration || "-"} • IP: ${item.ipAddress || "-"}`;
+        `Score: ${item.score || "-"} • Accuracy: ${item.accuracy || "-"} • Time: ${item.duration || "-"} • Device: ${item.deviceInfo || "-"} • IP: ${item.ipAddress || "-"}`;
       document.getElementById("modalQrImg").src =
         "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&data=" + encodeURIComponent(qrUrl);
       document.getElementById("qrModal").style.display = "flex";
@@ -520,7 +547,8 @@
         eventType: eventType,
         score: "Admin Panel",
         accuracy: "",
-        duration: durationStr || ""
+        duration: durationStr || "",
+        deviceInfo: getDeviceInfo()
       };
       try {
         await fetch(WORKER_API_URL, {
@@ -684,7 +712,8 @@
           const matchFilter = matchesFilter(ev, currentFilter);
           const nameMatch = String(item.studentName || "").toLowerCase().includes(q);
           const ipMatch = String(item.ipAddress || "").toLowerCase().includes(q);
-          return matchFilter && (nameMatch || ipMatch);
+          const devMatch = String(item.deviceInfo || "").toLowerCase().includes(q);
+          return matchFilter && (nameMatch || ipMatch || devMatch);
         });
 
       if (!filtered.length) {
@@ -704,6 +733,7 @@
         const accText = item.accuracy ? escapeHtml(item.accuracy) : "-";
         const durText = item.duration ? escapeHtml(item.duration) : "-";
         const ipText = item.ipAddress ? escapeHtml(item.ipAddress) : "-";
+        const devText = item.deviceInfo ? escapeHtml(item.deviceInfo) : "-";
         const qrCell =
           ev === "SUBMIT"
             ? `<button class="qr-action-btn" type="button" onclick="openQrForEntryIndex(${origIdx})">View QR</button>`
@@ -714,6 +744,7 @@
           `<td>${idx + 1}</td>` +
           `<td><strong>${escapeHtml(item.studentName || "Unknown")}</strong></td>` +
           `<td><span class="pill ${pillClass}">${escapeHtml(formatEventLabel(ev))}</span></td>` +
+          `<td><span class="device-text">${devText}</span></td>` +
           `<td><span class="ip-text">${ipText}</span></td>` +
           `<td>${scoreText}</td>` +
           `<td>${accText}</td>` +
@@ -726,7 +757,7 @@
       container.innerHTML =
         "<table>" +
         "<thead><tr>" +
-        "<th>#</th><th>Name</th><th>Event</th><th>IP Address</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th><th>QR</th>" +
+        "<th>#</th><th>Name</th><th>Event</th><th>Device Info</th><th>IP Address</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th><th>QR</th>" +
         "</tr></thead>" +
         "<tbody>" + rowsHtml + "</tbody></table>";
     }
