@@ -22,7 +22,7 @@
     }
     .wrap {
       width: 100%;
-      max-width: 980px;
+      max-width: 1060px;
       margin: auto;
     }
     .login-card,
@@ -186,7 +186,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 840px;
+      min-width: 940px;
       font-size: 14px;
       text-align: left;
     }
@@ -204,6 +204,11 @@
     }
     tr:last-child td {
       border-bottom: none;
+    }
+    .ip-text {
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #bae6fd;
     }
     .pill {
       display: inline-block;
@@ -333,7 +338,7 @@
       </div>
 
       <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search name...">
+        <input type="text" id="searchInput" placeholder="Search name or IP...">
         <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
         <button class="filter-btn" data-filter="LOGIN" onclick="setFilter('LOGIN', this)">Login (Entry)</button>
         <button class="filter-btn" data-filter="SUBMIT" onclick="setFilter('SUBMIT', this)">Submission</button>
@@ -498,7 +503,7 @@
       const qrUrl = buildSubmissionQrUrl(item);
       document.getElementById("qrModalTitle").innerText = `QR Code • ${item.studentName || "Student"}`;
       document.getElementById("qrModalSub").innerText =
-        `Score: ${item.score || "-"} • Accuracy: ${item.accuracy || "-"} • Time: ${item.duration || "-"}`;
+        `Score: ${item.score || "-"} • Accuracy: ${item.accuracy || "-"} • Time: ${item.duration || "-"} • IP: ${item.ipAddress || "-"}`;
       document.getElementById("modalQrImg").src =
         "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&data=" + encodeURIComponent(qrUrl);
       document.getElementById("qrModal").style.display = "flex";
@@ -599,7 +604,7 @@
         await sendAdminEvent("ADMIN_LOGIN", "00:00");
         await loadHistoryData();
       } catch (err) {
-        errEl.innerText = "Wrong Admin Password or server error.";
+        errEl.innerText = err.message || "Wrong Admin Password or server error.";
       } finally {
         btnEl.disabled = false;
         btnEl.innerText = "Sign In & Unlock";
@@ -678,7 +683,8 @@
           const ev = item.eventType || "LOG";
           const matchFilter = matchesFilter(ev, currentFilter);
           const nameMatch = String(item.studentName || "").toLowerCase().includes(q);
-          return matchFilter && nameMatch;
+          const ipMatch = String(item.ipAddress || "").toLowerCase().includes(q);
+          return matchFilter && (nameMatch || ipMatch);
         });
 
       if (!filtered.length) {
@@ -697,6 +703,7 @@
         const scoreText = item.score ? escapeHtml(item.score) : "-";
         const accText = item.accuracy ? escapeHtml(item.accuracy) : "-";
         const durText = item.duration ? escapeHtml(item.duration) : "-";
+        const ipText = item.ipAddress ? escapeHtml(item.ipAddress) : "-";
         const qrCell =
           ev === "SUBMIT"
             ? `<button class="qr-action-btn" type="button" onclick="openQrForEntryIndex(${origIdx})">View QR</button>`
@@ -707,6 +714,7 @@
           `<td>${idx + 1}</td>` +
           `<td><strong>${escapeHtml(item.studentName || "Unknown")}</strong></td>` +
           `<td><span class="pill ${pillClass}">${escapeHtml(formatEventLabel(ev))}</span></td>` +
+          `<td><span class="ip-text">${ipText}</span></td>` +
           `<td>${scoreText}</td>` +
           `<td>${accText}</td>` +
           `<td>${durText}</td>` +
@@ -718,7 +726,7 @@
       container.innerHTML =
         "<table>" +
         "<thead><tr>" +
-        "<th>#</th><th>Name</th><th>Event</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th><th>QR</th>" +
+        "<th>#</th><th>Name</th><th>Event</th><th>IP Address</th><th>Score / Info</th><th>Accuracy</th><th>Duration</th><th>Date & Time (IST)</th><th>QR</th>" +
         "</tr></thead>" +
         "<tbody>" + rowsHtml + "</tbody></table>";
     }
