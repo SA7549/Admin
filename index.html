@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ADMIN_KING</title>
+  <title>ADMIN_</title>
   <style>
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
-      padding: clamp(16px, 4vw, 40px) clamp(12px, 3vw, 20px) clamp(14px, 3vw, 24px);
+      padding: clamp(18px, 4vw, 40px) clamp(12px, 3vw, 20px) clamp(14px, 3vw, 24px);
       font-family: "Segoe UI", Arial, sans-serif;
-      background: radial-gradient(circle at top, #0a2a5e 0%, #050b18 70%);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.2), transparent 50%),
+        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
       color: #ffffff;
       min-height: 100vh;
       min-height: 100dvh;
@@ -23,255 +27,184 @@
       text-align: center;
     }
     .box {
-      background: linear-gradient(145deg, #0d1b33, #081122);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: clamp(20px, 5vw, 32px) clamp(16px, 4vw, 26px);
-      max-width: 430px;
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.92), rgba(7, 14, 30, 0.97));
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      padding: clamp(22px, 5vw, 32px) clamp(16px, 4vw, 24px);
+      max-width: 460px;
       width: 100%;
       margin: auto;
-      border-radius: 16px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(14, 165, 233, 0.15);
+      border-radius: 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.68),
+        0 0 32px rgba(56, 189, 248, 0.14);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.45s ease-out;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
     h2 {
-      margin: 0 0 12px;
-      font-size: clamp(21px, 5vw, 26px);
-      letter-spacing: 0.5px;
-      color: #f8fafc;
+      margin: 0 0 10px;
+      font-size: clamp(23px, 5vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #fb7185, #38bdf8);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
     .creator-banner {
       display: inline-block;
       margin-bottom: 18px;
-      padding: 6px 14px;
+      padding: 6px 16px;
       max-width: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #0284c7, #2563eb, #06b6d4);
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
       color: #ffffff;
       font-weight: 800;
       font-size: clamp(11px, 3vw, 13px);
-      letter-spacing: clamp(0.8px, 0.3vw, 1.5px);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+      letter-spacing: clamp(0.8px, 0.3vw, 1.4px);
+      box-shadow: 0 0 18px rgba(124, 58, 237, 0.4);
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 16px;
-      margin: 8px 0;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #ffffff;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    input:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-    }
-    #friendName {
-      text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-    }
-    .captcha-box {
-      margin-top: 12px;
-      padding: clamp(10px, 3vw, 14px);
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px dashed rgba(148, 163, 184, 0.35);
-    }
-    #captchaQuestion {
-      display: block;
-      font-weight: bold;
-      font-size: clamp(14px, 3.8vw, 15.5px);
-      color: #7dd3fc;
-      margin-bottom: 6px;
-    }
-    button {
-      width: 100%;
-      padding: 12px 18px;
-      font-size: 16px;
-      margin-top: 16px;
-      cursor: pointer;
-      background: linear-gradient(90deg, #0284c7, #2563eb);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      letter-spacing: 0.8px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-      transition: transform 0.15s, filter 0.2s;
-    }
-    button:hover {
-      filter: brightness(1.1);
-    }
-    button:active {
-      transform: scale(0.98);
-    }
-    .popup-card {
-      display: none;
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-    }
-    #result {
-      margin-top: 0;
-      font-weight: bold;
-      font-size: 16px;
-      min-height: 24px;
-      line-height: 1.45;
-    }
-    .next-btn {
-      display: none;
-      width: 100%;
-      margin-top: 14px;
-      padding: 11px 16px;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #0284c7, #2563eb);
-      color: #ffffff;
-      font-weight: bold;
+    .menu-rgb-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-radius: 14px;
       text-decoration: none;
-      font-size: 15.5px;
-      letter-spacing: 0.6px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-      transition: transform 0.15s, filter 0.2s;
+      background: rgba(9, 17, 36, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.52);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+      transition: transform 0.2s ease, filter 0.2s ease;
+      animation: rgbBorderGlowSlow 8s linear infinite;
     }
-    .next-btn:hover {
+    .menu-rgb-card:hover {
+      transform: translateY(-2px) scale(1.01);
       filter: brightness(1.1);
     }
-    .next-btn:active {
+    .menu-rgb-card:active {
       transform: scale(0.98);
+    }
+    .menu-rgb-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .menu-rgb-arrow {
+      font-size: 18px;
+      font-weight: 900;
+      color: #7dd3fc;
     }
     footer {
-      padding: 12px 10px;
+      padding: 16px 10px 8px;
       width: 100%;
-      max-width: 430px;
-      color: #94a3b8;
-      font-weight: bold;
-      font-size: clamp(11.5px, 3.2vw, 14px);
-      letter-spacing: clamp(0.8px, 0.3vw, 1.5px);
+      max-width: 460px;
+      text-align: center;
       overflow-wrap: anywhere;
     }
-    footer span {
-      color: #38bdf8;
+    .creator-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      font-size: clamp(11.5px, 3vw, 13px);
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+      transition: transform 0.2s ease;
+    }
+    .creator-pill:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+    .creator-rgb-text {
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    @keyframes rgbFlowSlow {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 240% center;
+      }
+    }
+    @keyframes rgbBorderGlowSlow {
+      0% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+      33% {
+        border-color: rgba(46, 196, 182, 0.75);
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+      }
+      66% {
+        border-color: rgba(168, 85, 247, 0.78);
+        box-shadow: 0 0 22px rgba(168, 85, 247, 0.28);
+      }
+      100% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
     }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2>Enter Your Name</h2>
+    <h2>ADMIN CONTROL</h2>
     <div class="creator-banner">@SHIVANAND ARYAN</div>
 
-    <input
-      type="text"
-      id="friendName"
-      placeholder="EX: RAM KUMAR"
-      autocomplete="name"
-      oninput="this.value = this.value.toUpperCase()"
-    >
-
-    <div class="captcha-box">
-      <span id="captchaQuestion"></span>
-      <input
-        type="number"
-        id="captchaInput"
-        inputmode="numeric"
-        placeholder="Enter captcha answer"
-      >
-    </div>
-
-    <button id="enterBtn" type="button" onclick="showSecret()">Enter</button>
-
-    <div id="popupCard" class="popup-card">
-      <div id="result"></div>
-      <a id="nextTestBtn" class="next-btn" href="https://sa7549.github.io/Admin/Test1/">Next →</a>
+    <div class="menu-stack">
+      <a class="menu-rgb-card" href="https://sa7549.github.io/Admin/Test50/">
+        <span class="menu-rgb-title">Test50</span>
+        <span class="menu-rgb-arrow">→</span>
+      </a>
+      <a class="menu-rgb-card" href="https://sa7549.github.io/Admin/history8789/">
+        <span class="menu-rgb-title">History 8789</span>
+        <span class="menu-rgb-arrow">→</span>
+      </a>
+      <a class="menu-rgb-card" href="https://sa7549.github.io/Admin/report/">
+        <span class="menu-rgb-title">Report</span>
+        <span class="menu-rgb-arrow">→</span>
+      </a>
     </div>
   </div>
 
-  <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
-
-  <script>
-    const allowedFriends = [
-      "GOPESH KUMAR",
-      "MD WAHIDUL ISLAM",
-      "SATYAM KUMAR",
-      "ANSHU KUMAR",
-      "DILKUSH KUMAR",
-      "SHIVRAJ",
-      "PRIYANSHU KUMAR"
-    ];
-
-    let num1 = 0;
-    let num2 = 0;
-
-    function generateCaptcha() {
-      num1 = Math.floor(Math.random() * 9) + 1;
-      num2 = Math.floor(Math.random() * 9) + 1;
-      document.getElementById("captchaQuestion").innerText = "Captcha: " + num1 + " + " + num2 + " = ?";
-      document.getElementById("captchaInput").value = "";
-    }
-
-    function showSecret() {
-      const nameInput = document.getElementById("friendName");
-      const captchaField = document.getElementById("captchaInput");
-      const name = nameInput.value.trim();
-      const rawCaptcha = captchaField.value.trim();
-      const userAnswer = Number(rawCaptcha);
-      const mySecret = "SA@3085";
-      const popupCard = document.getElementById("popupCard");
-      const resultBox = document.getElementById("result");
-      const nextBtn = document.getElementById("nextTestBtn");
-
-      popupCard.style.display = "none";
-      nextBtn.style.display = "none";
-
-      if (name === "") {
-        popupCard.style.display = "block";
-        resultBox.style.color = "#ff6b6b";
-        resultBox.innerText = "Please enter your name in CAPITAL letters.";
-        return;
-      }
-
-      if (rawCaptcha === "" || userAnswer !== num1 + num2) {
-        popupCard.style.display = "block";
-        resultBox.style.color = "#ff6b6b";
-        resultBox.innerText = "INCORRECT CAPTHA. PLEASE TRY AGAIN.";
-        generateCaptcha();
-        captchaField.focus();
-        return;
-      }
-
-      popupCard.style.display = "block";
-      if (allowedFriends.includes(name)) {
-        resultBox.style.color = "#4cd964";
-        resultBox.innerText = "WELCOME, " + name + " YOUR ACCESS PASWORD: " + mySecret;
-        nextBtn.href = "https://sa7549.github.io/Admin/Test1/";
-        nextBtn.style.display = "inline-block";
-      } else {
-        resultBox.style.color = "#ff6b6b";
-        resultBox.innerText = "NOT RESULT FOUND IN ADMIN DATA.";
-      }
-
-      generateCaptcha();
-    }
-
-    document.getElementById("friendName").addEventListener("keydown", function(event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        document.getElementById("captchaInput").focus();
-      }
-    });
-
-    document.getElementById("captchaInput").addEventListener("keydown", function(event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        showSecret();
-      }
-    });
-
-    generateCaptcha();
-  </script>
+  <footer>
+    <div class="creator-pill">
+      <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
+    </div>
+  </footer>
 </body>
 </html>
