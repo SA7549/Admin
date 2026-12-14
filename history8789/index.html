@@ -186,7 +186,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1060px;
+      min-width: 1080px;
       font-size: 14px;
       text-align: left;
     }
@@ -374,7 +374,6 @@
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
 
-    // Agar sirf kuch khaas naamon ko allow karna ho toh yahan likhein, warna [] rehne dein
     const ALLOWED_NAMES = [];
 
     const BLOCKED_NAMES = [
@@ -395,25 +394,51 @@
 
     function getDeviceInfo() {
       const ua = navigator.userAgent || "";
+      const uaData = navigator.userAgentData;
+
       let os = "Unknown OS";
-      if (/android/i.test(ua)) os = "Android";
-      else if (/iphone|ipad|ipod/i.test(ua)) os = "iOS";
-      else if (/windows/i.test(ua)) os = "Windows";
-      else if (/macintosh|mac os x/i.test(ua)) os = "macOS";
-      else if (/linux/i.test(ua)) os = "Linux";
+      if (uaData && uaData.platform) {
+        os = uaData.platform;
+      } else if (/android/i.test(ua)) {
+        os = "Android";
+      } else if (/iphone|ipad|ipod/i.test(ua)) {
+        os = "iOS";
+      } else if (/windows/i.test(ua)) {
+        os = "Windows";
+      } else if (/macintosh|mac os x/i.test(ua)) {
+        os = "macOS";
+      } else if (/linux/i.test(ua)) {
+        os = "Linux";
+      }
 
       let browser = "Browser";
-      if (/edg\//i.test(ua)) browser = "Edge";
-      else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = "Opera";
-      else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
-      else if (/chrome|crios/i.test(ua)) browser = "Chrome";
-      else if (/safari/i.test(ua)) browser = "Safari";
+      if (uaData && Array.isArray(uaData.brands) && uaData.brands.length) {
+        const cleanBrands = uaData.brands
+          .map((b) => b.brand)
+          .filter((b) => b && !/not.?a.?brand/i.test(b));
+        if (cleanBrands.length) {
+          browser = cleanBrands[cleanBrands.length - 1];
+        }
+      }
+      if (browser === "Browser") {
+        if (/edg\//i.test(ua)) browser = "Edge";
+        else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = "Opera";
+        else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
+        else if (/chrome|crios/i.test(ua)) browser = "Chrome";
+        else if (/safari/i.test(ua)) browser = "Safari";
+      }
 
       let formFactor = "Desktop";
-      if (/tablet|ipad/i.test(ua)) formFactor = "Tablet";
-      else if (/mobile|android|iphone|ipod/i.test(ua)) formFactor = "Mobile";
+      if (uaData && typeof uaData.mobile === "boolean") {
+        formFactor = uaData.mobile ? "Mobile" : "Desktop";
+      } else if (/tablet|ipad/i.test(ua)) {
+        formFactor = "Tablet";
+      } else if (/mobile|android|iphone|ipod/i.test(ua)) {
+        formFactor = "Mobile";
+      }
 
-      return `${os} • ${browser} • ${formFactor}`;
+      const screenRes = window.screen ? `${window.screen.width}x${window.screen.height}` : "";
+      return screenRes ? `${os} • ${browser} • ${formFactor} (${screenRes})` : `${os} • ${browser} • ${formFactor}`;
     }
 
     function isValidRealName(rawName) {
