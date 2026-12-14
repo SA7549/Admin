@@ -1,1 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test50 — Class 10 Science 50 MCQ Test | @SHIVANAND ARYAN</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: clamp(18px, 4vw, 36px) clamp(12px, 3vw, 20px) clamp(14px, 3vw, 22px);
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.2), transparent 50%),
+        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.92), rgba(7, 14, 30, 0.97));
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      padding: clamp(22px, 5vw, 30px) clamp(16px, 4vw, 24px);
+      max-width: 560px;
+      width: 100%;
+      margin: auto;
+      border-radius: 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.68),
+        0 0 32px rgba(56, 189, 248, 0.14);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.45s ease-out;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .header-center {
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1.2px;
+      box-shadow: 0 0 18px rgba(124, 58, 237, 0.35);
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: clamp(21px, 4.8vw, 25px);
+      font-weight: 900;
+      text-align: center;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #fb7185, #38bdf8);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .sub-text {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      text-align: center;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .login-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: #0b1324;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 14px 0 16px;
+      font-size: 13px;
+    }
+    .stat-pill {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(9, 17, 36, 0.94);
+      border: 1.5px solid rgba(167, 139, 250, 0.42);
+      font-weight: 700;
+      color: #bae6fd;
+      text-align: center;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+    }
+    .stat-pill.right-stat {
+      color: #4ade80;
+    }
+    .stat-pill.wrong-stat {
+      color: #f87171;
+    }
+    .q-box {
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: rgba(9, 17, 36, 0.9);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      margin-bottom: 14px;
+    }
+    .topic {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 6px;
+    }
+    .question {
+      font-size: 17.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #ffffff;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #0b1324;
+      color: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      transform: translateX(2px);
+    }
+    .option-btn.selected {
+      border-color: #a78bfa;
+      background: rgba(124, 58, 237, 0.24);
+    }
+    .option-btn.correct {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.16);
+      color: #bbf7d0;
+    }
+    .option-btn.wrong {
+      border-color: #f87171;
+      background: rgba(248, 113, 113, 0.16);
+      color: #fecaca;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+      transition: transform 0.15s, filter 0.2s;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .action-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .secondary-btn {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1.5px solid rgba(167, 139, 250, 0.42);
+      background: rgba(11, 19, 36, 0.9);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .secondary-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+    #feedback,
+    #loginError {
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+    #loginError {
+      color: #f87171;
+    }
+    .save-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .result-box {
+      text-align: center;
+    }
+    .score-big {
+      font-size: 30px;
+      font-weight: 900;
+      margin: 10px 0;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .qr-card {
+      margin: 18px auto 8px;
+      padding: 16px 14px;
+      max-width: 280px;
+      border-radius: 14px;
+      background: #0b1324;
+      border: 1.5px solid rgba(167, 139, 250, 0.5);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.16);
+      animation: rgbBorderGlowSlow 8s linear infinite;
+    }
+    .qr-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    #qrImage {
+      display: block;
+      margin: 0 auto;
+      width: 180px;
+      height: 180px;
+      padding: 8px;
+      background: #ffffff;
+      border-radius: 10px;
+    }
+    footer {
+      padding: 16px 10px 8px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .creator-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      font-size: clamp(11.5px, 3vw, 13px);
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+      transition: transform 0.2s ease;
+    }
+    .creator-pill:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+    .creator-rgb-text {
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    @keyframes rgbFlowSlow {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 240% center;
+      }
+    }
+    @keyframes rgbBorderGlowSlow {
+      0% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+      33% {
+        border-color: rgba(46, 196, 182, 0.75);
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+      }
+      66% {
+        border-color: rgba(168, 85, 247, 0.78);
+        box-shadow: 0 0 22px rgba(168, 85, 247, 0.28);
+      }
+      100% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header-center">
+      <div class="badge">TEST50 • SCIENCE</div>
+      <h2>Test50 — Class 10 Science (50 MCQ)</h2>
+    </div>
+
+    <!-- Step 1: Login Screen -->
+    <div id="loginArea">
+      <p class="sub-text">Please Enter Your Name And Password To Start Test50 (Science) Or Retrieve Your Previous Progress.</p>
+      <div class="login-box">
+        <input type="text" id="studentNameInput" placeholder="ENTER YOUR NAME (FOR EX:- RAM)">
+        <input type="password" id="passwordInput" placeholder="ENTER YOUR PASSWORD">
+        <button class="action-btn" id="startTestBtn" type="button" onclick="startTest()">Start / Resume Test</button>
+      </div>
+      <div id="loginError"></div>
+    </div>
+
+    <!-- Step 2: Quiz Screen -->
+    <div id="quizArea" style="display: none;">
+      <div class="stats-grid">
+        <div class="stat-pill" id="qCounter">Question 1 / 50</div>
+        <div class="stat-pill" id="timerBadge">Time: 00:00</div>
+        <div class="stat-pill right-stat" id="correctBadge">Right Answer: 0</div>
+        <div class="stat-pill wrong-stat" id="wrongBadge">Wrong Answer: 0</div>
+      </div>
+
+      <div class="q-box">
+        <div class="topic" id="topicName"></div>
+        <div class="question" id="questionText"></div>
+      </div>
+
+      <div class="options" id="optionsContainer"></div>
+
+      <div id="feedback"></div>
+
+      <div class="btn-row">
+        <button class="action-btn" id="submitBtn" type="button" onclick="submitAnswer()" disabled>Submit Answer</button>
+        <button class="action-btn" id="nextBtn" type="button" onclick="nextQuestion()" style="display: none;">Next Question</button>
+      </div>
+
+      <div class="save-note" id="saveStatus">Progress saved by name (Test50 • Science)</div>
+      <div class="btn-row" style="margin-top: 10px;">
+        <button class="secondary-btn" type="button" onclick="finishEarly()">Submit Test Now</button>
+        <button class="secondary-btn" type="button" onclick="lockToLogin()">Lock / Exit</button>
+        <button class="secondary-btn" type="button" onclick="restartCurrentStudent()">Restart This Name</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Result Screen -->
+    <div id="resultArea" class="result-box" style="display: none;"></div>
+  </div>
+
+  <footer>
+    <div class="creator-pill">
+      <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
+    </div>
+  </footer>
+
+  <script>
+    const TEST_SERIES = "Test50";
+    const SUBJECT_NAME = "Science";
+    const STORAGE_PREFIX = "shivanand_test50_science_50mcq_user_";
+    const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
+    const REPORTS_STORE_KEY = "shivanand_test50_science_saved_reports_v1";
+    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+    const HISTORY_QUEUE_KEY = "shivanand_worker_history_queue_v1";
+
+    const ALLOWED_NAMES = [];
+
+    const BLOCKED_NAMES = [
+      "abc", "abcd", "abcde", "xyz", "xyza", "qwerty", "asdf", "zxcv",
+      "test", "testing", "demo", "user", "guest", "none", "null", "na", "n/a",
+      "ff", "fff", "ffff", "aaa", "aaaa", "bbb", "ccc", "ddd", "eee", "ggg",
+      "hhh", "iii", "jjj", "kkk", "lll", "mmm", "nnn", "ooo", "ppp", "qqq",
+      "rrr", "sss", "ttt", "uuu", "vvv", "www", "yyy", "zzz", "lol", "lmao", "bruh"
+    ];
+
+    function getDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      let os = "Unknown OS";
+      if (/android/i.test(ua)) os = "Android";
+      else if (/iphone|ipad|ipod/i.test(ua)) os = "iOS";
+      else if (/windows/i.test(ua)) os = "Windows";
+      else if (/macintosh|mac os x/i.test(ua)) os = "macOS";
+      else if (/linux/i.test(ua)) os = "Linux";
+
+      let browser = "Browser";
+      if (/edg\//i.test(ua)) browser = "Edge";
+      else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = "Opera";
+      else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
+      else if (/chrome|crios/i.test(ua)) browser = "Chrome";
+      else if (/safari/i.test(ua)) browser = "Safari";
+
+      let formFactor = "Desktop";
+      if (/tablet|ipad/i.test(ua)) formFactor = "Tablet";
+      else if (/mobile|android|iphone|ipod/i.test(ua)) formFactor = "Mobile";
+
+      return `${os} • ${browser} • ${formFactor}`;
+    }
+
+    function isValidRealName(rawName) {
+      const clean = String(rawName || "").trim().replace(/\s+/g, " ");
+      const lower = clean.toLowerCase();
+
+      if (clean.length < 3 || clean.length > 35) {
+        return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
+      }
+
+      if (!/^[A-Za-z.]+(?: [A-Za-z.]+)*$/.test(clean)) {
+        return { ok: false, reason: "Please use letters, spaces, or initials with dot only." };
+      }
+
+      if (BLOCKED_NAMES.includes(lower)) {
+        return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
+      }
+
+      const compactLetters = lower.replace(/[^a-z]/g, "");
+      if (compactLetters.length < 3 || /^(.)\1{2,}$/.test(compactLetters)) {
+        return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
+      }
+
+      if (!/[aeiou]/i.test(clean)) {
+        return { ok: false, reason: "Please enter a valid name." };
+      }
+
+      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.map((n) => n.toLowerCase()).includes(lower)) {
+        return { ok: false, reason: "This name is not allowed." };
+      }
+
+      return { ok: true, name: clean };
+    }
+
+    const baseQuestions = [
+      { topic: "Chemical Reactions", q: "Which of the following is a combination reaction?", options: ["CaCO₃ → CaO + CO₂", "CaO + H₂O → Ca(OH)₂", "Zn + CuSO₄ → ZnSO₄ + Cu", "2KClO₃ → 2KCl + 3O₂"], answer: 1 },
+      { topic: "Chemical Reactions", q: "Burning of magnesium ribbon in air gives a:", options: ["Yellow flame", "Blue flame", "Dazzling white flame", "Green flame"], answer: 2 },
+      { topic: "Chemical Reactions", q: "Rancidity in oils and fats is prevented by adding:", options: ["Oxidizing agents", "Antioxidants", "Acids", "Catalysts"], answer: 1 },
+      { topic: "Chemical Reactions", q: "In Zn + CuSO₄ → ZnSO₄ + Cu, zinc acts as a:", options: ["Reducing agent", "Oxidizing agent", "Catalyst", "Bleaching agent"], answer: 0 },
+
+      { topic: "Acids, Bases & Salts", q: "What is the pH value of pure water at 25°C?", options: ["0", "5", "7", "14"], answer: 2 },
+      { topic: "Acids, Bases & Salts", q: "Which acid is present in ant sting?", options: ["Acetic acid", "Methanoic acid", "Citric acid", "Tartaric acid"], answer: 1 },
+      { topic: "Acids, Bases & Salts", q: "Chemical formula of washing soda is:", options: ["NaHCO₃", "Na₂CO₃·10H₂O", "CaSO₄·½H₂O", "CaOCl₂"], answer: 1 },
+      { topic: "Acids, Bases & Salts", q: "Plaster of Paris is obtained by heating gypsum at:", options: ["373 K", "273 K", "473 K", "573 K"], answer: 0 },
+
+      { topic: "Metals & Non-Metals", q: "Which metal is liquid at room temperature?", options: ["Sodium", "Mercury", "Gallium", "Aluminium"], answer: 1 },
+      { topic: "Metals & Non-Metals", q: "Which non-metal is a good conductor of electricity?", options: ["Sulphur", "Phosphorus", "Graphite", "Iodine"], answer: 2 },
+      { topic: "Metals & Non-Metals", q: "Aqua regia is a freshly prepared mixture of conc. HCl and conc. HNO₃ in the ratio:", options: ["1 : 3", "3 : 1", "2 : 1", "1 : 2"], answer: 1 },
+      { topic: "Metals & Non-Metals", q: "Which of the following is an amphoteric oxide?", options: ["Na₂O", "MgO", "Al₂O₃", "SO₂"], answer: 2 },
+
+      { topic: "Carbon & Its Compounds", q: "Covalent bonds are formed by:", options: ["Transfer of electrons", "Sharing of electrons", "Loss of protons", "Gain of neutrons"], answer: 1 },
+      { topic: "Carbon & Its Compounds", q: "Functional group present in ethanol (-OH) is called:", options: ["Carboxylic acid", "Aldehyde", "Alcohol", "Ketone"], answer: 2 },
+      { topic: "Carbon & Its Compounds", q: "General formula of alkanes is:", options: ["CₙH₂ₙ", "CₙH₂ₙ₊₂", "CₙH₂ₙ₋₂", "CₙH₂ₙ₊₁OH"], answer: 1 },
+      { topic: "Carbon & Its Compounds", q: "Soap molecules have a hydrophobic tail and a:", options: ["Hydrophobic head", "Hydrophilic head", "Non-polar head", "Metallic head"], answer: 1 },
+
+      { topic: "Life Processes", q: "Site of photosynthesis in a plant cell is:", options: ["Mitochondria", "Chloroplast", "Ribosome", "Golgi body"], answer: 1 },
+      { topic: "Life Processes", q: "Which enzyme is present in human saliva?", options: ["Pepsin", "Trypsin", "Salivary amylase", "Lipase"], answer: 2 },
+      { topic: "Life Processes", q: "Breakdown of pyruvate to give carbon dioxide, water and energy takes place in:", options: ["Cytoplasm", "Mitochondria", "Chloroplast", "Nucleus"], answer: 1 },
+      { topic: "Life Processes", q: "Which blood vessels carry oxygenated blood from lungs to heart?", options: ["Pulmonary artery", "Pulmonary vein", "Aorta", "Vena cava"], answer: 1 },
+      { topic: "Life Processes", q: "Structural and functional unit of kidney is:", options: ["Neuron", "Nephron", "Alveolus", "Glomerulus"], answer: 1 },
+
+      { topic: "Control & Coordination", q: "Gap between two neurons is called:", options: ["Axon", "Dendrite", "Synapse", "Myelin sheath"], answer: 2 },
+      { topic: "Control & Coordination", q: "Which plant hormone promotes cell elongation and phototropism?", options: ["Auxin", "Cytokinin", "Abscisic acid", "Ethylene"], answer: 0 },
+      { topic: "Control & Coordination", q: "Iodine is essential for the synthesis of which hormone?", options: ["Insulin", "Adrenaline", "Thyroxine", "Growth hormone"], answer: 2 },
+      { topic: "Control & Coordination", q: "Part of brain that maintains posture and balance of the body is:", options: ["Cerebrum", "Cerebellum", "Medulla", "Hypothalamus"], answer: 1 },
+
+      { topic: "How Do Organisms Reproduce?", q: "Binary fission is observed in:", options: ["Planaria", "Amoeba", "Spirogyra", "Rhizopus"], answer: 1 },
+      { topic: "How Do Organisms Reproduce?", q: "Vegetative propagation by leaves occurs in:", options: ["Rose", "Potato", "Bryophyllum", "Jasmine"], answer: 2 },
+      { topic: "How Do Organisms Reproduce?", q: "Male gametes in flowering plants are produced inside:", options: ["Stigma", "Style", "Anther", "Ovary"], answer: 2 },
+      { topic: "How Do Organisms Reproduce?", q: "Placenta helps in:", options: ["Nutrition and waste exchange in embryo", "Hormone storage only", "Gamete formation", "Blood clotting"], answer: 0 },
+
+      { topic: "Heredity", q: "In Mendel's monohybrid cross, F₂ phenotypic ratio is:", options: ["1 : 1", "3 : 1", "9 : 3 : 3 : 1", "1 : 2 : 1"], answer: 1 },
+      { topic: "Heredity", q: "Sex chromosomes in a human male are:", options: ["XX", "XY", "YY", "XO"], answer: 1 },
+      { topic: "Heredity", q: "Acquired traits are generally:", options: ["Inherited to next generation", "Not inherited to next generation", "Always dominant", "Found in gametes"], answer: 1 },
+
+      { topic: "Light: Reflection & Refraction", q: "Radius of curvature R and focal length f of a spherical mirror are related as:", options: ["f = 2R", "R = 2f", "f = R/4", "R = f/2"], answer: 1 },
+      { topic: "Light: Reflection & Refraction", q: "Which mirror is used by dentists to see enlarged images of teeth?", options: ["Convex mirror", "Plane mirror", "Concave mirror", "Cylindrical mirror"], answer: 2 },
+      { topic: "Light: Reflection & Refraction", q: "Refractive index of a medium is given by:", options: ["c / v", "v / c", "c × v", "1 / (c × v)"], answer: 0 },
+      { topic: "Light: Reflection & Refraction", q: "SI unit of power of a lens is:", options: ["Meter", "Dioptre", "Watt", "Joule"], answer: 1 },
+      { topic: "Light: Reflection & Refraction", q: "A concave lens always forms an image that is:", options: ["Real, inverted and magnified", "Virtual, erect and diminished", "Real and same size", "Virtual and magnified"], answer: 1 },
+
+      { topic: "Human Eye & Colourful World", q: "Part of human eye that controls size of the pupil is:", options: ["Cornea", "Iris", "Retina", "Ciliary muscle"], answer: 1 },
+      { topic: "Human Eye & Colourful World", q: "Myopia (near-sightedness) is corrected using a:", options: ["Convex lens", "Concave lens", "Bifocal lens", "Cylindrical lens"], answer: 1 },
+      { topic: "Human Eye & Colourful World", q: "Twinkling of stars is due to:", options: ["Reflection of light", "Atmospheric refraction", "Dispersion of light", "Total internal reflection"], answer: 1 },
+      { topic: "Human Eye & Colourful World", q: "Danger signals are red in colour because red light has:", options: ["Shortest wavelength and least scattering", "Longest wavelength and least scattering", "Shortest wavelength and most scattering", "Highest speed in glass"], answer: 1 },
+
+      { topic: "Electricity", q: "SI unit of electric current is:", options: ["Volt", "Ohm", "Ampere", "Coulomb"], answer: 2 },
+      { topic: "Electricity", q: "According to Ohm's law, at constant temperature:", options: ["V ∝ I", "V ∝ 1/I", "R ∝ I", "V ∝ R²"], answer: 0 },
+      { topic: "Electricity", q: "Equivalent resistance of two 6 Ω resistors connected in parallel is:", options: ["12 Ω", "3 Ω", "6 Ω", "9 Ω"], answer: 1 },
+      { topic: "Electricity", q: "Commercial unit of electrical energy is:", options: ["Watt-hour", "Kilowatt-hour (kWh)", "Joule", "Volt-ampere"], answer: 1 },
+      { topic: "Electricity", q: "Heating effect of electric current is given by Joule's law as:", options: ["H = VIt", "H = I²Rt", "H = V²t/R", "All of these"], answer: 3 },
+
+      { topic: "Magnetic Effects & Environment", q: "Direction of magnetic field inside a bar magnet is from:", options: ["North to South pole", "South to North pole", "East to West", "West to East"], answer: 1 },
+      { topic: "Magnetic Effects & Environment", q: "Rule used to find direction of force on a current-carrying conductor in a magnetic field is:", options: ["Right-hand thumb rule", "Fleming's left-hand rule", "Fleming's right-hand rule", "Snell's law"], answer: 1 },
+      { topic: "Magnetic Effects & Environment", q: "In a domestic electric circuit, earth wire is usually insulated in:", options: ["Red colour", "Black colour", "Green colour", "Blue colour"], answer: 2 },
+      { topic: "Magnetic Effects & Environment", q: "Ozone layer in the upper atmosphere protects us from:", options: ["Infrared rays", "Ultraviolet (UV) radiation", "X-rays", "Radio waves"], answer: 1 }
+    ];
+
+    function createFreshState(name) {
+      return {
+        studentName: name,
+        currentIndex: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        elapsedSeconds: 0,
+        completed: false,
+        answersRecord: {}
+      };
+    }
+
+    function getUserStorageKey(name) {
+      return STORAGE_PREFIX + name.trim().toLowerCase();
+    }
+
+    let state = createFreshState("");
+    let selectedOption = null;
+    let timerInterval = null;
+
+    function readHistoryQueue() {
+      try {
+        const raw = localStorage.getItem(HISTORY_QUEUE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeHistoryQueue(list) {
+      try {
+        localStorage.setItem(HISTORY_QUEUE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    async function postSingleEntry(entry) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      });
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status);
+      }
+    }
+
+    async function flushHistoryQueue() {
+      const queue = readHistoryQueue();
+      if (!queue.length) return;
+      const remaining = [];
+      for (let i = 0; i < queue.length; i++) {
+        try {
+          await postSingleEntry(queue[i]);
+        } catch (e) {
+          remaining.push(queue[i]);
+        }
+      }
+      writeHistoryQueue(remaining);
+    }
+
+    function recordAdminHistory(eventName, extraData) {
+      const info = extraData || {};
+      const parts = [TEST_SERIES, SUBJECT_NAME];
+      if (state.studentName) parts.push("Student: " + state.studentName);
+      if (info.right !== undefined) parts.push("Right: " + info.right);
+      if (info.wrong !== undefined) parts.push("Wrong: " + info.wrong);
+      if (info.accuracy !== undefined) parts.push("Accuracy: " + info.accuracy + "%");
+      if (info.time) parts.push("Time: " + info.time);
+
+      const payload = {
+        testSeries: TEST_SERIES,
+        subject: SUBJECT_NAME,
+        studentName: state.studentName || "",
+        eventType: eventName,
+        score: info.right !== undefined ? `${info.right}/${info.total || 50}` : (parts.join(" | ") || eventName),
+        accuracy: info.accuracy !== undefined ? `${info.accuracy}%` : "",
+        duration: info.time || "",
+        deviceInfo: getDeviceInfo()
+      };
+
+      postSingleEntry(payload)
+        .then(() => {
+          flushHistoryQueue();
+        })
+        .catch(() => {
+          const q = readHistoryQueue();
+          q.push(payload);
+          writeHistoryQueue(q);
+        });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return m + ":" + s;
+    }
+
+    function saveState() {
+      if (!state.studentName) return;
+      try {
+        localStorage.setItem(getUserStorageKey(state.studentName), JSON.stringify(state));
+        const el = document.getElementById("saveStatus");
+        if (el) {
+          el.innerText = "Saved for " + state.studentName + " • " + formatTime(state.elapsedSeconds);
+        }
+      } catch (e) {}
+    }
+
+    function loadUserState(name) {
+      try {
+        const raw = localStorage.getItem(getUserStorageKey(name));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.studentName) {
+            return { ...createFreshState(name), ...parsed, studentName: name };
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.completed) {
+          state.elapsedSeconds += 1;
+          document.getElementById("timerBadge").innerText = "Time: " + formatTime(state.elapsedSeconds);
+          if (state.elapsedSeconds % 5 === 0) {
+            saveState();
+          }
+        }
+      }, 1000);
+    }
+
+    async function verifyTestPasswordViaWorker(passVal) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "TEST50_VERIFY",
+          testSeries: TEST_SERIES,
+          subject: SUBJECT_NAME,
+          password: passVal
+        })
+      });
+      const data = await res.json();
+      return Boolean(res.ok && data && data.ok);
+    }
+
+    async function startTest() {
+      const rawName = document.getElementById("studentNameInput").value || "";
+      const passVal = document.getElementById("passwordInput").value || "";
+      const errEl = document.getElementById("loginError");
+      const btnEl = document.getElementById("startTestBtn");
+
+      if (rawName.trim() === "") {
+        errEl.innerText = "Enter your name first.";
+        return;
+      }
+
+      const nameCheck = isValidRealName(rawName);
+      if (!nameCheck.ok) {
+        errEl.innerText = nameCheck.reason;
+        return;
+      }
+
+      if (passVal === "") {
+        errEl.innerText = "Please enter the test password.";
+        return;
+      }
+
+      errEl.innerText = "";
+      btnEl.disabled = true;
+      btnEl.innerText = "Verifying...";
+
+      try {
+        const isPassValid = await verifyTestPasswordViaWorker(passVal);
+        if (!isPassValid) {
+          errEl.innerText = "Wrong Password. Please Try Again.";
+          return;
+        }
+
+        const cleanName = nameCheck.name;
+        document.getElementById("passwordInput").value = "";
+
+        const existingState = loadUserState(cleanName);
+        if (existingState) {
+          state = existingState;
+        } else {
+          state = createFreshState(cleanName);
+        }
+
+        saveState();
+        recordAdminHistory("LOGIN", {
+          resumedExisting: Boolean(existingState),
+          completedBefore: Boolean(state.completed)
+        });
+        enterQuizView();
+      } catch (err) {
+        errEl.innerText = "Could not verify password right now. Try again.";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Start / Resume Test";
+      }
+    }
+
+    function enterQuizView() {
+      document.getElementById("loginArea").style.display = "none";
+      document.getElementById("resultArea").style.display = "none";
+
+      if (state.completed) {
+        showResult(false);
+        return;
+      }
+
+      document.getElementById("quizArea").style.display = "block";
+      startTimer();
+      loadQuestion();
+    }
+
+    function updateStatsBar() {
+      document.getElementById("qCounter").innerText = "Question " + (state.currentIndex + 1) + " / " + baseQuestions.length;
+      document.getElementById("timerBadge").innerText = "Time: " + formatTime(state.elapsedSeconds);
+      document.getElementById("correctBadge").innerText = "Right Answer: " + state.correctCount;
+      document.getElementById("wrongBadge").innerText = "Wrong Answer: " + state.wrongCount;
+    }
+
+    function loadQuestion() {
+      const item = baseQuestions[state.currentIndex];
+      const existing = state.answersRecord[state.currentIndex];
+      selectedOption = null;
+
+      updateStatsBar();
+      document.getElementById("topicName").innerText = item.topic;
+      document.getElementById("questionText").innerText = item.q;
+      document.getElementById("feedback").innerText = "";
+
+      const submitBtn = document.getElementById("submitBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      const labels = ["A", "B", "C", "D"];
+      const alreadyDone = Boolean(existing);
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerText = labels[idx] + ". " + opt;
+
+        if (alreadyDone) {
+          btn.disabled = true;
+          if (idx === item.answer) btn.classList.add("correct");
+          else if (idx === existing.chosen) btn.classList.add("wrong");
+        } else {
+          btn.onclick = () => selectOption(idx, btn);
+        }
+        container.appendChild(btn);
+      });
+
+      if (alreadyDone) {
+        submitBtn.style.display = "none";
+        nextBtn.style.display = "block";
+        nextBtn.innerText = state.currentIndex === baseQuestions.length - 1 ? "View Result" : "Next Question";
+        const fb = document.getElementById("feedback");
+        fb.style.color = existing.isCorrect ? "#4ade80" : "#f87171";
+        fb.innerText = existing.isCorrect
+          ? "This Question Is Already Been Resolved."
+          : "This Question Has Already Been Attempted (The Correct Answer Is Highlited In Green).";
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.style.display = "block";
+        nextBtn.style.display = "none";
+      }
+    }
+
+    function selectOption(idx, btnEl) {
+      if (state.answersRecord[state.currentIndex]) return;
+      selectedOption = idx;
+      document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+      document.getElementById("submitBtn").disabled = false;
+    }
+
+    function submitAnswer() {
+      if (selectedOption === null || state.answersRecord[state.currentIndex]) return;
+
+      const item = baseQuestions[state.currentIndex];
+      const isCorrect = selectedOption === item.answer;
+
+      state.answersRecord[state.currentIndex] = {
+        chosen: selectedOption,
+        isCorrect: isCorrect
+      };
+
+      if (isCorrect) {
+        state.correctCount += 1;
+      } else {
+        state.wrongCount += 1;
+      }
+
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("selected");
+        if (idx === item.answer) btn.classList.add("correct");
+        else if (idx === selectedOption) btn.classList.add("wrong");
+      });
+
+      const fb = document.getElementById("feedback");
+      if (isCorrect) {
+        fb.style.color = "#4ade80";
+        fb.innerText = "Well Done!";
+      } else {
+        fb.style.color = "#f87171";
+        fb.innerText = "Incorrect Option. Correct Option Is Highlighted In Green.";
+      }
+
+      updateStatsBar();
+      saveState();
+
+      document.getElementById("submitBtn").style.display = "none";
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.style.display = "block";
+      nextBtn.innerText = state.currentIndex === baseQuestions.length - 1 ? "View Result" : "Next Question";
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < baseQuestions.length - 1) {
+        state.currentIndex += 1;
+        saveState();
+        loadQuestion();
+      } else {
+        showResult(true);
+      }
+    }
+
+    function finishEarly() {
+      showResult(true);
+    }
+
+    function saveStudentReport(reportId, reportData) {
+      try {
+        const raw = localStorage.getItem(REPORTS_STORE_KEY);
+        const store = raw ? JSON.parse(raw) : {};
+        store[reportId] = reportData;
+        localStorage.setItem(REPORTS_STORE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function encodeReportData(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach((b) => {
+        bin += String.fromCharCode(b);
+      });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderReportQR(reportUrl) {
+      const qrImg = document.getElementById("qrImage");
+      if (!qrImg) return;
+      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&data=" + encodeURIComponent(reportUrl);
+    }
+
+    function showResult(shouldLogSubmit = true) {
+      const wasAlreadyCompleted = Boolean(state.completed);
+      state.completed = true;
+      clearInterval(timerInterval);
+      saveState();
+
+      document.getElementById("loginArea").style.display = "none";
+      document.getElementById("quizArea").style.display = "none";
+      const resultArea = document.getElementById("resultArea");
+      resultArea.style.display = "block";
+
+      const attempted = state.correctCount + state.wrongCount;
+      const accuracy = attempted > 0 ? Math.round((state.correctCount / attempted) * 100) : 0;
+      const timeFormatted = formatTime(state.elapsedSeconds);
+
+      const reportPayload = {
+        testSeries: TEST_SERIES,
+        subject: SUBJECT_NAME,
+        name: state.studentName,
+        right: state.correctCount,
+        wrong: state.wrongCount,
+        total: baseQuestions.length,
+        attempted: attempted,
+        accuracy: accuracy,
+        time: timeFormatted,
+        deviceInfo: getDeviceInfo()
+      };
+
+      const cleanNameSlug = state.studentName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const reportId = "test50_science_" + cleanNameSlug + "_" + state.correctCount + "_" + state.wrongCount + "_" + state.elapsedSeconds;
+
+      saveStudentReport(reportId, reportPayload);
+
+      if (shouldLogSubmit && !wasAlreadyCompleted) {
+        recordAdminHistory("SUBMIT", {
+          right: reportPayload.right,
+          wrong: reportPayload.wrong,
+          total: reportPayload.total,
+          attempted: reportPayload.attempted,
+          accuracy: reportPayload.accuracy,
+          time: reportPayload.time,
+          reportId: reportId
+        });
+      }
+
+      const encodedData = encodeReportData(reportPayload);
+      const qrReportUrl =
+        REPORT_VIEW_URL +
+        "?rid=" + encodeURIComponent(reportId) +
+        "&data=" + encodeURIComponent(encodedData);
+
+      resultArea.innerHTML =
+        "<h3>Test Summary (" + escapeHtml(TEST_SERIES) + " • " + escapeHtml(SUBJECT_NAME) + ")</h3>" +
+        "<p>Student: <strong>" + escapeHtml(state.studentName) + "</strong></p>" +
+        "<div class='score-big'>Right: " + state.correctCount + " | Wrong: " + state.wrongCount + "</div>" +
+        "<p>Total Questions: <strong>" + baseQuestions.length + "</strong> • Attempted: <strong>" + attempted + "</strong></p>" +
+        "<p>Time Taken: <strong>" + timeFormatted + "</strong> • Accuracy (Attempted): <strong>" + accuracy + "%</strong></p>" +
+        "<div class='qr-card'>" +
+        "<div class='qr-title'>Report Card QR</div>" +
+        "<img id='qrImage' alt='Report Card QR Code'>" +
+        "</div>" +
+        "<div class='btn-row' style='justify-content:center;'>" +
+        "<button class='action-btn' type='button' onclick='restartCurrentStudent()'>Retake The Test Using The Same Name</button>" +
+        "<button class='secondary-btn' type='button' onclick='lockToLogin()'>Sign In With A Different Name</button>" +
+        "</div>";
+
+      renderReportQR(qrReportUrl);
+    }
+
+    function lockToLogin() {
+      clearInterval(timerInterval);
+      saveState();
+      selectedOption = null;
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("loginError").innerText = "";
+      document.getElementById("quizArea").style.display = "none";
+      document.getElementById("resultArea").style.display = "none";
+      document.getElementById("loginArea").style.display = "block";
+    }
+
+    function restartCurrentStudent() {
+      if (!state.studentName) {
+        lockToLogin();
+        return;
+      }
+      clearInterval(timerInterval);
+      state = createFreshState(state.studentName);
+      saveState();
+      selectedOption = null;
+      enterQuizView();
+    }
+
+    function resetPageOnRefresh() {
+      clearInterval(timerInterval);
+      state = createFreshState("");
+      selectedOption = null;
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("loginError").innerText = "";
+      document.getElementById("quizArea").style.display = "none";
+      document.getElementById("resultArea").style.display = "none";
+      document.getElementById("loginArea").style.display = "block";
+      flushHistoryQueue();
+    }
+
+    document.getElementById("studentNameInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("passwordInput").focus();
+      }
+    });
+
+    document.getElementById("passwordInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startTest();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", resetPageOnRefresh);
+    window.addEventListener("pageshow", resetPageOnRefresh);
+  </script>
+</body>
+</html>
 
