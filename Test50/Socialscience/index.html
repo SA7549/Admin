@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test50 Social Science | @SHIVANAND ARYAN</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: clamp(18px, 4vw, 40px) clamp(12px, 3vw, 20px) clamp(14px, 3vw, 24px);
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.2), transparent 50%),
+        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+    .box {
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.92), rgba(7, 14, 30, 0.97));
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      padding: clamp(22px, 5vw, 32px) clamp(16px, 4vw, 24px);
+      max-width: 480px;
+      width: 100%;
+      margin: auto;
+      border-radius: 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.68),
+        0 0 32px rgba(56, 189, 248, 0.14);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.45s ease-out;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 5vw, 27px);
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #fb7185, #38bdf8);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .creator-banner {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 6px 16px;
+      max-width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(11px, 3vw, 13px);
+      letter-spacing: clamp(0.8px, 0.3vw, 1.4px);
+      box-shadow: 0 0 18px rgba(124, 58, 237, 0.4);
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .subject-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      background: rgba(9, 17, 36, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.52);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+      transition: transform 0.2s ease, filter 0.2s ease;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+    }
+    .subject-card:hover {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.1);
+    }
+    .subject-card:active {
+      transform: scale(0.98);
+    }
+    .subject-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .subject-arrow {
+      font-size: 18px;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .back-link:hover {
+      color: #38bdf8;
+    }
+    footer {
+      padding: 16px 10px 8px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .creator-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      font-size: clamp(11.5px, 3vw, 13px);
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+      transition: transform 0.2s ease;
+    }
+    .creator-pill:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+    .creator-rgb-text {
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    @keyframes rgbFlowSlow {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 240% center;
+      }
+    }
+    @keyframes rgbBorderGlowSlow {
+      0% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+      33% {
+        border-color: rgba(46, 196, 182, 0.75);
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+      }
+      66% {
+        border-color: rgba(168, 85, 247, 0.78);
+        box-shadow: 0 0 22px rgba(168, 85, 247, 0.28);
+      }
+      100% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>SOCIAL SCIENCE</h2>
+    <div class="creator-banner">@SHIVANAND ARYAN</div>
+
+    <div class="subject-list">
+      <a class="subject-card" href="https://sa7549.github.io/Admin/Test50/Socialscience/English/">
+        <span class="subject-title">English</span>
+        <span class="subject-arrow">→</span>
+      </a>
+      <a class="subject-card" href="https://sa7549.github.io/Admin/Test50/Socialscience/Hindi/">
+        <span class="subject-title">Hindi</span>
+        <span class="subject-arrow">→</span>
+      </a>
+    </div>
+
+    <a class="back-link" href="https://sa7549.github.io/Admin/Test50/">← Back to Test50</a>
+  </div>
+
+  <footer>
+    <div class="creator-pill">
+      <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
+    </div>
+  </footer>
+</body>
+</html>
