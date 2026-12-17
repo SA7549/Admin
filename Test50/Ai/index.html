@@ -1,1 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TYPING EDITION — AI Top 50 Assessment | @SHIVANAND ARYAN</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: clamp(14px, 3.5vw, 28px) clamp(10px, 3vw, 18px) clamp(14px, 3vw, 22px);
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.2), transparent 50%),
+        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.93), rgba(7, 14, 30, 0.98));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: clamp(18px, 4vw, 26px) clamp(14px, 3.5vw, 24px);
+      max-width: 780px;
+      width: 100%;
+      margin: auto;
+      border-radius: 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.68),
+        0 0 32px rgba(56, 189, 248, 0.14);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.45s ease-out;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .header-center {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11.5px;
+      letter-spacing: 1.2px;
+      box-shadow: 0 0 18px rgba(124, 58, 237, 0.35);
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 4.6vw, 26px);
+      font-weight: 900;
+      text-align: center;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #fb7185, #38bdf8);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      margin: 0;
+    }
+    .gate-box {
+      max-width: 440px;
+      margin: 12px auto;
+      background: rgba(9, 17, 36, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 16px;
+      padding: 18px 16px;
+    }
+    .field-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+    input[type="text"].form-input,
+    input[type="password"].form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(125, 211, 252, 0.32);
+      background: #0b1324;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+    input.form-input:focus {
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+    }
+    .hint-text {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .error-msg {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fda4af;
+      text-align: center;
+      min-height: 18px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    @media (min-width: 560px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .stat-pill {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(9, 17, 36, 0.94);
+      border: 1.5px solid rgba(167, 139, 250, 0.42);
+      font-weight: 700;
+      color: #bae6fd;
+      text-align: center;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+    }
+    .stat-pill.good {
+      color: #4ade80;
+    }
+    .stat-pill.warn {
+      color: #fbbf24;
+    }
+    .question-box {
+      background: rgba(9, 17, 36, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: clamp(16px, 3.6vw, 19px);
+      font-weight: 700;
+      line-height: 1.55;
+      color: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .options-list {
+      display: grid;
+      gap: 10px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      background: #0b1324;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .option-btn:hover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .option-btn.selected {
+      border-color: #a78bfa;
+      background: rgba(124, 58, 237, 0.25);
+      color: #ffffff;
+    }
+    .option-btn.correct {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.2);
+      color: #dcfce7;
+    }
+    .option-btn.wrong {
+      border-color: #f87171;
+      background: rgba(248, 113, 113, 0.2);
+      color: #fee2e2;
+    }
+    .explanation-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid #38bdf8;
+      font-size: 13px;
+      color: #bae6fd;
+      display: none;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+      transition: transform 0.15s, filter 0.2s;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .action-btn:hover {
+      filter: brightness(1.1);
+    }
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+    .secondary-btn {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1.5px solid rgba(167, 139, 250, 0.42);
+      background: rgba(11, 19, 36, 0.9);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .secondary-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+    .report-box {
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .score-big {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 10px 0;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    .qr-card {
+      margin: 16px auto 14px;
+      padding: 14px;
+      max-width: 270px;
+      border-radius: 14px;
+      background: #0b1324;
+      border: 1.5px solid rgba(167, 139, 250, 0.5);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.16);
+      animation: rgbBorderGlowSlow 8s linear infinite;
+    }
+    .qr-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    #qrImage {
+      display: block;
+      margin: 0 auto;
+      width: 175px;
+      height: 175px;
+      padding: 8px;
+      background: #ffffff;
+      border-radius: 10px;
+    }
+    footer {
+      padding: 16px 10px 8px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .creator-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      font-size: clamp(11.5px, 3vw, 13px);
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      animation: rgbBorderGlowSlow 8s linear infinite;
+      transition: transform 0.2s ease;
+    }
+    .creator-pill:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+    .creator-rgb-text {
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
+      animation: rgbFlowSlow 7.5s linear infinite;
+    }
+    @keyframes rgbFlowSlow {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 240% center;
+      }
+    }
+    @keyframes rgbBorderGlowSlow {
+      0% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+      33% {
+        border-color: rgba(46, 196, 182, 0.75);
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+      }
+      66% {
+        border-color: rgba(168, 85, 247, 0.78);
+        box-shadow: 0 0 22px rgba(168, 85, 247, 0.28);
+      }
+      100% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header-center">
+      <div class="badge">TYPING EDITION • AI TOP 50</div>
+      <h2>Artificial Intelligence — Top 50 Questions</h2>
+      <p class="subtitle">Comprehensive Multiple-Choice Assessment with Instant Evaluation & Report Card</p>
+    </div>
 
+    <!-- Password Gate -->
+    <div id="loginGate" class="gate-box">
+      <div class="field-group">
+        <label class="field-label" for="studentNameInput">Candidate Full Name</label>
+        <input
+          type="text"
+          id="studentNameInput"
+          class="form-input"
+          placeholder="Enter your full name"
+          autocomplete="name"
+        >
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="accessCodeInput">Assessment Password</label>
+        <input
+          type="password"
+          id="accessCodeInput"
+          class="form-input"
+          placeholder="Enter assessment password"
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button type="button" class="action-btn" style="width: 100%;" onclick="unlockAssessment()">
+        Unlock & Start Test
+      </button>
+
+      <div id="gateError" class="error-msg"></div>
+      <div class="hint-text">Default Access Code: <strong>AI50</strong></div>
+    </div>
+
+    <!-- Assessment Area -->
+    <div id="quizArea" style="display: none;">
+      <div class="stats-grid">
+        <div class="stat-pill" id="qCounterBadge">Question: 1 / 50</div>
+        <div class="stat-pill good" id="scoreBadge">Score: 0</div>
+        <div class="stat-pill warn" id="attemptedBadge">Attempted: 0 / 50</div>
+        <div class="stat-pill" id="timerBadge">Time: 00s</div>
+      </div>
+
+      <div class="question-box">
+        <div class="q-meta">
+          <span id="qTopicLabel">Topic: AI Foundations</span>
+          <span id="qStatusTag">Unanswered</span>
+        </div>
+        <div class="q-text" id="questionText"></div>
+        <div class="options-list" id="optionsContainer"></div>
+        <div class="explanation-box" id="explanationBox"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="secondary-btn" onclick="prevQuestion()">← Previous</button>
+        <button type="button" class="action-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+        <button type="button" class="secondary-btn" onclick="submitAssessment()">Submit & View Report</button>
+      </div>
+    </div>
+
+    <!-- Report Card Area -->
+    <div id="reportArea" class="report-box" style="display: none;"></div>
+  </div>
+
+  <footer>
+    <div class="creator-pill">
+      <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
+    </div>
+  </footer>
+
+  <script>
+    const TEST_SERIES = "TYPING EDITION";
+    const SUBJECT_NAME = "Artificial Intelligence (Top 50 Questions)";
+    const REQUIRED_PASSCODE = "AI50";
+    const REPORTS_STORE_KEY = "typing_edition_ai50_reports_v1";
+    const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
+
+    const AI_QUESTIONS = [
+      { topic: "AI Foundations", q: "Who is widely recognized as the 'Father of Artificial Intelligence'?", opts: ["Alan Turing", "John McCarthy", "Geoffrey Hinton", "Marvin Minsky"], ans: 1, exp: "John McCarthy coined the term 'Artificial Intelligence' in 1956." },
+      { topic: "AI Foundations", q: "Which test was proposed in 1950 to evaluate a machine's ability to exhibit intelligent behavior?", opts: ["Turing Test", "Pascal Test", "Von Neumann Test", "Shannon Test"], ans: 0, exp: "Alan Turing introduced the Imitation Game (Turing Test) in 1950." },
+      { topic: "AI Foundations", q: "What is Narrow AI (Weak AI)?", opts: ["AI that surpasses human intellect in all domains", "AI designed for a specific task or domain", "AI with human consciousness", "AI that operates without data"], ans: 1, exp: "Narrow AI excels at a specialized task such as image classification or recommendation." },
+      { topic: "AI Foundations", q: "Which landmark event occurred in 1997 involving IBM's Deep Blue?", opts: ["Defeated the world Go champion", "Defeated reigning world chess champion Garry Kasparov", "Passed the medical licensing exam", "Solved protein folding"], ans: 1, exp: "IBM Deep Blue defeated Garry Kasparov in a six-game match in 1997." },
+      { topic: "AI Foundations", q: "What does AGI stand for in artificial intelligence?", opts: ["Automated Graph Inference", "Artificial General Intelligence", "Adaptive Gradient Integration", "Algorithmic Generalization Index"], ans: 1, exp: "AGI refers to hypothetical AI capable of understanding and learning any intellectual task a human can." },
+      { topic: "Machine Learning", q: "Which type of machine learning uses labeled training data?", opts: ["Unsupervised Learning", "Supervised Learning", "Reinforcement Learning", "Self-Play Learning"], ans: 1, exp: "Supervised learning maps input features to known target labels." },
+      { topic: "Machine Learning", q: "Which task is an example of Unsupervised Learning?", opts: ["Spam email classification", "House price regression", "Customer segmentation via clustering", "Handwritten digit recognition"], ans: 2, exp: "Clustering groups unlabeled data points based on similarity." },
+      { topic: "Machine Learning", q: "In Reinforcement Learning, what does an agent learn to maximize?", opts: ["Training epochs", "Cumulative reward", "Feature count", "Model parameters"], ans: 1, exp: "An agent takes actions in an environment to maximize long-term cumulative reward." },
+      { topic: "Machine Learning", q: "What is 'overfitting' in a machine learning model?", opts: ["Model is too simple to capture patterns", "Model memorizes training noise and generalizes poorly to new data", "Dataset has missing values", "Learning rate is set to zero"], ans: 1, exp: "Overfitting happens when a model fits training data too closely and fails on unseen test data." },
+      { topic: "Machine Learning", q: "Which technique helps reduce overfitting?", opts: ["Removing validation data", "Regularization (L1/L2) or dropout", "Increasing training noise", "Disabling cross-validation"], ans: 1, exp: "Regularization and dropout penalize complexity and prevent co-adaptation." },
+      { topic: "Machine Learning", q: "Which algorithm is commonly used for linear regression optimization?", opts: ["Gradient Descent", "K-Means", "Apriori", "DBSCAN"], ans: 0, exp: "Gradient descent iteratively updates parameters in the direction of negative gradient of loss." },
+      { topic: "Machine Learning", q: "What is the purpose of a train-validation-test split?", opts: ["To compress model weights", "To evaluate generalization without data leakage", "To speed up GPU memory", "To replace feature scaling"], ans: 1, exp: "Separating data ensures performance is measured on unseen examples." },
+      { topic: "Machine Learning", q: "Which metric is best suited for imbalanced binary classification?", opts: ["F1-Score or ROC-AUC", "Mean Squared Error", "R-squared", "Silhouette Score"], ans: 0, exp: "F1-score balances precision and recall when class distributions are skewed." },
+      { topic: "Machine Learning", q: "What does 'Precision' measure in classification?", opts: ["True positives out of all actual positives", "True positives out of all predicted positives", "True negatives out of all data", "Total errors divided by samples"], ans: 1, exp: "Precision = TP / (TP + FP), indicating reliability of positive predictions." },
+      { topic: "Machine Learning", q: "What does 'Recall' (Sensitivity) measure?", opts: ["True positives out of all actual positives", "Predicted positives out of all samples", "False positives out of negatives", "Model training speed"], ans: 0, exp: "Recall = TP / (TP + FN), measuring how many actual positives were captured." },
+      { topic: "Deep Learning", q: "What is a Perceptron?", opts: ["A clustering distance metric", "A foundational single-layer artificial neuron", "A relational database index", "A sorting algorithm"], ans: 1, exp: "Introduced by Frank Rosenblatt, the perceptron computes a weighted sum passed through an activation function." },
+      { topic: "Deep Learning", q: "Why are non-linear activation functions essential in multi-layer neural networks?", opts: ["They reduce disk usage", "Without non-linearity, stacked linear layers collapse into a single linear function", "They eliminate the need for weights", "They prevent gradient updates"], ans: 1, exp: "Non-linear activations like ReLU and GELU allow networks to approximate complex functions." },
+      { topic: "Deep Learning", q: "What is Backpropagation?", opts: ["A data augmentation method", "An algorithm for computing gradients via the chain rule", "A hardware cooling technique", "A clustering initialization step"], ans: 1, exp: "Backpropagation propagates error gradients backward from output to input layers." },
+      { topic: "Deep Learning", q: "Which neural network architecture is primarily used for grid-like image data?", opts: ["CNN (Convolutional Neural Network)", "RNN (Recurrent Neural Network)", "Decision Tree", "Naive Bayes"], ans: 0, exp: "CNNs use spatial convolutional filters to detect local and hierarchical visual features." },
+      { topic: "Deep Learning", q: "What problem did LSTM (Long Short-Term Memory) networks address in sequence modeling?", opts: ["Image resizing", "Vanishing/exploding gradients over long sequences", "Database normalization", "Color space conversion"], ans: 1, exp: "LSTMs use gating mechanisms to retain relevant information across longer sequences." },
+      { topic: "Deep Learning", q: "What is Batch Normalization mainly used for?", opts: ["Encrypting datasets", "Stabilizing and accelerating neural network training", "Converting text to audio", "Reducing image resolution"], ans: 1, exp: "BatchNorm normalizes layer activations, smoothing optimization landscapes." },
+      { topic: "Deep Learning", q: "What does 'Transfer Learning' mean?", opts: ["Training from scratch on random noise", "Reusing knowledge from a pre-trained model on a related task", "Deleting model checkpoints", "Running inference offline only"], ans: 1, exp: "Transfer learning leverages representations learned on large datasets to solve new tasks efficiently." },
+      { topic: "NLP & LLMs", q: "What does NLP stand for?", opts: ["Neural Logic Programming", "Natural Language Processing", "Non-Linear Prediction", "Network Layer Protocol"], ans: 1, exp: "NLP focuses on enabling computers to understand, interpret, and generate human language." },
+      { topic: "NLP & LLMs", q: "Which architecture introduced Self-Attention in the 2017 paper 'Attention Is All You Need'?", opts: ["Transformer", "LeNet-5", "XGBoost", "SVM"], ans: 0, exp: "The Transformer architecture relies on self-attention mechanisms rather than recurrence." },
+      { topic: "NLP & LLMs", q: "What is 'Tokenization' in language models?", opts: ["Encrypting API keys", "Splitting text into smaller units (tokens) such as subwords or words", "Training a vision encoder", "Evaluating precision metrics"], ans: 1, exp: "Tokenizers convert raw strings into discrete token IDs processed by the model." },
+      { topic: "NLP & LLMs", q: "What is a 'Context Window' in an LLM?", opts: ["The browser tab size", "The maximum number of tokens the model can attend to at once", "The number of GPUs in a cluster", "The training dataset size"], ans: 1, exp: "Context window limits how much input and generated text fit in active attention." },
+      { topic: "NLP & LLMs", q: "What is RAG (Retrieval-Augmented Generation)?", opts: ["A GPU cooling method", "Combining external knowledge retrieval with LLM text generation", "A loss function for regression", "A type of image compression"], ans: 1, exp: "RAG retrieves relevant documents and grounds model responses in those sources." },
+      { topic: "NLP & LLMs", q: "What is 'Hallucination' in generative AI?", opts: ["High GPU utilization", "Generating plausible-sounding but factually incorrect or unsupported outputs", "Fast token streaming", "Model quantization"], ans: 1, exp: "Hallucinations occur when models generate confident statements not grounded in reliable facts." },
+      { topic: "NLP & LLMs", q: "What does 'Fine-Tuning' involve?", opts: ["Further training a pre-trained model on task-specific or preference data", "Formatting hard drives", "Deleting weights randomly", "Measuring screen refresh rate"], ans: 1, exp: "Fine-tuning adapts a pre-trained model's behavior or domain specialization." },
+      { topic: "NLP & LLMs", q: "What does RLHF stand for?", opts: ["Reinforcement Learning from Human Feedback", "Recurrent Layer Hierarchical Filtering", "Random Linear Hash Function", "Rule-Based Logic Heuristic Framework"], ans: 0, exp: "RLHF aligns model outputs with human preferences using reward signals." },
+      { topic: "Computer Vision", q: "What is 'Object Detection' in computer vision?", opts: ["Assigning one label to an entire image", "Locating objects with bounding boxes and classifying them", "Converting audio to text", "Sorting tabular rows"], ans: 1, exp: "Object detection predicts both object categories and spatial bounding coordinates." },
+      { topic: "Computer Vision", q: "What is 'Semantic Segmentation'?", opts: ["Classifying every pixel of an image into a category", "Cropping images to square aspect ratio", "Counting words in a document", "Compressing video files"], ans: 1, exp: "Semantic segmentation assigns a class label to each pixel." },
+      { topic: "Computer Vision", q: "What is 'Data Augmentation' in image training?", opts: ["Creating synthetic variations like flips, crops, or color shifts", "Removing training labels", "Lowering learning rate to zero", "Using a single sample"], ans: 0, exp: "Data augmentation increases training diversity and improves robustness." },
+      { topic: "Generative AI", q: "How do Diffusion Models generally generate images?", opts: ["By iteratively denoising random noise into a structured image", "By running SQL queries", "By building decision trees", "By sorting histograms"], ans: 0, exp: "Diffusion models learn to reverse a gradual noising process step by step." },
+      { topic: "Generative AI", q: "What are the two main networks in a GAN (Generative Adversarial Network)?", opts: ["Encoder and Decoder", "Generator and Discriminator", "K-Means and PCA", "Tokenizer and Embedder"], ans: 1, exp: "The generator creates samples while the discriminator distinguishes real from generated data." },
+      { topic: "Generative AI", q: "In text generation, what does a higher 'Temperature' setting generally do?", opts: ["Makes output more deterministic and repetitive", "Increases randomness and diversity in token sampling", "Stops generation immediately", "Doubles context length"], ans: 1, exp: "Higher temperature flattens the probability distribution, increasing sampling variety." },
+      { topic: "Data & ML Ops", q: "What is 'Feature Engineering'?", opts: ["Designing informative input variables from raw domain data", "Buying faster monitors", "Writing HTML templates", "Clearing browser cache"], ans: 0, exp: "Good features help models learn patterns more effectively." },
+      { topic: "Data & ML Ops", q: "What is 'Data Leakage'?", opts: ["Information from outside the training set (such as test labels) leaking into training", "High CPU temperature", "Slow network bandwidth", "JSON syntax error"], ans: 0, exp: "Data leakage inflates validation metrics artificially and hurts real-world performance." },
+      { topic: "Data & ML Ops", q: "What is 'Model Drift' (or Data Drift)?", opts: ["Degradation of model performance as real-world data patterns shift over time", "Increasing RAM capacity", "Renaming model files", "Compiling CSS"], ans: 0, exp: "When production inputs diverge from training data, model accuracy can degrade." },
+      { topic: "Data & ML Ops", q: "What is 'Quantization' in deploying neural networks?", opts: ["Reducing numerical precision of weights/activations (e.g., FP32 to INT8)", "Adding more training epochs", "Scraping web pages", "Encrypting log files"], ans: 0, exp: "Quantization shrinks memory footprint and speeds up inference on supported hardware." },
+      { topic: "Search & Reasoning", q: "Which search algorithm guarantees finding the shortest path when edge weights are non-negative?", opts: ["Dijkstra's Algorithm", "Bubble Sort", "K-Means Clustering", "Linear Regression"], ans: 0, exp: "Dijkstra's algorithm finds shortest paths in graphs with non-negative weights." },
+      { topic: "Search & Reasoning", q: "What does the heuristic function h(n) represent in A* search?", opts: ["Estimated cost from node n to the goal", "Number of CPU cores", "Batch size", "Learning rate"], ans: 0, exp: "A* evaluates f(n) = g(n) + h(n), combining actual path cost g(n) and heuristic h(n)." },
+      { topic: "Search & Reasoning", q: "When is a heuristic h(n) called 'admissible' in A* search?", opts: ["When it never overestimates the true remaining cost to the goal", "When it always returns zero", "When it uses random numbers", "When it ignores obstacles"], ans: 0, exp: "An admissible heuristic satisfies h(n) <= h*(n), ensuring optimality with tree search." },
+      { topic: "AI Ethics & Safety", q: "What is 'Algorithmic Bias'?", opts: ["Systematic and repeatable errors that create unfair outcomes for certain groups", "A fast sorting algorithm", "A GPU driver update", "A loss function name"], ans: 0, exp: "Bias can stem from skewed training data, unrepresentative sampling, or flawed problem framing." },
+      { topic: "AI Ethics & Safety", q: "What does 'Explainability' (XAI) aim to provide?", opts: ["Transparent insights into how and why a model makes predictions", "Higher screen brightness", "Larger raw datasets", "Faster internet speed"], ans: 0, exp: "Explainable AI helps stakeholders audit, trust, and debug model decisions." },
+      { topic: "AI Ethics & Safety", q: "What is a 'Prompt Injection' attack in LLM applications?", opts: ["Malicious instructions embedded in input/data attempting to override system instructions", "A SQLite database backup", "A CSS animation bug", "A keyboard shortcut"], ans: 0, exp: "Prompt injection manipulates untrusted inputs to hijack model behavior." },
+      { topic: "AI Ethics & Safety", q: "What is 'PII Redaction' important for in AI pipelines?", opts: ["Protecting personally identifiable information before logging or training", "Increasing image contrast", "Sorting arrays ascending", "Reducing font size"], ans: 0, exp: "Redacting PII reduces privacy and compliance risks." },
+      { topic: "AI Systems & Agents", q: "What is an 'AI Agent' in modern workflows?", opts: ["A system that perceives context, plans/uses tools, and acts toward a goal", "A static text file", "A power supply unit", "A color palette"], ans: 0, exp: "AI agents combine reasoning with tool calls or environment interaction to complete tasks." },
+      { topic: "AI Systems & Agents", q: "What is 'Function Calling' (Tool Use) in LLM APIs?", opts: ["Allowing the model to output structured arguments to invoke external tools/APIs", "Compiling C++ code inside a browser", "Changing monitor resolution", "Disabling JavaScript"], ans: 0, exp: "Structured tool calling lets models interact reliably with external functions and APIs." },
+      { topic: "AI Systems & Agents", q: "What is 'Embeddings' used for in semantic search and AI systems?", opts: ["Representing text, images, or code as dense numerical vectors capturing meaning", "Compressing ZIP archives", "Managing system clocks", "Formatting tables"], ans: 0, exp: "Embeddings map semantically similar items closer together in vector space." }
+    ];
+
+    let candidateName = "";
+    let currentIdx = 0;
+    let answers = Array(AI_QUESTIONS.length).fill(null);
+    let startTime = null;
+    let timerInterval = null;
+    let submitted = false;
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      let os = "Unknown OS";
+      if (/android/i.test(ua)) os = "Android";
+      else if (/iphone|ipad|ipod/i.test(ua)) os = "iOS";
+      else if (/windows/i.test(ua)) os = "Windows";
+      else if (/macintosh|mac os x/i.test(ua)) os = "macOS";
+      else if (/linux/i.test(ua)) os = "Linux";
+
+      let browser = "Browser";
+      if (/edg\//i.test(ua)) browser = "Edge";
+      else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = "Opera";
+      else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
+      else if (/chrome|crios/i.test(ua)) browser = "Chrome";
+      else if (/safari/i.test(ua)) browser = "Safari";
+
+      let formFactor = "Desktop";
+      if (/tablet|ipad/i.test(ua)) formFactor = "Tablet";
+      else if (/mobile|android|iphone|ipod/i.test(ua)) formFactor = "Mobile";
+
+      return `${os} • ${browser} • ${formFactor}`;
+    }
+
+    function unlockAssessment() {
+      const nameEl = document.getElementById("studentNameInput");
+      const passEl = document.getElementById("accessCodeInput");
+      const errEl = document.getElementById("gateError");
+
+      const nameVal = (nameEl ? nameEl.value : "").trim();
+      const passVal = (passEl ? passEl.value : "").trim();
+
+      if (!nameVal) {
+        errEl.textContent = "Please enter your full name.";
+        return;
+      }
+      if (passVal !== REQUIRED_PASSCODE) {
+        errEl.textContent = "Invalid assessment password. Please enter the correct password.";
+        return;
+      }
+
+      errEl.textContent = "";
+      candidateName = nameVal;
+      currentIdx = 0;
+      answers = Array(AI_QUESTIONS.length).fill(null);
+      submitted = false;
+      startTime = Date.now();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateMetrics, 500);
+
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("reportArea").style.display = "none";
+      document.getElementById("quizArea").style.display = "block";
+
+      renderQuestion();
+      updateMetrics();
+    }
+
+    function calculateScore() {
+      let score = 0;
+      let attempted = 0;
+      for (let i = 0; i < AI_QUESTIONS.length; i++) {
+        if (answers[i] !== null) {
+          attempted += 1;
+          if (answers[i] === AI_QUESTIONS[i].ans) {
+            score += 1;
+          }
+        }
+      }
+      const accuracy = attempted > 0 ? Math.round((score / attempted) * 100) : 0;
+      const percentage = Math.round((score / AI_QUESTIONS.length) * 100);
+      return { score, attempted, accuracy, percentage };
+    }
+
+    function updateMetrics() {
+      const elapsed = startTime ? Math.max(0, Math.floor((Date.now() - startTime) / 1000)) : 0;
+      const { score, attempted } = calculateScore();
+
+      document.getElementById("qCounterBadge").textContent = `Question: ${currentIdx + 1} / ${AI_QUESTIONS.length}`;
+      document.getElementById("scoreBadge").textContent = `Score: ${score} / ${AI_QUESTIONS.length}`;
+      document.getElementById("attemptedBadge").textContent = `Attempted: ${attempted} / ${AI_QUESTIONS.length}`;
+      document.getElementById("timerBadge").textContent = `Time: ${elapsed}s`;
+
+      return { score, attempted, elapsed };
+    }
+
+    function selectOption(optIndex) {
+      if (submitted) return;
+      answers[currentIdx] = optIndex;
+      renderQuestion();
+      updateMetrics();
+    }
+
+    function renderQuestion() {
+      const item = AI_QUESTIONS[currentIdx];
+      const selected = answers[currentIdx];
+
+      document.getElementById("qTopicLabel").textContent = `Topic: ${item.topic}`;
+      document.getElementById("qStatusTag").textContent = selected !== null ? "Answered" : "Unanswered";
+      document.getElementById("questionText").textContent = `${currentIdx + 1}. ${item.q}`;
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      const labels = ["A", "B", "C", "D"];
+      item.opts.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        if (selected === idx) {
+          btn.classList.add("selected");
+        }
+        if (submitted) {
+          if (idx === item.ans) btn.classList.add("correct");
+          else if (selected === idx && idx !== item.ans) btn.classList.add("wrong");
+        }
+
+        btn.innerHTML = `<strong>${labels[idx]}.</strong> ${escapeHtml(optText)}`;
+        btn.onclick = () => selectOption(idx);
+        container.appendChild(btn);
+      });
+
+      const expBox = document.getElementById("explanationBox");
+      if (submitted) {
+        expBox.style.display = "block";
+        expBox.innerHTML = `<strong>Explanation:</strong> ${escapeHtml(item.exp)}`;
+      } else {
+        expBox.style.display = "none";
+      }
+
+      document.getElementById("nextBtn").textContent =
+        currentIdx === AI_QUESTIONS.length - 1 ? "Finish & View Report" : "Next Question →";
+    }
+
+    function nextQuestion() {
+      if (currentIdx < AI_QUESTIONS.length - 1) {
+        currentIdx += 1;
+        renderQuestion();
+        updateMetrics();
+      } else {
+        submitAssessment();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx -= 1;
+        renderQuestion();
+        updateMetrics();
+      }
+    }
+
+    function saveReportRecord(reportId, payload) {
+      try {
+        const raw = localStorage.getItem(REPORTS_STORE_KEY);
+        const store = raw ? JSON.parse(raw) : {};
+        store[reportId] = payload;
+        localStorage.setItem(REPORTS_STORE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function encodeReportData(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach((b) => {
+        bin += String.fromCharCode(b);
+      });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function renderReportQR(url) {
+      const img = document.getElementById("qrImage");
+      if (!img) return;
+      img.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=1&data=" + encodeURIComponent(url);
+    }
+
+    function submitAssessment() {
+      clearInterval(timerInterval);
+      submitted = true;
+      const metrics = updateMetrics();
+      const { score, attempted, accuracy, percentage } = calculateScore();
+      const grade = percentage >= 85 ? "Distinction (A+)" : percentage >= 70 ? "Merit (A)" : percentage >= 50 ? "Pass (B)" : "Needs Practice (C)";
+
+      const payload = {
+        testSeries: TEST_SERIES,
+        subject: SUBJECT_NAME,
+        name: candidateName || "Candidate",
+        score: `${score}/${AI_QUESTIONS.length}`,
+        percentage: `${percentage}%`,
+        attempted: `${attempted}/${AI_QUESTIONS.length}`,
+        accuracy: `${accuracy}%`,
+        grade,
+        time: `${metrics.elapsed}s`,
+        deviceInfo: getDeviceInfo()
+      };
+
+      const slug = (candidateName || "candidate").toLowerCase().replace(/[^a-z0-9]+/g, "_") || "candidate";
+      const reportId = `ai50_${slug}_${score}of${AI_QUESTIONS.length}_${percentage}pct`;
+      saveReportRecord(reportId, payload);
+
+      const encoded = encodeReportData(payload);
+      const qrUrl = `${REPORT_VIEW_URL}?rid=${encodeURIComponent(reportId)}&data=${encodeURIComponent(encoded)}`;
+
+      document.getElementById("quizArea").style.display = "none";
+      const reportArea = document.getElementById("reportArea");
+      reportArea.style.display = "block";
+
+      reportArea.innerHTML = `
+        <h3>Assessment Report Card (${escapeHtml(TEST_SERIES)})</h3>
+        <p>Candidate: <strong>${escapeHtml(payload.name)}</strong> • Grade: <strong>${escapeHtml(grade)}</strong></p>
+        <div class="score-big">${score} / ${AI_QUESTIONS.length} (${percentage}%)</div>
+        <p>Attempted: <strong>${attempted} / ${AI_QUESTIONS.length}</strong> • Accuracy on Attempted: <strong>${accuracy}%</strong></p>
+        <p>Elapsed Time: <strong>${metrics.elapsed}s</strong> • Device: <strong>${escapeHtml(payload.deviceInfo)}</strong></p>
+        <div class="qr-card">
+          <div class="qr-title">Report Verification QR Code</div>
+          <img id="qrImage" alt="Report Card QR Code">
+        </div>
+        <div class="btn-row" style="justify-content: center;">
+          <button type="button" class="action-btn" onclick="reviewAnswers()">Review Answers</button>
+          <button type="button" class="secondary-btn" onclick="retakeTest()">Retake Assessment</button>
+        </div>
+      `;
+
+      renderReportQR(qrUrl);
+    }
+
+    function reviewAnswers() {
+      submitted = true;
+      currentIdx = 0;
+      document.getElementById("reportArea").style.display = "none";
+      document.getElementById("quizArea").style.display = "block";
+      renderQuestion();
+      updateMetrics();
+    }
+
+    function retakeTest() {
+      document.getElementById("reportArea").style.display = "none";
+      document.getElementById("quizArea").style.display = "none";
+      document.getElementById("loginGate").style.display = "block";
+      document.getElementById("accessCodeInput").value = "";
+      document.getElementById("gateError").textContent = "";
+    }
+  </script>
+</body>
+</html>
