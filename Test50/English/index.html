@@ -416,7 +416,7 @@
   <script>
     const TEST_SERIES = "Test50";
     const SUBJECT_NAME = "Class 10 English Literature";
-    const REQUIRED_PASSCODE = "TEST50";
+    const PASSWORD_SECRET_NAME = "TEST50_PASSWORD";
     const STORAGE_PREFIX = "shivanand_test50_eng_lit10_50mcq_user_";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
     const REPORTS_STORE_KEY = "shivanand_test50_eng_lit10_saved_reports_v1";
@@ -684,10 +684,28 @@
       }, 1000);
     }
 
-    function startTest() {
+    async function verifyTestPasswordViaWorker(passVal) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "TEST50_VERIFY",
+          secretName: PASSWORD_SECRET_NAME,
+          testSeries: TEST_SERIES,
+          subject: SUBJECT_NAME,
+          password: passVal
+        })
+      });
+      if (!res.ok) return false;
+      const data = await res.json().catch(() => null);
+      return Boolean(data && (data.ok === true || data.valid === true || data.authenticated === true || data.success === true));
+    }
+
+    async function startTest() {
       const rawName = document.getElementById("studentNameInput").value || "";
       const passVal = document.getElementById("passwordInput").value || "";
       const errEl = document.getElementById("loginError");
+      const btnEl = document.getElementById("startTestBtn");
 
       if (rawName.trim() === "") {
         errEl.innerText = "Enter your name first.";
@@ -705,28 +723,39 @@
         return;
       }
 
-      if (passVal !== REQUIRED_PASSCODE) {
-        errEl.innerText = "Wrong Password. Please Try Again.";
-        return;
-      }
-
       errEl.innerText = "";
-      const cleanName = nameCheck.name;
-      document.getElementById("passwordInput").value = "";
+      btnEl.disabled = true;
+      btnEl.innerText = "Verifying...";
 
-      const existingState = loadUserState(cleanName);
-      if (existingState) {
-        state = existingState;
-      } else {
-        state = createFreshState(cleanName);
+      try {
+        const isPassValid = await verifyTestPasswordViaWorker(passVal);
+        if (!isPassValid) {
+          errEl.innerText = "Wrong Password. Please Try Again.";
+          return;
+        }
+
+        const cleanName = nameCheck.name;
+        document.getElementById("passwordInput").value = "";
+
+        const existingState = loadUserState(cleanName);
+        if (existingState) {
+          state = existingState;
+        } else {
+          state = createFreshState(cleanName);
+        }
+
+        saveState();
+        recordAdminHistory("LOGIN", {
+          resumedExisting: Boolean(existingState),
+          completedBefore: Boolean(state.completed)
+        });
+        enterQuizView();
+      } catch (err) {
+        errEl.innerText = "Wrong Password or verification failed. Please Try Again.";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Start / Resume Test";
       }
-
-      saveState();
-      recordAdminHistory("LOGIN", {
-        resumedExisting: Boolean(existingState),
-        completedBefore: Boolean(state.completed)
-      });
-      enterQuizView();
     }
 
     function enterQuizView() {
