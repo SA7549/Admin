@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -357,17 +357,17 @@
 <body>
   <div class="card">
     <div class="header-center">
-      <div class="badge">TEST50 • CLASS 10 HINDI LITERATURE</div>
-      <h2>Test50 — Class 10 Hindi Literature (50 MCQ)</h2>
+      <div class="badge">TEST50 • कक्षा 10 हिंदी साहित्य</div>
+      <h2>Test50 — कक्षा 10 हिंदी साहित्य (50 MCQ)</h2>
     </div>
 
     <!-- Step 1: Login Screen -->
     <div id="loginArea">
-      <p class="sub-text">Please Enter Your Name And Password To Start Test50 (Class 10 Hindi Literature) Or Retrieve Your Previous Progress.</p>
+      <p class="sub-text">Test50 (कक्षा 10 हिंदी साहित्य) शुरू करने या पिछली प्रगति देखने के लिए अपना नाम और पासवर्ड दर्ज करें।</p>
       <div class="login-box">
-        <input type="text" id="studentNameInput" placeholder="ENTER YOUR NAME (FOR EX:- RAM)">
-        <input type="password" id="passwordInput" placeholder="ENTER YOUR PASSWORD">
-        <button class="action-btn" id="startTestBtn" type="button" onclick="startTest()">Start / Resume Test</button>
+        <input type="text" id="studentNameInput" placeholder="अपना नाम लिखें (जैसे: राम)">
+        <input type="password" id="passwordInput" placeholder="अपना पासवर्ड लिखें">
+        <button class="action-btn" id="startTestBtn" type="button" onclick="startTest()">टेस्ट शुरू करें / जारी रखें</button>
       </div>
       <div id="loginError"></div>
     </div>
@@ -375,10 +375,10 @@
     <!-- Step 2: Quiz Screen -->
     <div id="quizArea" style="display: none;">
       <div class="stats-grid">
-        <div class="stat-pill" id="qCounter">Question 1 / 50</div>
-        <div class="stat-pill" id="timerBadge">Time: 00:00</div>
-        <div class="stat-pill right-stat" id="correctBadge">Right Answer: 0</div>
-        <div class="stat-pill wrong-stat" id="wrongBadge">Wrong Answer: 0</div>
+        <div class="stat-pill" id="qCounter">प्रश्न 1 / 50</div>
+        <div class="stat-pill" id="timerBadge">समय: 00:00</div>
+        <div class="stat-pill right-stat" id="correctBadge">सही उत्तर: 0</div>
+        <div class="stat-pill wrong-stat" id="wrongBadge">गलत उत्तर: 0</div>
       </div>
 
       <div class="q-box">
@@ -391,15 +391,15 @@
       <div id="feedback"></div>
 
       <div class="btn-row">
-        <button class="action-btn" id="submitBtn" type="button" onclick="submitAnswer()" disabled>Submit Answer</button>
-        <button class="action-btn" id="nextBtn" type="button" onclick="nextQuestion()" style="display: none;">Next Question</button>
+        <button class="action-btn" id="submitBtn" type="button" onclick="submitAnswer()" disabled>उत्तर जमा करें</button>
+        <button class="action-btn" id="nextBtn" type="button" onclick="nextQuestion()" style="display: none;">अगला प्रश्न</button>
       </div>
 
-      <div class="save-note" id="saveStatus">Progress saved by name (Test50 • Class 10 Hindi Literature)</div>
+      <div class="save-note" id="saveStatus">नाम के अनुसार प्रगति सेव हो रही है (Test50 • कक्षा 10 हिंदी साहित्य)</div>
       <div class="btn-row" style="margin-top: 10px;">
-        <button class="secondary-btn" type="button" onclick="finishEarly()">Submit Test Now</button>
-        <button class="secondary-btn" type="button" onclick="lockToLogin()">Lock / Exit</button>
-        <button class="secondary-btn" type="button" onclick="restartCurrentStudent()">Restart This Name</button>
+        <button class="secondary-btn" type="button" onclick="finishEarly()">अभी टेस्ट सबमिट करें</button>
+        <button class="secondary-btn" type="button" onclick="lockToLogin()">लॉक / बाहर निकलें</button>
+        <button class="secondary-btn" type="button" onclick="restartCurrentStudent()">इस नाम से फिर शुरू करें</button>
       </div>
     </div>
 
@@ -416,6 +416,7 @@
   <script>
     const TEST_SERIES = "Test50";
     const SUBJECT_NAME = "Class 10 Hindi Literature";
+    const PASSWORD_SECRET_NAME = "TEST50_PASSWORD";
     const STORAGE_PREFIX = "shivanand_test50_hindi_lit10_50mcq_user_";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
     const REPORTS_STORE_KEY = "shivanand_test50_hindi_lit10_saved_reports_v1";
@@ -459,94 +460,90 @@
       const clean = String(rawName || "").trim().replace(/\s+/g, " ");
       const lower = clean.toLowerCase();
 
-      if (clean.length < 3 || clean.length > 35) {
-        return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
+      if (clean.length < 2 || clean.length > 35) {
+        return { ok: false, reason: "कृपया सही नाम दर्ज करें (कम से कम 2 अक्षर)।" };
       }
 
-      if (!/^[A-Za-z.]+(?: [A-Za-z.]+)*$/.test(clean)) {
-        return { ok: false, reason: "Please use letters, spaces, or initials with dot only." };
+      if (!/^[\u0900-\u097FA-Za-z.]+(?: [\u0900-\u097FA-Za-z.]+)*$/.test(clean)) {
+        return { ok: false, reason: "कृपया केवल अक्षर, स्पेस या डॉट (.) का उपयोग करें।" };
       }
 
       if (BLOCKED_NAMES.includes(lower)) {
-        return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
+        return { ok: false, reason: "अमान्य या टेस्ट नाम की अनुमति नहीं है। अपना असली नाम लिखें।" };
       }
 
-      const compactLetters = lower.replace(/[^a-z]/g, "");
-      if (compactLetters.length < 3 || /^(.)\1{2,}$/.test(compactLetters)) {
-        return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
-      }
-
-      if (!/[aeiou]/i.test(clean)) {
-        return { ok: false, reason: "Please enter a valid name." };
+      const compactLetters = lower.replace(/[^a-z\u0900-\u097f]/g, "");
+      if (compactLetters.length < 2 || /^(.)\1{2,}$/.test(compactLetters)) {
+        return { ok: false, reason: "बार-बार दोहराए गए अक्षर मान्य नहीं हैं। असली नाम लिखें।" };
       }
 
       if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.map((n) => n.toLowerCase()).includes(lower)) {
-        return { ok: false, reason: "This name is not allowed." };
+        return { ok: false, reason: "यह नाम मान्य नहीं है।" };
       }
 
       return { ok: true, name: clean };
     }
 
     const baseQuestions = [
-      { topic: "Gadya Khand • Kshitij", q: "Who is the author of the chapter 'Netaji Ka Chashma'?", options: ["Swayam Prakash", "Yashpal", "Sarveshwar Dayal Saxena", "Mannu Bhandari"], answer: 0 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Netaji Ka Chashma', who used to fit frames on Netaji Subhas Chandra Bose's statue?", options: ["Haldiram ji", "Captain (Chashmewala)", "Paanwala", "Headmaster"], answer: 1 },
-      { topic: "Gadya Khand • Kshitij", q: "Who wrote the chapter 'Balgobin Bhagat'?", options: ["Ramvriksha Benipuri", "Yashpal", "Mannu Bhandari", "Mahavir Prasad Dwivedi"], answer: 0 },
-      { topic: "Gadya Khand • Kshitij", q: "What was the main occupation of Balgobin Bhagat?", options: ["Teacher", "Farmer and Kabir follower", "Shopkeeper", "Clerk"], answer: 1 },
-      { topic: "Gadya Khand • Kshitij", q: "Who is the author of 'Lakhnavi Andaz'?", options: ["Yashpal", "Swayam Prakash", "Bhagat Singh", "Kamleshwar"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'नेताजी का चश्मा' पाठ के लेखक कौन हैं?", options: ["स्वयं प्रकाश", "यशपाल", "सर्वेश्वर दयाल सक्सेना", "मन्नू भंडारी"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'नेताजी का चश्मा' कहानी में नेताजी की मूर्ति पर चश्मा कौन लगाता था?", options: ["हालदार साहब", "कैप्टन (चश्मेवाला)", "पानवाला", "मास्टर जी"], answer: 1 },
+      { topic: "गद्य खंड • क्षितिज", q: "'बालगोबिन भगत' पाठ के लेखक कौन हैं?", options: ["रामवृक्ष बेनीपुरी", "यशपाल", "मन्नू भंडारी", "महावीर प्रसाद द्विवेदी"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "बालगोबिन भगत मुख्य रूप से क्या थे?", options: ["शिक्षक", "गृहस्थ और कबीरपंथी साधु स्वभाव के किसान", "दुकानदार", "लिपिक"], answer: 1 },
+      { topic: "गद्य खंड • क्षितिज", q: "'लखनवी अंदाज़' पाठ के लेखक कौन हैं?", options: ["यशपाल", "स्वयं प्रकाश", "भगत सिंह", "कमलेश्वर"], answer: 0 },
 
-      { topic: "Gadya Khand • Kshitij", q: "In 'Lakhnavi Andaz', what did the Nawab sahib do with the slices of cucumber on the train?", options: ["Ate all of them quickly", "Smelled and threw them out the window", "Shared with passengers", "Saved them for dinner"], answer: 1 },
-      { topic: "Gadya Khand • Kshitij", q: "Who wrote the memoir 'Ek Kahani Yah Bhi'?", options: ["Mannu Bhandari", "Mahadevi Varma", "Subhadra Kumari Chauhan", "Krishna Sobti"], answer: 0 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Ek Kahani Yah Bhi', who strongly encouraged Mannu Bhandari's active participation in public life?", options: ["Sheela Aggarwal", "Her grandfather", "A neighbor", "A school peon"], answer: 0 },
-      { topic: "Gadya Khand • Kshitij", q: "Who is the author of 'Naubatkhane Mein Ibadat'?", options: ["Yatindra Mishra", "Ramvriksha Benipuri", "Yashpal", "Swayam Prakash"], answer: 0 },
-      { topic: "Gadya Khand • Kshitij", q: "'Naubatkhane Mein Ibadat' is centered on which legendary shehnai maestro?", options: ["Ustad Bismillah Khan", "Pandit Ravi Shankar", "Zakir Hussain", "Bhimsen Joshi"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'लखनवी अंदाज़' में नवाब साहब ने खीरे की फाँकों का क्या किया?", options: ["जल्दी-जल्दी सब खा गए", "सूँघकर खिड़की से बाहर फेंक दिया", "यात्रियों में बाँट दिया", "रात के खाने के लिए रख लिया"], answer: 1 },
+      { topic: "गद्य खंड • क्षितिज", q: "'एक कहानी यह भी' आत्मकथ्य की लेखिका कौन हैं?", options: ["मन्नू भंडारी", "महादेवी वर्मा", "सुभद्रा कुमारी चौहान", "कृष्णा सोबती"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'एक कहानी यह भी' में मन्नू भंडारी को सामाजिक-राजनीतिक गतिविधियों में आगे बढ़ने के लिए किसने प्रेरित किया?", options: ["शीला अग्रवाल", "दादाजी", "पड़ोसी", "स्कूल के चपरासी"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'नौबतखाने में इबादत' पाठ के लेखक कौन हैं?", options: ["यतींद्र मिश्र", "रामवृक्ष बेनीपुरी", "यशपाल", "स्वयं प्रकाश"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'नौबतखाने में इबादत' किस प्रसिद्ध शहनाई वादक पर आधारित है?", options: ["उस्ताद बिस्मिल्लाह खाँ", "पंडित रविशंकर", "ज़ाकिर हुसैन", "भीमसेन जोशी"], answer: 0 },
 
-      { topic: "Gadya Khand • Kshitij", q: "Who is the author of 'Sanskriti'?", options: ["Bhadant Anand Kausalyayan", "Hazari Prasad Dwivedi", "Acharya Ramchandra Shukla", "Rahul Sankrityayan"], answer: 0 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Sanskriti', what does the author emphasize about 'sabhyata' (civilization) and 'sanskriti' (culture)?", options: ["They are completely unrelated", "Culture drives creative progress while civilization reflects its results/comforts", "Only wealth defines culture", "Literature has no role"], answer: 1 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Netaji Ka Chashma', why did the boy (baccha) make a sarkanda chashma in the end?", options: ["To sell in the market", "Out of respect/feeling for Netaji's statue when real frames were absent", "For a science project", "To prank Haldiram ji"], answer: 1 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Balgobin Bhagat', how did Balgobin react after his young son's death?", options: ["With loud despair and wailing", "By singing devotional songs and viewing it as a union/celebration", "By leaving the village permanently", "By stopping farming"], answer: 1 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Naubatkhane Mein Ibadat', Bismillah Khan had deep devotion toward which deity and art?", options: ["Lord Shiva and Shehnai", "Lord Krishna and Flute", "Saraswati and Tabla", "Hanuman and Harmonium"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'संस्कृति' पाठ के लेखक कौन हैं?", options: ["भदंत आनंद कौसल्यायन", "हजारी प्रसाद द्विवेदी", "आचार्य रामचंद्र शुक्ल", "राहुल सांकृत्यायन"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'संस्कृति' पाठ में 'सभ्यता' और 'संस्कृति' के बारे में क्या बताया गया है?", options: ["दोनों का कोई संबंध नहीं है", "संस्कृति सृजनात्मक प्रेरणा है और सभ्यता उसका परिणाम/सुविधा रूप है", "केवल धन ही संस्कृति है", "साहित्य की कोई भूमिका नहीं है"], answer: 1 },
+      { topic: "गद्य खंड • क्षितिज", q: "'नेताजी का चश्मा' के अंत में बच्चे ने सरकंडे का चश्मा क्यों बनाया?", options: ["बाज़ार में बेचने के लिए", "मूर्ति पर चश्मा न होने पर सम्मान और भावना के कारण", "विज्ञान प्रोजेक्ट के लिए", "पानवाले को चिढ़ाने के लिए"], answer: 1 },
+      { topic: "गद्य खंड • क्षितिज", q: "'बालगोबिन भगत' में इकलौते बेटे की मृत्यु पर भगत ने कैसा व्यवहार किया?", options: ["ज़ोर-ज़ोर से रोए और विलाप किया", "भजन गाए और इसे आत्मा-परमात्मा के मिलन का उत्सव माना", "गाँव हमेशा के लिए छोड़ दिया", "खेती करना बंद कर दिया"], answer: 1 },
+      { topic: "गद्य खंड • क्षितिज", q: "'नौबतखाने में इबादत' में बिस्मिल्लाह खाँ किसके प्रति गहरी आस्था रखते थे?", options: ["शिव और शहनाई", "कृष्ण और बाँसुरी", "सरस्वती और तबला", "हनुमान और हारमोनियम"], answer: 0 },
 
-      { topic: "Kavya Khand • Kshitij", q: "Whose 'Pad' (verses) appear in the opening poetry chapter of Kshitij?", options: ["Surdas", "Tulsidas", "Kabir", "Meera"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In Surdas's 'Pad', who are the Gopis addressing through Uddhav?", options: ["Lord Krishna", "Arjuna", "Kansa", "Sudama"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In Surdas's 'Pad', the Gopis compare Uddhav's detachment from love to which leaf/bird?", options: ["Lotus leaf in water (kamal pat) and oil pot", "Peacock in rain", "Sparrow in nest", "Deer in forest"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "Who composed 'Ram-Lakshman-Parshuram Samvad'?", options: ["Tulsidas", "Surdas", "Raskhan", "Dev"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Ram-Lakshman-Parshuram Samvad', what had broken that angered Parshuram?", options: ["Lord Shiva's bow (Shiv Dhanush)", "A temple bell", "A chariot wheel", "A royal crown"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "क्षितिज के काव्य खंड के पहले पाठ में किसके 'पद' संकलित हैं?", options: ["सूरदास", "तुलसीदास", "कबीर", "मीराबाई"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "सूरदास के पदों में गोपियाँ उद्धव के माध्यम से किसे संदेश भेजती हैं?", options: ["श्रीकृष्ण को", "अर्जुन को", "कंस को", "सुदामा को"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "सूरदास के पदों में गोपियाँ उद्धव की निर्गुण प्रवृत्ति की तुलना किससे करती हैं?", options: ["जल में रहे कमल के पत्ते और तेल की गगरी से", "वर्षा में नाचते मोर से", "घोंसले की गौरैया से", "वन के हिरण से"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'राम-लक्ष्मण-परशुराम संवाद' के रचयिता कौन हैं?", options: ["तुलसीदास", "सूरदास", "रसखान", "देव"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'राम-लक्ष्मण-परशुराम संवाद' में किसके टूटने पर परशुराम क्रोधित हुए थे?", options: ["शिव धनुष", "मंदिर के घंटे", "रथ के पहिये", "राजमुकुट"], answer: 0 },
 
-      { topic: "Kavya Khand • Kshitij", q: "In 'Ram-Lakshman-Parshuram Samvad', who speaks in a sharp, witty, and fearless tone against Parshuram's anger?", options: ["Lakshman", "Bharat", "Shatrughna", "Janak"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "Who is the poet of 'Atmakathya'?", options: ["Jaishankar Prasad", "Suryakant Tripathi 'Nirala'", "Nagarjun", "Mangalesh Dabral"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Atmakathya', what does Jaishankar Prasad call his life story?", options: ["A simple/ordinary and pain-touched autobiography ('riti-khali' / simple life)", "A grand royal chronicle", "A travelogue", "A mythological tale"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "Who composed 'Utsah' and 'At Nahi Rahi Hai'?", options: ["Suryakant Tripathi 'Nirala'", "Jaishankar Prasad", "Girijakumar Mathur", "Rituraj"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Utsah', the poet addresses whom as a symbol of creative revolution and renewal?", options: ["Badal (Cloud)", "Parvat (Mountain)", "Sagar (Ocean)", "Suraj (Sun)"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'राम-लक्ष्मण-परशुराम संवाद' में परशुराम के क्रोध का व्यंग्य और साहस के साथ उत्तर कौन देता है?", options: ["लक्ष्मण", "भरत", "शत्रुघ्न", "जनक"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'आत्मकथ्य' कविता के कवि कौन हैं?", options: ["जयशंकर प्रसाद", "सूर्यकांत त्रिपाठी 'निराला'", "नागार्जुन", "मंगलेश डबराल"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'आत्मकथ्य' में जयशंकर प्रसाद अपने जीवन को कैसा बताते हैं?", options: ["साधारण और वेदना से भरा ('रीति-खाली' / सरल जीवन)", "अत्यंत वैभवशाली गाथा", "यात्रा वृत्तांत", "पौराणिक कथा"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'उत्साह' और 'अट नहीं रही है' कविताओं के रचयिता कौन हैं?", options: ["सूर्यकांत त्रिपाठी 'निराला'", "जयशंकर प्रसाद", "गिरिजाकुमार माथुर", "ऋतुराज"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'उत्साह' कविता में कवि किसे नवजीवन और क्रांति के प्रतीक के रूप में संबोधित करता है?", options: ["बादल को", "पर्वत को", "सागर को", "सूरज को"], answer: 0 },
 
-      { topic: "Kavya Khand • Kshitij", q: "In 'At Nahi Rahi Hai', which season's beauty and fullness is described?", options: ["Phagun (Spring / late winter transition)", "Peak summer heat", "Harsh winter frost", "Autumn leaf-fall only"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "Who is the poet of 'Yah Danturit Muskan' and 'Fasal'?", options: ["Nagarjun", "Tulsidas", "Surdas", "Rituraj"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Yah Danturit Muskan', whose emerging baby teeth and smile move the poet?", options: ["A young child's", "An elderly villager's", "A traveler's", "A teacher's"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In the poem 'Fasal' by Nagarjun, a crop is described as the result of:", options: ["Nature's elements (soil, water, sun, wind) and human labor together", "Machines alone", "Rainfall only", "Imported seeds only"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "Who wrote 'Sangatkar'?", options: ["Manglesh Dabral", "Nagarjun", "Jaishankar Prasad", "Nirala"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'अट नहीं रही है' कविता में किस ऋतु की शोभा और मादकता का वर्णन है?", options: ["फागुन (वसंत/ऋतु संधि)", "तेज़ ग्रीष्म की धूप", "कड़ाके की ठंड", "केवल पतझड़"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'यह दंतुरित मुस्कान' और 'फ़सल' के कवि कौन हैं?", options: ["नागार्जुन", "तुलसीदास", "सूरदास", "ऋतुराज"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'यह दंतुरित मुस्कान' में किसकी नन्हीं मुस्कान और नए दाँतों का वर्णन है?", options: ["छोटे बच्चे की", "गाँव के बुज़ुर्ग की", "यात्री की", "अध्यापक की"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "नागार्जुन की कविता 'फ़सल' के अनुसार फ़सल किसका परिणाम है?", options: ["प्रकृति के तत्वों (मिट्टी, पानी, धूप, हवा) और मानव श्रम के सम्मिलित रूप का", "केवल मशीनों का", "केवल वर्षा का", "केवल आयातित बीजों का"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'संगतकार' कविता के कवि कौन हैं?", options: ["मंगलेश डबराल", "नागार्जुन", "जयशंकर प्रसाद", "निराला"], answer: 0 },
 
-      { topic: "Kavya Khand • Kshitij", q: "In 'Sangatkar', what is the role of the accompanying singer/musician ('sangatkar')?", options: ["Supporting the lead singer and keeping the performance grounded without overshadowing them", "Competing loudly with the lead singer", "Playing only percussion", "Leaving before the song ends"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "Who is the author of 'Mata Ka Anchal'?", options: ["Shivpujan Sahay", "Kamleshwar", "Madhu Kankaria", "Phanishwar Nath Renu"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "In 'Mata Ka Anchal', what was the narrator's childhood nickname in the village?", options: ["Bholanath", "Ramesh", "Mohan", "Suraj"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "In 'Mata Ka Anchal', where does the child rush for real comfort and security when frightened?", options: ["His mother's lap/anchal", "A locked room", "A market stall", "A school bench"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "Who is the author of 'Sana-Sana Hath Jodi'?", options: ["Madhu Kankaria", "Shivpujan Sahay", "Kamleshwar", "Mannu Bhandari"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'संगतकार' कविता में संगतकार की क्या भूमिका दिखाई गई है?", options: ["मुख्य गायक को सहारा देना और उसकी आवाज़ को संभाले रखना", "मुख्य गायक से ऊँचा गाकर उसे दबाना", "केवल ताल वाद्य बजाना", "गाना समाप्त होने से पहले चले जाना"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'माता का अँचल' पाठ के लेखक कौन हैं?", options: ["शिवपूजन सहाय", "कमलेश्वर", "मधु कांकरिया", "फणीश्वरनाथ रेणु"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'माता का अँचल' में कथावाचक का बचपन का नाम क्या था?", options: ["भोलानाथ", "रमेश", "मोहन", "सूरज"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'माता का अँचल' में डर जाने पर बालक को सबसे अधिक सुरक्षा और शांति कहाँ मिलती है?", options: ["माँ के अँचल/गोद में", "बंद कमरे में", "बाज़ार की दुकान में", "स्कूल की बेंच पर"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'साना-साना हाथ जोड़ि' पाठ की लेखिका कौन हैं?", options: ["मधु कांकरिया", "शिवपूजन सहाय", "कमलेश्वर", "मन्नू भंडारी"], answer: 0 },
 
-      { topic: "Kritika • Supplementary", q: "'Sana-Sana Hath Jodi' is a travelogue/narrative set largely in which region?", options: ["Sikkim / Himalayan hill region", "Thar Desert", "Konkan Coast", "Malwa Plateau"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "Who wrote 'Main Kyon Likhta Hun'?", options: ["Sachchidanand Hiranand Vatsyayan 'Agyeya'", "Premchand", "Mahadevi Varma", "Dharmvir Bharati"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "In 'Main Kyon Likhta Hun', the author connects inner creative urge with:", options: ["Both external observation/experience and internal creative compulsion ('bhitari vyakulata')", "Commercial profit only", "Exam syllabus only", "Daily newspapers only"], answer: 1 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Balgobin Bhagat', where did Balgobin go every year to sing with saints/devotees?", options: ["To the Ganga snan / pilgrimage gathering", "To a metro city", "To a royal court", "To a hill station"], answer: 0 },
-      { topic: "Gadya Khand • Kshitij", q: "In 'Lakhnavi Andaz', what central literary point does Yashpal make about story writing?", options: ["A real story needs plot, character, and action—not merely fancy gesture or imaginary eating", "Stories need no characters", "Only long descriptions make a story", "Dialogues are unnecessary"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'साना-साना हाथ जोड़ि' यात्रा वृत्तांत किस क्षेत्र से जुड़ा है?", options: ["सिक्किम / हिमालयी पहाड़ी क्षेत्र", "थार मरुस्थल", "कोंकण तट", "मालवा पठार"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'मैं क्यों लिखता हूँ' पाठ के लेखक कौन हैं?", options: ["सच्चिदानंद हीरानंद वात्स्यायन 'अज्ञेय'", "प्रेमचंद", "महादेवी वर्मा", "धर्मवीर भारती"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'मैं क्यों लिखता हूँ' में लेखक लेखन की प्रेरणा को किससे जोड़ता है?", options: ["बाहरी अनुभव/प्रेरणा और भीतरी व्याकुलता दोनों से", "केवल आर्थिक लाभ से", "केवल परीक्षा पाठ्यक्रम से", "केवल समाचार पत्रों से"], answer: 1 },
+      { topic: "गद्य खंड • क्षितिज", q: "'बालगोबिन भगत' हर वर्ष संतों के साथ भजन-कीर्तन के लिए कहाँ जाते थे?", options: ["गंगा स्नान / तीर्थ मेले में", "महानगर में", "राजदरबार में", "पहाड़ी पर्यटन स्थल पर"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'लखनवी अंदाज़' में यशपाल कहानी लेखन के बारे में क्या संकेत देते हैं?", options: ["सच्ची कहानी में घटना, पात्र और कार्य व्यापार होना चाहिए, केवल दिखावा नहीं", "कहानी में पात्रों की ज़रूरत नहीं होती", "केवल लंबा वर्णन ही कहानी है", "संवाद अनावश्यक हैं"], answer: 0 },
 
-      { topic: "Gadya Khand • Kshitij", q: "In 'Ek Kahani Yah Bhi', what kind of household environment did young Mannu Bhandari experience?", options: ["A lively home filled with discussions, visitors, and contrasting views of her father", "Complete silence year-round", "Life in a boarding hostel only", "Life in a remote forest"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In Surdas's 'Pad', the Gopis call 'Yog' message a 'karvi kakri' (bitter cucumber) because:", options: ["They seek devotion to Krishna, not dry Yog practices", "They dislike vegetables", "Uddhav arrived late", "They forgot Krishna's name"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Ram-Lakshman-Parshuram Samvad', Parshuram boasts repeatedly about:", options: ["His fierce temper, axe (parshu), and past victories over Kshatriyas", "His skill in painting", "His love for gardening", "His wealth in gold"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Atmakathya', what does the poet say about friends or people urging him to write his autobiography?", options: ["They press him to reveal his life while he feels his life has little grandeur to boast about", "They forbid him from writing", "They ask him to write a novel", "They ask him to translate poems"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Utsah', what appeal does Nirala make to the clouds?", options: ["To rain and awaken the tired/troubled world with fresh energy", "To stop raining forever", "To hide the sun permanently", "To blow away harvests"], answer: 0 },
+      { topic: "गद्य खंड • क्षितिज", q: "'एक कहानी यह भी' में मन्नू भंडारी के घर का वातावरण कैसा था?", options: ["वाद-विवाद, आगंतुकों और पिता के विचारों की टकराहट से भरा जीवंत माहौल", "साल भर पूर्ण सन्नाटा", "केवल छात्रावास जैसा जीवन", "दुर्गम जंगल का जीवन"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "सूरदास के पदों में गोपियाँ 'योग' के संदेश को 'कड़वी ककड़ी' क्यों कहती हैं?", options: ["क्योंकि वे कृष्ण के प्रेम की अभिलाषी हैं, नीरस योग साधना की नहीं", "क्योंकि उन्हें सब्ज़ी नापसंद थी", "क्योंकि उद्धव देर से आए थे", "क्योंकि वे कृष्ण का नाम भूल गई थीं"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'राम-लक्ष्मण-परशुराम संवाद' में परशुराम बार-बार किसका बखान करते हैं?", options: ["अपने उग्र स्वभाव, फरसे और क्षत्रियों पर विजयों का", "चित्रकला की निपुणता का", "बागवानी के प्रेम का", "सोने के भंडार का"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'आत्मकथ्य' में कवि मित्रों/लोगों के आत्मकथा लिखने के आग्रह पर क्या कहते हैं?", options: ["वे जीवन खोलने को कहते हैं जबकि कवि को अपने जीवन में बखान करने योग्य कुछ विशेष नहीं दिखता", "वे लिखने से मना करते हैं", "वे उपन्यास लिखने को कहते हैं", "वे कविताओं का अनुवाद करने को कहते हैं"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'उत्साह' कविता में निराला बादलों से क्या आह्वान करते हैं?", options: ["बरसकर पीड़ित और थके जगत में नई ऊर्जा व उत्साह भरने का", "हमेशा के लिए वर्षा रोकने का", "सूरज को सदा के लिए छिपाने का", "फ़सलों को उड़ा ले जाने का"], answer: 0 },
 
-      { topic: "Kavya Khand • Kshitij", q: "In 'Yah Danturit Muskan', the poet contrasts the child's tender smile with:", options: ["Hardness of stone/iron or dry routine, showing how tenderness softens hardness", "Ocean waves", "Desert sand", "Snowfall"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Fasal', what does the poet mean by 'mitti ka gun-dharm'?", options: ["The natural qualities and fertility of different soils that nourish crops", "Color of paint", "Weight of iron", "Speed of wind"], answer: 0 },
-      { topic: "Kavya Khand • Kshitij", q: "In 'Sangatkar', when the lead singer's voice rises high or falters in emotion, what does the sangatkar do?", options: ["Holds the base note/support so the singer does not feel alone or lost", "Stops singing immediately", "Leaves the stage", "Changes the raga abruptly"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "In 'Mata Ka Anchal', how did Bholanath and his friends play in the lanes?", options: ["Making clay toys, mock weddings ('barat'), and mud houses", "Playing video games", "Watching television", "Riding bicycles"], answer: 0 },
-      { topic: "Kritika • Supplementary", q: "In 'Sana-Sana Hath Jodi', what do the hill women's hands breaking stones symbolize for the narrator?", options: ["Hard struggle for livelihood amid scenic beauty, inspiring empathy and respect", "Leisurely recreation", "Industrial automation", "Tourist photography"], answer: 0 }
+      { topic: "काव्य खंड • क्षितिज", q: "'यह दंतुरित मुस्कान' में कवि बच्चे की कोमल मुस्कान की तुलना किसके साथ दिखाता है?", options: ["पत्थर/कठोरता या नीरसता से, जिससे कोमलता कठोरता को पिघलाती है", "समुद्र की लहरों से", "रेगिस्तान की रेत से", "बर्फ़बारी से"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'फ़सल' कविता में 'मिट्टी का गुण-धर्म' से क्या आशय है?", options: ["विभिन्न मिट्टियों के वे स्वाभाविक गुण और उर्वरता जो फ़सल को पोषण देते हैं", "रंग का प्रकार", "लोहे का भार", "हवा की गति"], answer: 0 },
+      { topic: "काव्य खंड • क्षितिज", q: "'संगतकार' में जब मुख्य गायक का स्वर ऊँचा जाता है या भावनाओं में डगमगाता है, तो संगतकार क्या करता है?", options: ["स्थायी/मूल स्वर को थामे रहता है ताकि गायक अकेला न पड़े", "तुरंत गाना बंद कर देता है", "मंच छोड़ देता है", "राग अचानक बदल देता है"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'माता का अँचल' में भोलानाथ और उसके साथी गलियों में कैसे खेलते थे?", options: ["मिट्टी के खिलौने, बारात और घरौंदे बनाकर", "वीडियो गेम खेलकर", "टीवी देखकर", "साइकिल चलाकर"], answer: 0 },
+      { topic: "कृतिका • पूरक पाठ्यपुस्तक", q: "'साना-साना हाथ जोड़ि' में पहाड़ी महिलाओं द्वारा पत्थर तोड़ना लेखिका के लिए किसका प्रतीक है?", options: ["सुंदर प्रकृति के बीच कठिन आजीविका संघर्ष और सहानुभूति का", "केवल मनोरंजन का", "स्वचालित कारखानों का", "पर्यटन फ़ोटोग्राफ़ी का"], answer: 0 }
     ];
 
     function createFreshState(name) {
@@ -652,7 +649,7 @@
         localStorage.setItem(getUserStorageKey(state.studentName), JSON.stringify(state));
         const el = document.getElementById("saveStatus");
         if (el) {
-          el.innerText = "Saved for " + state.studentName + " • " + formatTime(state.elapsedSeconds);
+          el.innerText = state.studentName + " के लिए सेव हुआ • समय: " + formatTime(state.elapsedSeconds);
         }
       } catch (e) {}
     }
@@ -675,7 +672,7 @@
       timerInterval = setInterval(() => {
         if (!state.completed) {
           state.elapsedSeconds += 1;
-          document.getElementById("timerBadge").innerText = "Time: " + formatTime(state.elapsedSeconds);
+          document.getElementById("timerBadge").innerText = "समय: " + formatTime(state.elapsedSeconds);
           if (state.elapsedSeconds % 5 === 0) {
             saveState();
           }
@@ -689,13 +686,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "TEST50_VERIFY",
+          secretName: PASSWORD_SECRET_NAME,
           testSeries: TEST_SERIES,
           subject: SUBJECT_NAME,
           password: passVal
         })
       });
-      const data = await res.json();
-      return Boolean(res.ok && data && data.ok);
+      if (!res.ok) return false;
+      const data = await res.json().catch(() => null);
+      return Boolean(data && (data.ok === true || data.valid === true || data.authenticated === true || data.success === true));
     }
 
     async function startTest() {
@@ -705,7 +704,7 @@
       const btnEl = document.getElementById("startTestBtn");
 
       if (rawName.trim() === "") {
-        errEl.innerText = "Enter your name first.";
+        errEl.innerText = "कृपया पहले अपना नाम लिखें।";
         return;
       }
 
@@ -716,18 +715,18 @@
       }
 
       if (passVal === "") {
-        errEl.innerText = "Please enter the test password.";
+        errEl.innerText = "कृपया टेस्ट पासवर्ड दर्ज करें।";
         return;
       }
 
       errEl.innerText = "";
       btnEl.disabled = true;
-      btnEl.innerText = "Verifying...";
+      btnEl.innerText = "जाँच हो रही है...";
 
       try {
         const isPassValid = await verifyTestPasswordViaWorker(passVal);
         if (!isPassValid) {
-          errEl.innerText = "Wrong Password. Please Try Again.";
+          errEl.innerText = "पासवर्ड गलत है। कृपया फिर से प्रयास करें।";
           return;
         }
 
@@ -748,10 +747,10 @@
         });
         enterQuizView();
       } catch (err) {
-        errEl.innerText = "Could not verify password right now. Try again.";
+        errEl.innerText = "पासवर्ड गलत है या जाँच नहीं हो सकी। कृपया फिर से प्रयास करें।";
       } finally {
         btnEl.disabled = false;
-        btnEl.innerText = "Start / Resume Test";
+        btnEl.innerText = "टेस्ट शुरू करें / जारी रखें";
       }
     }
 
@@ -770,10 +769,10 @@
     }
 
     function updateStatsBar() {
-      document.getElementById("qCounter").innerText = "Question " + (state.currentIndex + 1) + " / " + baseQuestions.length;
-      document.getElementById("timerBadge").innerText = "Time: " + formatTime(state.elapsedSeconds);
-      document.getElementById("correctBadge").innerText = "Right Answer: " + state.correctCount;
-      document.getElementById("wrongBadge").innerText = "Wrong Answer: " + state.wrongCount;
+      document.getElementById("qCounter").innerText = "प्रश्न " + (state.currentIndex + 1) + " / " + baseQuestions.length;
+      document.getElementById("timerBadge").innerText = "समय: " + formatTime(state.elapsedSeconds);
+      document.getElementById("correctBadge").innerText = "सही उत्तर: " + state.correctCount;
+      document.getElementById("wrongBadge").innerText = "गलत उत्तर: " + state.wrongCount;
     }
 
     function loadQuestion() {
@@ -791,7 +790,7 @@
       const container = document.getElementById("optionsContainer");
       container.innerHTML = "";
 
-      const labels = ["A", "B", "C", "D"];
+      const labels = ["क", "ख", "ग", "घ"];
       const alreadyDone = Boolean(existing);
 
       item.options.forEach((opt, idx) => {
@@ -813,12 +812,12 @@
       if (alreadyDone) {
         submitBtn.style.display = "none";
         nextBtn.style.display = "block";
-        nextBtn.innerText = state.currentIndex === baseQuestions.length - 1 ? "View Result" : "Next Question";
+        nextBtn.innerText = state.currentIndex === baseQuestions.length - 1 ? "परिणाम देखें" : "अगला प्रश्न";
         const fb = document.getElementById("feedback");
         fb.style.color = existing.isCorrect ? "#4ade80" : "#f87171";
         fb.innerText = existing.isCorrect
-          ? "This Question Is Already Been Resolved."
-          : "This Question Has Already Been Attempted (The Correct Answer Is Highlited In Green).";
+          ? "यह प्रश्न पहले ही हल किया जा चुका है।"
+          : "यह प्रश्न पहले ही प्रयास किया जा चुका है (सही उत्तर हरे रंग में दिखाया गया है)।";
       } else {
         submitBtn.disabled = true;
         submitBtn.style.display = "block";
@@ -862,10 +861,10 @@
       const fb = document.getElementById("feedback");
       if (isCorrect) {
         fb.style.color = "#4ade80";
-        fb.innerText = "Well Done!";
+        fb.innerText = "बहुत बढ़िया! सही उत्तर।";
       } else {
         fb.style.color = "#f87171";
-        fb.innerText = "Incorrect Option. Correct Option Is Highlighted In Green.";
+        fb.innerText = "गलत विकल्प। सही विकल्प हरे रंग में दिखाया गया है।";
       }
 
       updateStatsBar();
@@ -874,7 +873,7 @@
       document.getElementById("submitBtn").style.display = "none";
       const nextBtn = document.getElementById("nextBtn");
       nextBtn.style.display = "block";
-      nextBtn.innerText = state.currentIndex === baseQuestions.length - 1 ? "View Result" : "Next Question";
+      nextBtn.innerText = state.currentIndex === baseQuestions.length - 1 ? "परिणाम देखें" : "अगला प्रश्न";
     }
 
     function nextQuestion() {
@@ -975,18 +974,18 @@
         "&data=" + encodeURIComponent(encodedData);
 
       resultArea.innerHTML =
-        "<h3>Test Summary (" + escapeHtml(TEST_SERIES) + " • " + escapeHtml(SUBJECT_NAME) + ")</h3>" +
-        "<p>Student: <strong>" + escapeHtml(state.studentName) + "</strong></p>" +
-        "<div class='score-big'>Right: " + state.correctCount + " | Wrong: " + state.wrongCount + "</div>" +
-        "<p>Total Questions: <strong>" + baseQuestions.length + "</strong> • Attempted: <strong>" + attempted + "</strong></p>" +
-        "<p>Time Taken: <strong>" + timeFormatted + "</strong> • Accuracy (Attempted): <strong>" + accuracy + "%</strong></p>" +
+        "<h3>टेस्ट परिणाम (" + escapeHtml(TEST_SERIES) + " • कक्षा 10 हिंदी साहित्य)</h3>" +
+        "<p>विद्यार्थी: <strong>" + escapeHtml(state.studentName) + "</strong></p>" +
+        "<div class='score-big'>सही: " + state.correctCount + " | गलत: " + state.wrongCount + "</div>" +
+        "<p>कुल प्रश्न: <strong>" + baseQuestions.length + "</strong> • हल किए गए: <strong>" + attempted + "</strong></p>" +
+        "<p>लिया गया समय: <strong>" + timeFormatted + "</strong> • शुद्धता: <strong>" + accuracy + "%</strong></p>" +
         "<div class='qr-card'>" +
-        "<div class='qr-title'>Report Card QR</div>" +
+        "<div class='qr-title'>रिपोर्ट कार्ड QR</div>" +
         "<img id='qrImage' alt='Report Card QR Code'>" +
         "</div>" +
         "<div class='btn-row' style='justify-content:center;'>" +
-        "<button class='action-btn' type='button' onclick='restartCurrentStudent()'>Retake The Test Using The Same Name</button>" +
-        "<button class='secondary-btn' type='button' onclick='lockToLogin()'>Sign In With A Different Name</button>" +
+        "<button class='action-btn' type='button' onclick='restartCurrentStudent()'>इसी नाम से दोबारा टेस्ट दें</button>" +
+        "<button class='secondary-btn' type='button' onclick='lockToLogin()'>दूसरे नाम से लॉगिन करें</button>" +
         "</div>";
 
       renderReportQR(qrReportUrl);
