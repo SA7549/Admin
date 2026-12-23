@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class 10 Video Hub | @SHIVANAND ARYAN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(16px, 4vw, 32px) clamp(12px, 3vw, 20px);
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.2), transparent 50%),
+        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .card {
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.92), rgba(7, 14, 30, 0.97));
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      border-radius: 22px;
+      padding: clamp(18px, 4vw, 26px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      animation: rgbFlow 7.5s linear infinite;
+    }
+    h1, h2 {
+      margin: 8px 0 6px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlow 7.5s linear infinite;
+    }
+    .sub { color: #cbd5e1; font-size: 13.5px; margin: 0 0 14px; }
+    .login-box {
+      max-width: 460px;
+      margin: 12px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    input, button {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: #0b1324;
+      color: #fff;
+      font-size: 14.5px;
+      outline: none;
+    }
+    input:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2); }
+    .primary-btn {
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      animation: rgbFlow 7.5s linear infinite;
+    }
+    .error { color: #f87171; font-size: 13.5px; font-weight: 700; text-align: center; min-height: 20px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .student-chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(9, 17, 36, 0.95);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      font-size: 13px;
+      font-weight: 700;
+      color: #bae6fd;
+    }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .controls input { flex: 1; min-width: 210px; }
+    .tab-btn, .ghost-btn { cursor: pointer; font-weight: 800; }
+    .tab-btn.active { background: #7c3aed; border-color: #c4b5fd; }
+    .player-box {
+      position: relative;
+      padding-top: 56.25%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(167, 139, 250, 0.5);
+      background: #000;
+      margin-bottom: 14px;
+    }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .video-card {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(9, 17, 36, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+    .video-card:hover, .video-card.active { transform: translateY(-2px); border-color: #38bdf8; }
+    .tag { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; }
+    .title { font-size: 15px; font-weight: 800; margin-top: 4px; }
+    .meta { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    footer { text-align: center; margin-top: 18px; font-size: 12px; color: #94a3b8; }
+    @keyframes rgbFlow { 0% { background-position: 0% center; } 100% { background-position: 240% center; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="authCard" style="text-align: center;">
+      <div class="badge">CLASS 10 • HUB</div>
+      <h2>Class 10 Study Videos</h2>
+      <p class="sub">Sign in with your Name and Gmail to open Class 10 playlists.</p>
+      <div class="login-box">
+        <input type="text" id="nameInput" placeholder="STUDENT NAME (FOR EX:- ANSHU)">
+        <input type="email" id="gmailInput" placeholder="ENTER GMAIL (FOR EX:- student@gmail.com)">
+        <button class="primary-btn" type="button" onclick="signInStudent()">Continue with Gmail</button>
+      </div>
+      <div class="error" id="authError"></div>
+    </div>
+
+    <div class="card" id="hubCard" style="display: none;">
+      <div class="topbar">
+        <div>
+          <div class="badge">CLASS 10 • CBSE / NCERT</div>
+          <h1>Class 10 Video Hub</h1>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <div class="student-chip" id="studentChip"></div>
+          <button class="ghost-btn" type="button" onclick="signOutStudent()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="searchInput" type="text" placeholder="Search chapter or topic..." oninput="renderVideos()">
+        <button class="tab-btn active" data-sub="ALL" onclick="setSubject('ALL', this)">All</button>
+        <button class="tab-btn" data-sub="Maths" onclick="setSubject('Maths', this)">Maths</button>
+        <button class="tab-btn" data-sub="Science" onclick="setSubject('Science', this)">Science</button>
+        <button class="tab-btn" data-sub="SST" onclick="setSubject('SST', this)">SST</button>
+        <button class="tab-btn" data-sub="English" onclick="setSubject('English', this)">English</button>
+        <button class="tab-btn" data-sub="Hindi" onclick="setSubject('Hindi', this)">Hindi</button>
+      </div>
+
+      <div class="player-box">
+        <iframe
+          id="ytFrame"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="grid" id="videoGrid"></div>
+      <footer>CREATED BY @SHIVANAND ARYAN • Ad-free UI (YouTube embed controls apply)</footer>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+    const SESSION_KEY = "class10_gmail_session_v1";
+
+    const CLASS10_VIDEOS = [
+      { title: "Real Numbers & Polynomials", subject: "Maths", note: "NCERT + PYQs", listId: "" },
+      { title: "Light: Reflection & Refraction", subject: "Science", note: "Diagrams & Numericals", listId: "" },
+      { title: "Chemical Reactions & Equations", subject: "Science", note: "One Shot", listId: "" },
+      { title: "Nationalism in India", subject: "SST", note: "History Revision", listId: "" },
+      { title: "First Flight Chapters", subject: "English", note: "Summary & Q/A", listId: "" },
+      { title: "Kshitij & Kritika", subject: "Hindi", note: "Board Prep", listId: "" }
+    ];
+
+    let activeSubject = "ALL";
+    let currentStudent = null;
+    let selectedTitle = "";
+
+    function getDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      const os = /android/i.test(ua) ? "Android" : /iphone|ipad|ipod/i.test(ua) ? "iOS" : /windows/i.test(ua) ? "Windows" : "Other OS";
+      const mode = /mobile|android|iphone|ipod/i.test(ua) ? "Mobile" : "Desktop";
+      return `${os} • ${mode}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function logEvent(eventType, scoreText) {
+      if (!currentStudent) return;
+      fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          testSeries: "Class 10 Hub",
+          subject: selectedTitle || "YouTube Videos",
+          studentName: `${currentStudent.name} (${currentStudent.gmail})`,
+          eventType,
+          score: scoreText,
+          deviceInfo: getDeviceInfo()
+        })
+      }).catch(() => {});
+    }
+
+    function signInStudent() {
+      const name = (document.getElementById("nameInput").value || "").trim().replace(/\s+/g, " ");
+      const gmail = (document.getElementById("gmailInput").value || "").trim().toLowerCase();
+      const errEl = document.getElementById("authError");
+
+      if (name.length < 3 || !/^[A-Za-z.]+(?: [A-Za-z.]+)*$/.test(name)) {
+        errEl.innerText = "Please enter a valid student name (at least 3 letters).";
+        return;
+      }
+      if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(gmail)) {
+        errEl.innerText = "Please enter a valid @gmail.com address.";
+        return;
+      }
+
+      errEl.innerText = "";
+      currentStudent = { name, gmail };
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentStudent)); } catch (e) {}
+      logEvent("GMAIL_LOGIN", "Signed In");
+      showHub();
+    }
+
+    function signOutStudent() {
+      currentStudent = null;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      document.getElementById("hubCard").style.display = "none";
+      document.getElementById("authCard").style.display = "block";
+    }
+
+    function showHub() {
+      document.getElementById("authCard").style.display = "none";
+      document.getElementById("hubCard").style.display = "block";
+      document.getElementById("studentChip").innerText = `${currentStudent.name} • ${currentStudent.gmail}`;
+      renderVideos();
+    }
+
+    function setSubject(sub, btn) {
+      activeSubject = sub;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderVideos();
+    }
+
+    function playVideo(item, shouldLog = false) {
+      selectedTitle = item.title;
+      const frame = document.getElementById("ytFrame");
+      if (item.listId) {
+        frame.src = "https://www.youtube-nocookie.com/embed/videoseries?list=" + encodeURIComponent(item.listId) + "&rel=0&modestbranding=1";
+      } else if (item.videoId) {
+        frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.videoId) + "?rel=0&modestbranding=1";
+      } else {
+        frame.removeAttribute("src");
+      }
+      if (shouldLog) logEvent("VIDEO_OPEN", item.subject);
+      renderVideos();
+    }
+
+    function renderVideos() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const grid = document.getElementById("videoGrid");
+      grid.innerHTML = "";
+
+      const list = CLASS10_VIDEOS.filter(v => {
+        const subOk = activeSubject === "ALL" || v.subject === activeSubject;
+        const qOk = !q || v.title.toLowerCase().includes(q) || v.subject.toLowerCase().includes(q);
+        return subOk && qOk;
+      });
+
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "video-card" + (item.title === selectedTitle ? " active" : "");
+        const statusText = (item.listId || item.videoId) ? item.note : "Add listId / videoId in code";
+        card.innerHTML = `
+          <div class="tag">${escapeHtml(item.subject)}</div>
+          <div class="title">${escapeHtml(item.title)}</div>
+          <div class="meta">${escapeHtml(statusText)}</div>
+        `;
+        card.onclick = () => playVideo(item, true);
+        grid.appendChild(card);
+      });
+
+      if (!selectedTitle) {
+        const firstPlayable = list.find(v => v.listId || v.videoId);
+        if (firstPlayable) playVideo(firstPlayable, false);
+      }
+    }
+
+    (function init() {
+      try {
+        const saved = sessionStorage.getItem(SESSION_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.name && parsed.gmail) {
+            currentStudent = parsed;
+            showHub();
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
