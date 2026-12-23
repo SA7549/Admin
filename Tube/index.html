@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Converter</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:linear-gradient(135deg,#4f46e5,#ec4899);min-height:100vh;padding:20px;color:#111}
+  .box{max-width:850px;margin:30px auto;background:#fff;border-radius:20px;padding:25px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  h1{text-align:center;color:#4f46e5}
+  .upload{border:3px dashed #4f46e5;border-radius:15px;padding:35px;text-align:center;background:#eef2ff}
+  button{background:#4f46e5;color:#fff;border:0;padding:13px 18px;border-radius:10px;margin:6px;cursor:pointer;font-size:16px}
+  button:hover{background:#3730a3}
+  .pink{background:#ec4899}
+  .green{background:#16a34a}
+  textarea{width:100%;height:260px;padding:15px;border-radius:12px;border:2px solid #ddd;font-size:16px}
+  #preview img{max-width:100%;border:1px solid #ddd;border-radius:10px;margin-top:15px}
+  /* Popup Card */
+  #popup{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+  .card{background:#fff;max-width:420px;width:100%;text-align:center;border-radius:24px;padding:35px 25px;animation:pop .4s ease;box-shadow:0 25px 60px rgba(0,0,0,.4)}
+  .card .icon{font-size:65px}
+  .card h2{color:#4f46e5;margin:10px 0}
+  @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- Popup Card -->
+<div id="popup">
+  <div class="card">
+    <div class="icon">📄✨</div>
+    <h2>Welcome Dost!</h2>
+    <p>PDF ko PNG banao, DOCX banao,<br>aur text edit karke download karo.</p>
+    <button class="pink" onclick="closePopup()">Shuru Karo 🚀</button>
+  </div>
+</div>
+
+<div class="box">
+  <h1>📄 PDF Converter</h1>
+
+  <div class="upload">
+    <h3>Apni PDF yahan chuno</h3>
+    <input type="file" id="pdfFile" accept="application/pdf">
+    <p id="fileName">Abhi koi PDF nahi chuni</p>
+  </div>
+
+  <div style="text-align:center;margin-top:15px">
+    <button onclick="pdfToPng()">PDF ko PNG Banao</button>
+    <button class="pink" onclick="pdfToDocx()">PDF ko DOCX Banao</button>
+    <button class="green" onclick="enableEdit()">Text Edit Enable Karo</button>
+  </div>
+
+  <h3>Edit karne ke liye text:</h3>
+  <textarea id="editor" placeholder="PDF ka text yahan aayega, phir tum isko badal sakte ho..."></textarea>
+
+  <div style="text-align:center">
+    <button onclick="downloadEditedDocx()">Edited Text DOCX Download</button>
+    <button class="green" onclick="downloadTxt()">Edited Text TXT Download</button>
+  </div>
+
+  <div id="preview"></div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+let pdfData = null;
+let pdfName = "converted";
+
+function closePopup(){
+  document.getElementById("popup").style.display = "none";
+}
+
+document.getElementById("pdfFile").addEventListener("change", async function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  pdfName = file.name.replace(".pdf","");
+  document.getElementById("fileName").innerText = "Chuni gayi PDF: " + file.name;
+  pdfData = await file.arrayBuffer();
+  alert("PDF load ho gayi dost! Ab upar wala koi button dabao.");
+});
+
+async function loadPdf(){
+  if(!pdfData){ alert("Pehle PDF chuno dost!"); return null; }
+  return await pdfjsLib.getDocument({data: pdfData.slice(0)}).promise;
+}
+
+/* PDF ke saare page PNG banana */
+async function pdfToPng(){
+  const pdf = await loadPdf();
+  if(!pdf) return;
+  const preview = document.getElementById("preview");
+  preview.innerHTML = "<h3>PNG Pages:</h3>";
+
+  for(let i=1; i<=pdf.numPages; i++){
+    const page = await pdf.getPage(i);
+    const viewport = page.getViewport({scale:2});
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({canvasContext:canvas.getContext("2d"), viewport}).promise;
+
+    const img = document.createElement("img");
+    img.src = canvas.toDataURL("image/png");
+    preview.appendChild(img);
+
+    const a = document.createElement("a");
+    a.href = img.src;
+    a.download = pdfName + "-page-" + i + ".png";
+    a.innerText = "Page " + i + " PNG Download Karo";
+    a.style.display = "block";
+    a.style.margin = "10px 0";
+    preview.appendChild(a);
+  }
+}
+
+/* PDF se text nikalna */
+async function extractText(){
+  const pdf = await loadPdf();
+  if(!pdf) return "";
+  let fullText = "";
+  for(let i=1; i<=pdf.numPages; i++){
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    fullText += "\n\n--- Page " + i + " ---\n";
+    fullText += content.items.map(item => item.str).join(" ");
+  }
+  return fullText.trim();
+}
+
+async function enableEdit(){
+  const text = await extractText();
+  if(text){
+    document.getElementById("editor").value = text;
+    alert("Edit enable ho gaya! Ab neeche text badal sakte ho.");
+  }
+}
+
+async function pdfToDocx(){
+  const text = await extractText();
+  if(!text) return;
+  document.getElementById("editor").value = text;
+  makeDocx(text);
+}
+
+function downloadEditedDocx(){
+  const text = document.getElementById("editor").value.trim();
+  if(!text){ alert("Pehle text lao ya kuch likho!"); return; }
+  makeDocx(text);
+}
+
+/* Asli DOCX file banana */
+async function makeDocx(text){
+  try{
+    const paragraphs = text.split("\n").map(line =>
+      new docx.Paragraph({children:[new docx.TextRun(line || " ")]})
+    );
+    const doc = new docx.Document({sections:[{children:paragraphs}]});
+    const blob = await docx.Packer.toBlob(doc);
+    downloadBlob(blob, pdfName + ".docx");
+  }catch(err){
+    // Agar DOCX library load na ho to Word file bana do
+    const blob = new Blob(
+      ["<html><body><pre>" + text + "</pre></body></html>"],
+      {type:"application/msword"}
+    );
+    downloadBlob(blob, pdfName + ".doc");
+  }
+}
+
+function downloadTxt(){
+  const text = document.getElementById("editor").value;
+  downloadBlob(new Blob([text],{type:"text/plain"}), pdfName + ".txt");
+}
+
+function downloadBlob(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
