@@ -3,324 +3,189 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Express Studio | @SHIVANAND ARYAN</title>
+  <title>Express Studio Pro | @SHIVANAND ARYAN</title>
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #eef2f7;
       --surface: #ffffff;
-      --surface-2: #eef2ff;
+      --surface-2: #f1f5f9;
       --ink: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --brand: #4f46e5;
-      --brand-2: #ec4899;
-      --ok: #059669;
+      --accent: #db2777;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
       background:
-        radial-gradient(circle at 8% 8%, rgba(79, 70, 229, 0.12), transparent 36%),
-        radial-gradient(circle at 92% 12%, rgba(236, 72, 153, 0.12), transparent 38%),
+        radial-gradient(circle at 10% 6%, rgba(79, 70, 229, 0.14), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(219, 39, 119, 0.12), transparent 38%),
         var(--bg);
       color: var(--ink);
       min-height: 100dvh;
     }
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
+    header {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
     }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 17px;
-    }
-    .logo-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--brand), var(--brand-2));
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 15px;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .mark {
+      width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+      color: #fff; background: linear-gradient(135deg, var(--brand), var(--accent));
     }
     .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.15s ease;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .btn:hover { border-color: var(--brand); transform: translateY(-1px); }
-    .btn.primary {
-      background: linear-gradient(135deg, var(--brand), #6366f1);
-      color: #fff;
-      border: none;
-    }
-    .btn.success { background: var(--ok); color: #fff; border: none; }
-    .btn.active { background: var(--surface-2); border-color: var(--brand); color: var(--brand); }
+    .btn:hover { border-color: var(--brand); }
+    .btn.primary { background: linear-gradient(135deg, var(--brand), #6366f1); color: #fff; border: none; }
+    .btn.active { background: #e0e7ff; border-color: var(--brand); color: var(--brand); }
+    .chip { padding: 6px 11px; border-radius: 999px; background: #e0e7ff; color: var(--brand); font-size: 12px; font-weight: 700; }
 
-    .auth-wrap {
-      max-width: 440px;
-      margin: 64px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 32px 26px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    .auth-card {
+      max-width: 430px; margin: 72px auto; padding: 30px 24px; text-align: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
     }
     .google-btn {
-      width: 100%;
-      margin-top: 16px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      font-weight: 700;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
+      width: 100%; margin-top: 16px; padding: 12px; border-radius: 12px;
+      border: 1px solid #94a3b8; background: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     }
-    .error { color: #dc2626; font-size: 13px; margin-top: 10px; min-height: 18px; }
 
-    .studio {
-      display: none;
-      grid-template-columns: 84px 300px 1fr 250px;
-      height: calc(100dvh - 61px);
-      overflow: hidden;
+    .workspace {
+      display: none; grid-template-columns: 76px 310px 1fr 270px;
+      height: calc(100dvh - 55px); overflow: hidden;
     }
-    @media (max-width: 1050px) {
-      .studio { grid-template-columns: 1fr; height: auto; overflow: visible; }
-    }
+    @media (max-width: 1080px) { .workspace { grid-template-columns: 1fr; height: auto; overflow: visible; } }
+
     .rail {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 10px 6px; display: flex; flex-direction: column; gap: 6px;
     }
-    @media (max-width: 1050px) {
-      .rail { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    @media (max-width: 1080px) { .rail { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); } }
+    .rail button {
+      border: none; background: transparent; border-radius: 10px; padding: 9px 4px;
+      font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; min-width: 62px;
     }
-    .rail-btn {
-      border: none;
-      background: transparent;
-      border-radius: 12px;
-      padding: 10px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      min-width: 66px;
-    }
-    .rail-btn.active { background: var(--surface-2); color: var(--brand); }
+    .rail button.active { background: #e0e7ff; color: var(--brand); }
 
-    .drawer {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .panel {
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
     }
-    .drawer h3 { margin: 0; font-size: 15px; }
-    .control { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
-    .control-top { display: flex; justify-content: space-between; font-weight: 600; color: var(--ink); }
+    .panel h3, .inspector h3 { margin: 0; font-size: 14px; }
+    .row { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .row-top { display: flex; justify-content: space-between; color: var(--ink); font-weight: 600; }
     input[type="range"] { accent-color: var(--brand); }
     input[type="text"], input[type="number"], select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      background: #f8fafc;
-      color: var(--ink);
+      width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink); font-size: 12.5px;
     }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
-    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tpl-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: left;
-      background: #f8fafc;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
+    .stage {
+      padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; overflow: auto; position: relative;
+      background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 20px 20px;
     }
-    .tpl-card:hover { border-color: var(--brand); }
-
-    .stage-wrap {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      overflow: auto;
-      position: relative;
+    .board-wrap { position: relative; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); border-radius: 8px; overflow: hidden; }
+    #mainCanvas { display: block; max-width: 86vw; max-height: 74vh; width: auto; height: auto; touch-action: none; }
+    .crop-box {
+      position: absolute; display: none; border: 2px dashed #ffffff;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.48); cursor: move;
     }
-    .artboard {
-      position: relative;
-      width: 540px;
-      max-width: 92vw;
-      aspect-ratio: 4 / 5;
-      background: #ffffff;
-      border-radius: 18px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .artboard-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
-    .artboard-frame {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      transition: 0.2s ease;
-    }
-    .layer {
-      position: absolute;
-      cursor: move;
-      user-select: none;
-      touch-action: none;
-      border: 2px solid transparent;
-    }
-    .layer.selected { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18); }
-    .layer img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-    .layer-text { padding: 6px 12px; border-radius: 10px; font-weight: 800; white-space: pre-wrap; }
 
     .inspector {
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: var(--surface); border-left: 1px solid var(--border);
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
     }
-    .chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--brand);
-      font-size: 12px;
-      font-weight: 700;
+    .layer-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 12px; cursor: pointer;
     }
-    .status { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .layer-item.active { border-color: var(--brand); background: #eef2ff; font-weight: 700; }
+    .status { font-size: 12px; font-weight: 600; color: var(--ink); background: rgba(255,255,255,0.9); padding: 6px 12px; border-radius: 999px; }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="logo">
-      <div class="logo-mark">✦</div>
-      <span>Express Studio</span>
-    </div>
-    <div id="headerActions" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
+  <header>
+    <div class="brand"><div class="mark">✦</div><span>Express Studio Pro</span></div>
+    <div id="topAuth" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
       <span class="chip" id="userChip"></span>
-      <button class="btn" onclick="undoState()">Undo</button>
-      <button class="btn" onclick="exportArtboard('png')">Export PNG</button>
-      <button class="btn primary" onclick="exportArtboard('jpeg')">Export JPG</button>
+      <button class="btn" onclick="undo()">Undo</button>
+      <button class="btn" onclick="redo()">Redo</button>
+      <button class="btn" onclick="exportFile('png')">Export PNG</button>
+      <button class="btn primary" onclick="exportFile('jpeg')">Export JPG</button>
       <button class="btn" onclick="signOutUser()">Sign Out</button>
     </div>
   </header>
 
-  <!-- Google Sign-In Popup Auth -->
-  <section class="auth-wrap" id="authCard">
-    <div class="chip" style="display:inline-block;">Adobe Express Style • Photo & Layers</div>
-    <h2 style="margin:14px 0 6px;">Create stunning visuals</h2>
-    <p style="margin:0; color:var(--muted); font-size:14px;">Google se sign in karke photos, image overlays, templates aur text design karein.</p>
-    <button class="google-btn" type="button" onclick="signInWithGoogle()">
-      <span>G</span>
-      <span>Continue with Google</span>
-    </button>
-    <div class="error" id="authError"></div>
+  <section class="auth-card" id="authCard">
+    <div class="chip" style="display:inline-block;">Layer Compositor • Pixel Grading</div>
+    <h2 style="margin:14px 0 6px;">Sign in to Studio</h2>
+    <p style="margin:0; color:var(--muted); font-size:13.5px;">Google popup se login karein aur multi-layer advance photo editing start karein.</p>
+    <button class="google-btn" onclick="signInWithGoogle()"><span>G</span><span>Continue with Google</span></button>
+    <div id="authErr" style="color:#dc2626; font-size:12.5px; margin-top:10px;"></div>
   </section>
 
-  <!-- Main Studio -->
-  <main class="studio" id="studioCard">
+  <main class="workspace" id="workspace">
     <nav class="rail">
-      <button class="rail-btn active" data-panel="media" onclick="openPanel('media', this)">🖼<span>Media</span></button>
-      <button class="rail-btn" data-panel="templates" onclick="openPanel('templates', this)">✨<span>Templates</span></button>
-      <button class="rail-btn" data-panel="adjust" onclick="openPanel('adjust', this)">🎛<span>Adjust</span></button>
-      <button class="rail-btn" data-panel="text" onclick="openPanel('text', this)">T<span>Text</span></button>
-      <button class="rail-btn" data-panel="ratio" onclick="openPanel('ratio', this)">📐<span>Resize</span></button>
+      <button class="active" data-tab="layers" onclick="setTab('layers', this)">📚<br>Layers</button>
+      <button data-tab="grade" onclick="setTab('grade', this)">🎨<br>Grade</button>
+      <button data-tab="retouch" onclick="setTab('retouch', this)">🖌<br>Retouch</button>
+      <button data-tab="crop" onclick="setTab('crop', this)">✂️<br>Crop</button>
+      <button data-tab="looks" onclick="setTab('looks', this)">✨<br>Looks</button>
     </nav>
 
-    <aside class="drawer" id="drawer"></aside>
+    <aside class="panel" id="sidePanel"></aside>
 
-    <section class="stage-wrap">
-      <div class="artboard" id="artboard">
-        <img id="bgPhoto" class="artboard-bg" alt="" style="display:none;" />
-        <div id="frameOverlay" class="artboard-frame"></div>
+    <section class="stage">
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="mainCanvas" width="900" height="1125"></canvas>
+        <div class="crop-box" id="cropBox"></div>
       </div>
-      <div class="status" id="statusText">Main photo ya image-on-image overlay add karein.</div>
+      <div class="status" id="status">Ready — upload base photo or add image layer.</div>
     </section>
 
     <aside class="inspector">
-      <h3 style="margin:0;">Layer Inspector</h3>
-      <div id="layerEmpty" style="font-size:13px; color:var(--muted);">Kisi image ya text layer par click karein.</div>
-      <div id="layerControls" style="display:none; flex-direction:column; gap:10px;">
-        <label class="control">
-          <span class="control-top"><span>Scale / Size</span><span id="scaleVal">100%</span></span>
-          <input type="range" id="layerScale" min="25" max="220" value="100" oninput="updateSelectedLayer()" />
+      <h3>Layer Stack</h3>
+      <div id="layerList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <div id="layerProps" style="display:none; flex-direction:column; gap:8px; margin-top:6px;">
+        <label class="row"><span>Blend Mode</span>
+          <select id="blendMode" onchange="propChanged()">
+            <option value="source-over">Normal</option>
+            <option value="multiply">Multiply</option>
+            <option value="screen">Screen</option>
+            <option value="overlay">Overlay</option>
+            <option value="darken">Darken</option>
+            <option value="lighten">Lighten</option>
+          </select>
         </label>
-        <label class="control">
-          <span class="control-top"><span>Opacity</span><span id="opVal">100%</span></span>
-          <input type="range" id="layerOpacity" min="10" max="100" value="100" oninput="updateSelectedLayer()" />
+        <label class="row"><span class="row-top"><span>Opacity</span><span id="opTxt">100%</span></span>
+          <input type="range" id="layerOp" min="5" max="100" value="100" oninput="propChanged()" />
         </label>
-        <label class="control">
-          <span>Rotate (deg)</span>
-          <input type="number" id="layerRotate" value="0" min="-180" max="180" oninput="updateSelectedLayer()" />
-        </label>
-        <div style="display:flex; gap:8px;">
-          <button class="btn" style="flex:1;" onclick="bringForward()">Front</button>
-          <button class="btn" style="flex:1;" onclick="deleteSelectedLayer()">Delete</button>
+        <div class="grid2">
+          <label class="row"><span>Scale %</span><input type="number" id="layerScale" value="100" min="10" max="300" onchange="propChanged()" /></label>
+          <label class="row"><span>Angle °</span><input type="number" id="layerRot" value="0" min="-180" max="180" onchange="propChanged()" /></label>
         </div>
+        <div class="grid2">
+          <button class="btn" onclick="moveLayerOrder(-1)">Move Up</button>
+          <button class="btn" onclick="moveLayerOrder(1)">Move Down</button>
+        </div>
+        <button class="btn" onclick="removeSelectedLayer()">Delete Layer</button>
       </div>
     </aside>
   </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const FIREBASE_CONFIG = {
@@ -333,328 +198,433 @@
 
     const app = initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    let user = null;
 
-    let currentUser = null;
-    let selectedEl = null;
-    let historyStack = [];
-    const state = {
-      bgSrc: "",
-      ratio: "4 / 5",
-      template: "clean",
-      filters: { brightness: 100, contrast: 100, saturate: 100, hue: 0, blur: 0, vignette: 0 }
-    };
-
-    const setStatus = (m) => { document.getElementById("statusText").textContent = m; };
-
-    function logEvent(eventType, detail) {
-      if (!currentUser) return;
+    const logEvent = (eventType, detail) => {
+      if (!user) return;
       fetch(WORKER_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        keepalive: true,
+        method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
         body: JSON.stringify({
-          testSeries: "Express Photo Studio",
-          subject: detail || "Editor",
-          studentName: `${currentUser.name} (${currentUser.gmail})`,
-          uid: currentUser.uid || "",
-          eventType,
-          score: detail || "",
-          deviceInfo: navigator.platform || "Web"
+          testSeries: "Express Studio Pro", subject: detail,
+          studentName: `${user.name} (${user.gmail})`, uid: user.uid,
+          eventType, score: detail, deviceInfo: navigator.platform || "Web"
         })
       }).catch(() => {});
-    }
+    };
 
-    function showStudio() {
+    function showApp() {
       document.getElementById("authCard").style.display = "none";
-      document.getElementById("studioCard").style.display = "grid";
-      document.getElementById("headerActions").style.display = "flex";
-      document.getElementById("userChip").textContent = `${currentUser.name}`;
-      openPanel("media", document.querySelector('.rail-btn[data-panel="media"]'));
+      document.getElementById("workspace").style.display = "grid";
+      document.getElementById("topAuth").style.display = "flex";
+      document.getElementById("userChip").textContent = user.name;
+      setTab("layers", document.querySelector('.rail button[data-tab="layers"]'));
+      renderAll();
     }
 
-    window.signInWithGoogle = async function () {
-      document.getElementById("authError").textContent = "";
+    window.signInWithGoogle = async () => {
       try {
-        const res = await signInWithPopup(auth, googleProvider);
-        currentUser = { uid: res.user.uid, name: res.user.displayName || "Creator", gmail: res.user.email || "" };
-        logEvent("GOOGLE_LOGIN", "Express Studio");
-        showStudio();
-      } catch (e) {
-        document.getElementById("authError").textContent = e?.message || "Sign-in failed.";
+        const r = await signInWithPopup(auth, provider);
+        user = { uid: r.user.uid, name: r.user.displayName || "Creator", gmail: r.user.email || "" };
+        logEvent("GOOGLE_LOGIN", "Express Studio Pro");
+        showApp();
+      } catch (e) { document.getElementById("authErr").textContent = e?.message || "Sign-in error"; }
+    };
+    window.signOutUser = async () => { await signOut(auth).catch(() => {}); location.reload(); };
+    onAuthStateChanged(auth, (u) => { if (u?.email) { user = { uid: u.uid, name: u.displayName || "Creator", gmail: u.email }; showApp(); } });
+
+    // Compositor State
+    const canvas = document.getElementById("mainCanvas");
+    const ctx = canvas.getContext("2d");
+    const workCanvas = document.createElement("canvas");
+    const wCtx = workCanvas.getContext("2d");
+
+    const doc = {
+      width: 900, height: 1125,
+      layers: [],
+      selectedId: null,
+      grade: { exposure: 0, contrast: 0, vibrance: 0, warmth: 0, sharpen: 0, grain: 0, vignette: 35, glow: 0 },
+      retouchTool: "none",
+      brushSize: 28,
+      brushColor: "#ffffff"
+    };
+
+    let hist = [], histIdx = -1;
+    let activeTab = "layers";
+    let dragState = null;
+
+    const setStatus = (t) => { document.getElementById("status").textContent = t; };
+
+    function snapshot() {
+      const copy = {
+        width: doc.width, height: doc.height, selectedId: doc.selectedId,
+        grade: { ...doc.grade },
+        layers: doc.layers.map(l => ({ ...l, canvasData: l.canvas.toDataURL() }))
+      };
+      hist = hist.slice(0, histIdx + 1);
+      hist.push(JSON.stringify(copy));
+      histIdx = hist.length - 1;
+    }
+
+    async function restore(idx) {
+      if (idx < 0 || idx >= hist.length) return;
+      histIdx = idx;
+      const snap = JSON.parse(hist[idx]);
+      doc.width = snap.width; doc.height = snap.height; doc.selectedId = snap.selectedId;
+      doc.grade = { ...snap.grade };
+      doc.layers = await Promise.all(snap.layers.map(async (l) => {
+        const c = document.createElement("canvas"); c.width = doc.width; c.height = doc.height;
+        const img = new Image(); img.src = l.canvasData;
+        await new Promise(res => img.onload = res);
+        c.getContext("2d").drawImage(img, 0, 0);
+        return { ...l, canvas: c };
+      }));
+      renderAll();
+    }
+
+    window.undo = () => restore(histIdx - 1);
+    window.redo = () => restore(histIdx + 1);
+
+    function createLayer(name, type = "image") {
+      const c = document.createElement("canvas");
+      c.width = doc.width; c.height = doc.height;
+      const layer = {
+        id: crypto.randomUUID(), name, type,
+        x: doc.width * 0.5, y: doc.height * 0.5,
+        scale: 100, rot: 0, opacity: 100, blend: "source-over",
+        canvas: c
+      };
+      doc.layers.push(layer);
+      doc.selectedId = layer.id;
+      return layer;
+    }
+
+    function getSelected() { return doc.layers.find(l => l.id === doc.selectedId) || null; }
+
+    function applySharpen(imgData, amount) {
+      if (amount <= 0) return imgData;
+      const { data, width, height } = imgData;
+      const out = new Uint8ClampedArray(data);
+      const k = amount / 100;
+      const w = width * 4;
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const i = y * w + x * 4;
+          for (let c = 0; c < 3; c++) {
+            const center = data[i + c];
+            const neighbors = (data[i - w + c] + data[i + w + c] + data[i - 4 + c] + data[i + 4 + c]) / 4;
+            out[i + c] = center + (center - neighbors) * k * 1.8;
+          }
+        }
+      }
+      return new ImageData(out, width, height);
+    }
+
+    function renderAll() {
+      canvas.width = doc.width; canvas.height = doc.height;
+      workCanvas.width = doc.width; workCanvas.height = doc.height;
+      wCtx.clearRect(0, 0, doc.width, doc.height);
+      wCtx.fillStyle = "#ffffff";
+      wCtx.fillRect(0, 0, doc.width, doc.height);
+
+      for (const l of doc.layers) {
+        wCtx.save();
+        wCtx.globalAlpha = l.opacity / 100;
+        wCtx.globalCompositeOperation = l.blend;
+        wCtx.translate(l.x, l.y);
+        wCtx.rotate((l.rot * Math.PI) / 180);
+        const s = l.scale / 100;
+        wCtx.scale(s, s);
+        wCtx.drawImage(l.canvas, -doc.width / 2, -doc.height / 2);
+        wCtx.restore();
+      }
+
+      // Color Grading (CSS filter + pixel pass)
+      const g = doc.grade;
+      const br = 100 + g.exposure * 0.6;
+      const ct = 100 + g.contrast * 0.7;
+      const sat = 100 + g.vibrance * 0.75;
+      const hue = g.warmth * 0.45;
+
+      ctx.save();
+      ctx.filter = `brightness(${br}%) contrast(${ct}%) saturate(${sat}%) hue-rotate(${hue}deg)`;
+      ctx.drawImage(workCanvas, 0, 0);
+      ctx.restore();
+
+      if (g.sharpen > 0 || g.grain > 0) {
+        let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (g.sharpen > 0) imgData = applySharpen(imgData, g.sharpen);
+        if (g.grain > 0) {
+          const d = imgData.data;
+          const amt = g.grain * 0.45;
+          for (let i = 0; i < d.length; i += 4) {
+            const n = (Math.random() - 0.5) * amt;
+            d[i] += n; d[i+1] += n; d[i+2] += n;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      if (g.glow > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.45, g.glow / 140);
+        ctx.globalCompositeOperation = "screen";
+        ctx.filter = "blur(18px)";
+        ctx.drawImage(canvas, 0, 0);
+        ctx.restore();
+      }
+
+      if (g.vignette > 0) {
+        const rad = ctx.createRadialGradient(
+          canvas.width/2, canvas.height/2, Math.min(canvas.width, canvas.height)*0.22,
+          canvas.width/2, canvas.height/2, Math.hypot(canvas.width, canvas.height)*0.58
+        );
+        rad.addColorStop(0, "rgba(0,0,0,0)");
+        rad.addColorStop(1, `rgba(0,0,0,${g.vignette/110})`);
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const list = document.getElementById("layerList");
+      list.innerHTML = "";
+      [...doc.layers].reverse().forEach(l => {
+        const div = document.createElement("div");
+        div.className = `layer-item ${l.id === doc.selectedId ? "active" : ""}`;
+        div.textContent = `${l.name} (${l.blend === "source-over" ? "Normal" : l.blend})`;
+        div.onclick = () => { doc.selectedId = l.id; renderInspector(); syncProps(); };
+        list.appendChild(div);
+      });
+      syncProps();
+    }
+
+    function syncProps() {
+      const l = getSelected();
+      const box = document.getElementById("layerProps");
+      if (!l) { box.style.display = "none"; return; }
+      box.style.display = "flex";
+      document.getElementById("blendMode").value = l.blend;
+      document.getElementById("layerOp").value = l.opacity;
+      document.getElementById("opTxt").textContent = `${l.opacity}%`;
+      document.getElementById("layerScale").value = l.scale;
+      document.getElementById("layerRot").value = l.rot;
+    }
+
+    window.propChanged = () => {
+      const l = getSelected(); if (!l) return;
+      l.blend = document.getElementById("blendMode").value;
+      l.opacity = Number(document.getElementById("layerOp").value);
+      l.scale = Number(document.getElementById("layerScale").value);
+      l.rot = Number(document.getElementById("layerRot").value);
+      document.getElementById("opTxt").textContent = `${l.opacity}%`;
+      renderAll(); snapshot();
+    };
+
+    window.moveLayerOrder = (dir) => {
+      const idx = doc.layers.findIndex(l => l.id === doc.selectedId);
+      const next = idx - dir;
+      if (idx < 0 || next < 0 || next >= doc.layers.length) return;
+      const [item] = doc.layers.splice(idx, 1);
+      doc.layers.splice(next, 0, item);
+      renderAll(); snapshot();
+    };
+
+    window.removeSelectedLayer = () => {
+      doc.layers = doc.layers.filter(l => l.id !== doc.selectedId);
+      doc.selectedId = doc.layers.at(-1)?.id || null;
+      renderAll(); snapshot();
+    };
+
+    window.setTab = (tab, btn) => {
+      activeTab = tab;
+      document.querySelectorAll(".rail button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("cropBox").style.display = tab === "crop" ? "block" : "none";
+      const p = document.getElementById("sidePanel");
+      if (tab === "layers") {
+        p.innerHTML = `
+          <h3>Add Layers</h3>
+          <label class="row"><span>Base Photo</span><input type="file" accept="image/*" id="baseFile" /></label>
+          <label class="row"><span>Add Overlay Photo / Logo</span><input type="file" accept="image/*" id="overFile" /></label>
+          <input type="text" id="txtVal" placeholder="Headline / watermark..." />
+          <div class="grid2">
+            <input type="color" id="txtCol" value="#ffffff" />
+            <input type="number" id="txtSize" value="56" min="18" max="180" />
+          </div>
+          <button class="btn primary" onclick="addText()">Add Text Layer</button>`;
+        document.getElementById("baseFile").onchange = e => loadImgFile(e.target.files?.[0], true);
+        document.getElementById("overFile").onchange = e => loadImgFile(e.target.files?.[0], false);
+      } else if (tab === "grade") {
+        const keys = [
+          ["exposure","Exposure",-80,80],["contrast","Contrast",-80,80],["vibrance","Vibrance",-80,80],
+          ["warmth","Warmth",-100,100],["sharpen","Sharpen",0,100],["grain","Film Grain",0,100],
+          ["glow","Halation Glow",0,100],["vignette","Vignette",0,100]
+        ];
+        p.innerHTML = `<h3>Color Grading</h3>` + keys.map(([k,lbl,min,max]) => `
+          <label class="row"><span class="row-top"><span>${lbl}</span><span id="gv-${k}">${doc.grade[k]}</span></span>
+            <input type="range" min="${min}" max="${max}" value="${doc.grade[k]}"
+              oninput="doc.grade.${k}=Number(this.value); document.getElementById('gv-${k}').textContent=this.value; renderAll();"
+              onchange="snapshot()" />
+          </label>`).join("");
+      } else if (tab === "retouch") {
+        p.innerHTML = `
+          <h3>Selective Retouch</h3>
+          <div class="grid2">
+            <button class="btn ${doc.retouchTool==='move'?'active':''}" onclick="setRetouch('move',this)">Move Layer</button>
+            <button class="btn ${doc.retouchTool==='brush'?'active':''}" onclick="setRetouch('brush',this)">Paint Brush</button>
+            <button class="btn ${doc.retouchTool==='dodge'?'active':''}" onclick="setRetouch('dodge',this)">Dodge (Light)</button>
+            <button class="btn ${doc.retouchTool==='erase'?'active':''}" onclick="setRetouch('erase',this)">Eraser</button>
+          </div>
+          <label class="row"><span>Brush Color</span><input type="color" value="${doc.brushColor}" onchange="doc.brushColor=this.value" /></label>
+          <label class="row"><span>Brush Size</span><input type="range" min="6" max="120" value="${doc.brushSize}" oninput="doc.brushSize=Number(this.value)" /></label>`;
+      } else if (tab === "crop") {
+        initCropBox();
+        p.innerHTML = `
+          <h3>Crop & Ratio</h3>
+          <div class="grid2">
+            <button class="btn" onclick="setCropRatio(1,1)">1:1</button>
+            <button class="btn" onclick="setCropRatio(4,5)">4:5</button>
+            <button class="btn" onclick="setCropRatio(16,9)">16:9</button>
+            <button class="btn" onclick="setCropRatio(9,16)">9:16</button>
+          </div>
+          <button class="btn primary" onclick="applyCrop()">Apply Crop</button>`;
+      } else if (tab === "looks") {
+        p.innerHTML = `
+          <h3>Pro Looks</h3>
+          <div class="grid2">
+            <button class="btn" onclick="applyLook('cinema')">Cinema Teal</button>
+            <button class="btn" onclick="applyLook('editorial')">Editorial Matte</button>
+            <button class="btn" onclick="applyLook('punch')">Commercial Pop</button>
+            <button class="btn" onclick="applyLook('reset')">Reset Grade</button>
+          </div>`;
       }
     };
 
-    window.signOutUser = async function () {
-      await signOut(auth).catch(() => {});
-      currentUser = null;
-      location.reload();
+    window.setRetouch = (t, btn) => { doc.retouchTool = t; setTab("retouch", document.querySelector('.rail button[data-tab="retouch"]')); setStatus(`Tool: ${t}`); };
+
+    function loadImgFile(file, isBase) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          if (isBase) { doc.width = img.width > 1600 ? 1600 : img.width; doc.height = Math.round((img.height / img.width) * doc.width); doc.layers = []; }
+          const l = createLayer(isBase ? "Base Photo" : file.name.slice(0,18), "image");
+          const scale = Math.min(doc.width / img.width, doc.height / img.height);
+          const dw = img.width * (isBase ? scale : scale * 0.55);
+          const dh = img.height * (isBase ? scale : scale * 0.55);
+          l.canvas.getContext("2d").drawImage(img, (doc.width - dw)/2, (doc.height - dh)/2, dw, dh);
+          renderAll(); snapshot();
+          setStatus(`${l.name} loaded.`);
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    window.addText = () => {
+      const txt = (document.getElementById("txtVal").value || "EXPRESS").trim();
+      const col = document.getElementById("txtCol").value;
+      const sz = Number(document.getElementById("txtSize").value) || 56;
+      const l = createLayer(`Text: ${txt.slice(0,12)}`, "text");
+      const c = l.canvas.getContext("2d");
+      c.font = `800 ${sz}px Inter, Arial, sans-serif`;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.shadowColor = "rgba(0,0,0,0.45)"; c.shadowBlur = 14;
+      c.fillStyle = col;
+      c.fillText(txt, doc.width/2, doc.height/2);
+      renderAll(); snapshot();
     };
 
-    onAuthStateChanged(auth, (u) => {
-      if (u && u.email) {
-        currentUser = { uid: u.uid, name: u.displayName || "Creator", gmail: u.email };
-        showStudio();
+    window.applyLook = (name) => {
+      if (name === "cinema") doc.grade = { exposure: -6, contrast: 24, vibrance: 16, warmth: -26, sharpen: 25, grain: 14, vignette: 48, glow: 22 };
+      if (name === "editorial") doc.grade = { exposure: 8, contrast: -12, vibrance: -14, warmth: 18, sharpen: 18, grain: 20, vignette: 20, glow: 12 };
+      if (name === "punch") doc.grade = { exposure: 10, contrast: 32, vibrance: 36, warmth: 6, sharpen: 35, grain: 0, vignette: 28, glow: 8 };
+      if (name === "reset") doc.grade = { exposure: 0, contrast: 0, vibrance: 0, warmth: 0, sharpen: 0, grain: 0, vignette: 0, glow: 0 };
+      renderAll(); snapshot();
+    };
+
+    // Crop Box
+    const cropBox = document.getElementById("cropBox");
+    function initCropBox() {
+      const rect = canvas.getBoundingClientRect();
+      cropBox.style.left = `${rect.width * 0.1}px`;
+      cropBox.style.top = `${rect.height * 0.1}px`;
+      cropBox.style.width = `${rect.width * 0.8}px`;
+      cropBox.style.height = `${rect.height * 0.8}px`;
+      cropBox.style.display = "block";
+    }
+    window.setCropRatio = (w, h) => {
+      const rect = canvas.getBoundingClientRect();
+      const cw = rect.width * 0.75;
+      const ch = Math.min(rect.height * 0.85, (cw * h) / w);
+      cropBox.style.width = `${cw}px`; cropBox.style.height = `${ch}px`;
+    };
+    window.applyCrop = () => {
+      const cRect = canvas.getBoundingClientRect();
+      const bRect = cropBox.getBoundingClientRect();
+      const sx = doc.width / cRect.width, sy = doc.height / cRect.height;
+      const x = Math.max(0, (bRect.left - cRect.left) * sx);
+      const y = Math.max(0, (bRect.top - cRect.top) * sy);
+      const nw = Math.max(100, bRect.width * sx);
+      const nh = Math.max(100, bRect.height * sy);
+      const cropped = document.createElement("canvas");
+      cropped.width = nw; cropped.height = nh;
+      cropped.getContext("2d").drawImage(canvas, x, y, nw, nh, 0, 0, nw, nh);
+      doc.width = nw; doc.height = nh;
+      doc.layers = [];
+      const l = createLayer("Cropped", "image");
+      l.canvas.getContext("2d").drawImage(cropped, 0, 0);
+      doc.grade = { exposure: 0, contrast: 0, vibrance: 0, warmth: 0, sharpen: 0, grain: 0, vignette: 0, glow: 0 };
+      cropBox.style.display = "none";
+      renderAll(); snapshot();
+      setStatus("Crop applied.");
+    };
+
+    // Canvas Pointer Events
+    const pt = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (doc.width / r.width), y: (e.clientY - r.top) * (doc.height / r.height) };
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      const l = getSelected(); if (!l) return;
+      const p = pt(e);
+      if (doc.retouchTool === "move" || activeTab === "layers") {
+        dragState = { mode: "move", sx: p.x - l.x, sy: p.y - l.y };
+      } else {
+        dragState = { mode: doc.retouchTool, last: p };
       }
     });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragState) return;
+      const l = getSelected(); if (!l) return;
+      const p = pt(e);
+      if (dragState.mode === "move") { l.x = p.x - dragState.sx; l.y = p.y - dragState.sy; renderAll(); return; }
+      const c = l.canvas.getContext("2d");
+      c.save(); c.lineCap = "round"; c.lineWidth = doc.brushSize;
+      if (dragState.mode === "erase") { c.globalCompositeOperation = "destination-out"; c.strokeStyle = "#000"; }
+      else if (dragState.mode === "dodge") { c.globalCompositeOperation = "lighter"; c.strokeStyle = "rgba(255,255,255,0.16)"; }
+      else { c.globalCompositeOperation = "source-over"; c.strokeStyle = doc.brushColor; }
+      c.beginPath(); c.moveTo(dragState.last.x, dragState.last.y); c.lineTo(p.x, p.y); c.stroke(); c.restore();
+      dragState.last = p;
+      renderAll();
+    });
+    window.addEventListener("pointerup", () => { if (dragState) { dragState = null; snapshot(); } });
 
-    function pushHistory() {
-      const layers = [...document.querySelectorAll("#artboard .layer")].map((el) => el.outerHTML);
-      historyStack.push(JSON.stringify({ state: { ...state, filters: { ...state.filters } }, layers }));
-      if (historyStack.length > 25) historyStack.shift();
-    }
-
-    window.undoState = function () {
-      if (historyStack.length < 2) return;
-      historyStack.pop();
-      const snap = JSON.parse(historyStack[historyStack.length - 1]);
-      Object.assign(state, snap.state);
-      const artboard = document.getElementById("artboard");
-      artboard.querySelectorAll(".layer").forEach((n) => n.remove());
-      snap.layers.forEach((html) => artboard.insertAdjacentHTML("beforeend", html));
-      rebindLayers();
-      applyVisualState();
-      setStatus("Undid last change.");
-    };
-
-    function applyVisualState() {
-      const bg = document.getElementById("bgPhoto");
-      const artboard = document.getElementById("artboard");
-      const frame = document.getElementById("frameOverlay");
-      artboard.style.aspectRatio = state.ratio;
-      if (state.bgSrc) { bg.src = state.bgSrc; bg.style.display = "block"; }
-      const f = state.filters;
-      bg.style.filter = `brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) hue-rotate(${f.hue}deg) blur(${f.blur}px)`;
-      const vig = f.vignette / 100;
-      const frames = {
-        clean: "none",
-        polaroid: "inset 0 0 0 18px #fff, inset 0 0 0 19px #e2e8f0",
-        editorial: "inset 0 0 0 2px rgba(255,255,255,0.85), inset 0 0 0 14px rgba(15,23,42,0.28)",
-        neonFrame: "inset 0 0 0 3px #6366f1, inset 0 0 28px rgba(236,72,153,0.45)"
-      };
-      frame.style.boxShadow = frames[state.template] || "none";
-      frame.style.background = vig > 0 ? `radial-gradient(circle, transparent 52%, rgba(15,23,42,${vig}))` : "transparent";
-    }
-
-    function makeDraggable(el) {
-      el.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        selectLayer(el);
-        const startX = e.clientX - (parseFloat(el.dataset.x) || 40);
-        const startY = e.clientY - (parseFloat(el.dataset.y) || 40);
-        const onMove = (ev) => {
-          const x = ev.clientX - startX;
-          const y = ev.clientY - startY;
-          el.dataset.x = x;
-          el.dataset.y = y;
-          applyLayerTransform(el);
-        };
-        const onUp = () => {
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", onUp);
-          pushHistory();
-        };
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
-      });
-    }
-
-    function applyLayerTransform(el) {
-      const x = parseFloat(el.dataset.x) || 40;
-      const y = parseFloat(el.dataset.y) || 40;
-      const scale = (parseFloat(el.dataset.scale) || 100) / 100;
-      const rot = parseFloat(el.dataset.rot) || 0;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      el.style.opacity = (parseFloat(el.dataset.op) || 100) / 100;
-      el.style.transform = `scale(${scale}) rotate(${rot}deg)`;
-      el.style.transformOrigin = "top left";
-    }
-
-    function rebindLayers() {
-      document.querySelectorAll("#artboard .layer").forEach((el) => makeDraggable(el));
-    }
-
-    function selectLayer(el) {
-      document.querySelectorAll("#artboard .layer").forEach((n) => n.classList.remove("selected"));
-      selectedEl = el;
-      el.classList.add("selected");
-      document.getElementById("layerEmpty").style.display = "none";
-      document.getElementById("layerControls").style.display = "flex";
-      document.getElementById("layerScale").value = el.dataset.scale || 100;
-      document.getElementById("layerOpacity").value = el.dataset.op || 100;
-      document.getElementById("layerRotate").value = el.dataset.rot || 0;
-      document.getElementById("scaleVal").textContent = `${el.dataset.scale || 100}%`;
-      document.getElementById("opVal").textContent = `${el.dataset.op || 100}%`;
-    }
-
-    window.updateSelectedLayer = function () {
-      if (!selectedEl) return;
-      selectedEl.dataset.scale = document.getElementById("layerScale").value;
-      selectedEl.dataset.op = document.getElementById("layerOpacity").value;
-      selectedEl.dataset.rot = document.getElementById("layerRotate").value;
-      document.getElementById("scaleVal").textContent = `${selectedEl.dataset.scale}%`;
-      document.getElementById("opVal").textContent = `${selectedEl.dataset.op}%`;
-      applyLayerTransform(selectedEl);
-    };
-
-    window.bringForward = function () {
-      if (!selectedEl) return;
-      document.getElementById("artboard").appendChild(selectedEl);
-      pushHistory();
-    };
-
-    window.deleteSelectedLayer = function () {
-      if (!selectedEl) return;
-      selectedEl.remove();
-      selectedEl = null;
-      document.getElementById("layerControls").style.display = "none";
-      document.getElementById("layerEmpty").style.display = "block";
-      pushHistory();
-    };
-
-    window.openPanel = function (name, btn) {
-      document.querySelectorAll(".rail-btn").forEach((b) => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      const d = document.getElementById("drawer");
-      if (name === "media") {
-        d.innerHTML = `
-          <h3>Media & Image Layers</h3>
-          <label class="control"><span>Base Photo</span><input type="file" accept="image/*" id="bgUpload" /></label>
-          <label class="control"><span>Add Overlay Image (Sticker / Logo)</span><input type="file" accept="image/*" id="overlayUpload" /></label>
-          <p style="font-size:12px; color:var(--muted); margin:0;">Tip: Overlay image ko canvas par drag karke kahin bhi set karein.</p>`;
-        document.getElementById("bgUpload").onchange = (e) => {
-          const f = e.target.files?.[0]; if (!f) return;
-          const r = new FileReader();
-          r.onload = () => { state.bgSrc = r.result; applyVisualState(); pushHistory(); setStatus("Base photo loaded."); };
-          r.readAsDataURL(f);
-        };
-        document.getElementById("overlayUpload").onchange = (e) => {
-          const f = e.target.files?.[0]; if (!f) return;
-          const r = new FileReader();
-          r.onload = () => {
-            const el = document.createElement("div");
-            el.className = "layer";
-            el.style.width = "160px"; el.style.height = "160px";
-            el.dataset.x = 60; el.dataset.y = 60; el.dataset.scale = 100; el.dataset.op = 100; el.dataset.rot = 0;
-            el.innerHTML = `<img src="${r.result}" alt="" />`;
-            document.getElementById("artboard").appendChild(el);
-            makeDraggable(el); selectLayer(el); applyLayerTransform(el); pushHistory();
-            setStatus("Overlay image added.");
-          };
-          r.readAsDataURL(f);
-        };
-      } else if (name === "templates") {
-        d.innerHTML = `
-          <h3>Design Templates</h3>
-          <div class="tpl-grid">
-            <button class="tpl-card" onclick="setTpl('clean')">Clean Canvas</button>
-            <button class="tpl-card" onclick="setTpl('polaroid')">Polaroid Frame</button>
-            <button class="tpl-card" onclick="setTpl('editorial')">Editorial Poster</button>
-            <button class="tpl-card" onclick="setTpl('neonFrame')">Creator Glow</button>
-          </div>`;
-      } else if (name === "adjust") {
-        const f = state.filters;
-        d.innerHTML = `
-          <h3>Color & Tone</h3>
-          ${["brightness","contrast","saturate","hue","blur","vignette"].map(k => `
-            <label class="control">
-              <span class="control-top"><span>${k.toUpperCase()}</span><span id="fv-${k}">${f[k]}</span></span>
-              <input type="range" min="${k==="hue"?0:k==="blur"?0:0}" max="${k==="hue"?360:k==="blur"?12:200}" value="${f[k]}"
-                oninput="state.filters['${k}']=Number(this.value); document.getElementById('fv-${k}').textContent=this.value; applyVisualState();" />
-            </label>`).join("")}`;
-      } else if (name === "text") {
-        d.innerHTML = `
-          <h3>Add Text Layer</h3>
-          <input type="text" id="txtInput" placeholder="Headline ya caption..." />
-          <div style="display:flex; gap:8px;">
-            <input type="color" id="txtColor" value="#ffffff" />
-            <input type="color" id="txtBg" value="#4f46e5" />
-          </div>
-          <button class="btn primary" onclick="addTextLayer()">Add to Canvas</button>`;
-      } else if (name === "ratio") {
-        d.innerHTML = `
-          <h3>Aspect Ratio</h3>
-          <div class="tpl-grid">
-            <button class="tpl-card" onclick="state.ratio='1 / 1'; applyVisualState();">Square 1:1</button>
-            <button class="tpl-card" onclick="state.ratio='4 / 5'; applyVisualState();">Portrait 4:5</button>
-            <button class="tpl-card" onclick="state.ratio='16 / 9'; applyVisualState();">Banner 16:9</button>
-            <button class="tpl-card" onclick="state.ratio='9 / 16'; applyVisualState();">Story 9:16</button>
-          </div>`;
-      }
-    };
-
-    window.setTpl = function (tpl) {
-      state.template = tpl;
-      if (tpl === "editorial") state.filters = { brightness: 105, contrast: 122, saturate: 112, hue: 0, blur: 0, vignette: 24 };
-      if (tpl === "neonFrame") state.filters = { brightness: 108, contrast: 118, saturate: 145, hue: 12, blur: 0, vignette: 18 };
-      applyVisualState(); pushHistory(); setStatus(`Template: ${tpl}`);
-    };
-
-    window.addTextLayer = function () {
-      const text = (document.getElementById("txtInput").value || "Express Headline").trim();
-      const color = document.getElementById("txtColor").value;
-      const bg = document.getElementById("txtBg").value;
-      const el = document.createElement("div");
-      el.className = "layer layer-text";
-      el.style.color = color; el.style.background = bg; el.style.fontSize = "26px";
-      el.dataset.x = 44; el.dataset.y = 72; el.dataset.scale = 100; el.dataset.op = 100; el.dataset.rot = 0;
-      el.textContent = text;
-      document.getElementById("artboard").appendChild(el);
-      makeDraggable(el); selectLayer(el); applyLayerTransform(el); pushHistory();
-    };
-
-    window.exportArtboard = async function (type) {
-      const artboard = document.getElementById("artboard");
-      const rect = artboard.getBoundingClientRect();
-      const out = document.createElement("canvas");
-      out.width = Math.round(rect.width * 2);
-      out.height = Math.round(rect.height * 2);
-      const ctx = out.getContext("2d");
-      ctx.scale(2, 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, rect.width, rect.height);
-
-      const bg = document.getElementById("bgPhoto");
-      if (bg.style.display !== "none" && bg.src) {
-        ctx.save();
-        ctx.filter = bg.style.filter || "none";
-        ctx.drawImage(bg, 0, 0, rect.width, rect.height);
-        ctx.restore();
-      }
-      for (const el of artboard.querySelectorAll(".layer")) {
-        const x = parseFloat(el.dataset.x) || 0;
-        const y = parseFloat(el.dataset.y) || 0;
-        const scale = (parseFloat(el.dataset.scale) || 100) / 100;
-        const rot = ((parseFloat(el.dataset.rot) || 0) * Math.PI) / 180;
-        const op = (parseFloat(el.dataset.op) || 100) / 100;
-        ctx.save();
-        ctx.globalAlpha = op;
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.scale(scale, scale);
-        const img = el.querySelector("img");
-        if (img) {
-          ctx.drawImage(img, 0, 0, el.offsetWidth, el.offsetHeight);
-        } else {
-          ctx.fillStyle = el.style.background || "#4f46e5";
-          ctx.fillRect(0, 0, el.offsetWidth, el.offsetHeight);
-          ctx.fillStyle = el.style.color || "#fff";
-          ctx.font = "800 26px Inter, Arial, sans-serif";
-          ctx.fillText(el.textContent, 12, 34);
-        }
-        ctx.restore();
-      }
+    window.exportFile = (type) => {
       const a = document.createElement("a");
-      a.href = out.toDataURL(`image/${type}`, 0.95);
-      a.download = `express-design.${type === "jpeg" ? "jpg" : "png"}`;
+      a.download = `express-pro.${type === "jpeg" ? "jpg" : "png"}`;
+      a.href = canvas.toDataURL(`image/${type}`, 0.96);
       a.click();
-      logEvent("PHOTO_EXPORT", `express-${type}`);
-      setStatus(`Exported express-design.${type === "jpeg" ? "jpg" : "png"}`);
+      logEvent("PHOTO_EXPORT", `pro-${type}`);
+      setStatus(`Exported ${a.download}`);
     };
 
-    pushHistory();
+    snapshot();
   </script>
 </body>
 </html>
