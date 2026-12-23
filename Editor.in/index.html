@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEV//PHOTO STUDIO | @SHIVANAND ARYAN</title>
+  <style>
+    :root {
+      --bg: #050a0f;
+      --panel: #0a131c;
+      --panel-2: #0f1c29;
+      --border: rgba(0, 255, 136, 0.28);
+      --neon: #00ff88;
+      --cyan: #00e5ff;
+      --warn: #f59e0b;
+      --danger: #ff4d6d;
+      --text: #d8f3e6;
+      --muted: #6f9487;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(12px, 3vw, 24px);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(0, 255, 136, 0.11), transparent 40%),
+        radial-gradient(circle at 86% 18%, rgba(0, 229, 255, 0.1), transparent 45%),
+        repeating-linear-gradient(0deg, rgba(0, 255, 136, 0.025) 0 1px, transparent 1px 3px),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .terminal {
+      background: linear-gradient(180deg, rgba(10, 19, 28, 0.96), rgba(6, 12, 18, 0.99));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .win-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #070e15;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--cyan);
+    }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+    .body { padding: clamp(14px, 3vw, 22px); }
+
+    .auth-box { max-width: 440px; margin: 28px auto; text-align: center; }
+    .prompt { color: var(--neon); font-size: 13px; margin-bottom: 8px; }
+    h1 { margin: 4px 0 8px; font-size: clamp(20px, 3.5vw, 28px); color: #fff; letter-spacing: 0.6px; }
+    h1 span { color: var(--neon); }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 6px;
+      padding: 8px 11px;
+      outline: none;
+    }
+    button { cursor: pointer; font-weight: 700; transition: 0.14s ease; }
+    button:hover { border-color: var(--neon); box-shadow: 0 0 12px rgba(0, 255, 136, 0.18); }
+    button.active { background: rgba(0, 255, 136, 0.16); border-color: var(--neon); color: var(--neon); }
+    .btn-neon { background: rgba(0, 255, 136, 0.14); border-color: var(--neon); color: var(--neon); }
+    .btn-cyan { background: rgba(0, 229, 255, 0.14); border-color: var(--cyan); color: var(--cyan); }
+    .btn-danger { background: rgba(255, 77, 109, 0.14); border-color: var(--danger); color: #ff9cb0; }
+
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #0d1b26;
+      border: 1px solid var(--neon);
+      color: #fff;
+      font-size: 14px;
+    }
+    .error { color: var(--danger); font-size: 12.5px; min-height: 18px; margin-top: 10px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: rgba(0, 229, 255, 0.08);
+      font-size: 12px;
+      color: var(--cyan);
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .studio-grid { grid-template-columns: 1fr; } }
+
+    .side-panel {
+      background: var(--panel);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      border-bottom: 1px solid rgba(0, 229, 255, 0.16);
+      padding-bottom: 5px;
+      margin-bottom: 4px;
+    }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; }
+    .slider-head { display: flex; justify-content: space-between; color: var(--muted); }
+    input[type="range"] { padding: 0; accent-color: var(--neon); background: transparent; border: none; }
+
+    .templates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .templates button { font-size: 11px; padding: 7px 8px; text-align: left; }
+
+    .canvas-card {
+      background: #04080c;
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .stage {
+      min-height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed rgba(0, 255, 136, 0.25);
+      border-radius: 8px;
+      overflow: auto;
+      padding: 10px;
+      position: relative;
+    }
+    canvas { max-width: 100%; height: auto; border-radius: 4px; display: block; touch-action: none; }
+    .status { margin-top: 10px; font-size: 12px; color: var(--neon); min-height: 18px; }
+    footer { text-align: center; margin-top: 16px; font-size: 11.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="terminal">
+      <div class="win-bar">
+        <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+        <div>root@dev-studio:~/photo-lab — v2.6</div>
+        <div id="clock">00:00:00</div>
+      </div>
+
+      <div class="body">
+        <!-- Auth Card -->
+        <div class="auth-box" id="authCard">
+          <div class="prompt">$ auth --provider=google --project=admin-king-history</div>
+          <h1>DEV<span>//</span>PHOTO STUDIO</h1>
+          <p class="sub">Hacker & developer UI photo editor with basic sliders, presets, overlays, and local export.</p>
+          <button class="google-btn" type="button" onclick="signInWithGoogle()">
+            <span>[G]</span>
+            <span>Continue with Google</span>
+          </button>
+          <div class="error" id="authError"></div>
+        </div>
+
+        <!-- Main Studio -->
+        <div id="studioCard" style="display: none;">
+          <div class="topbar">
+            <div>
+              <div class="prompt">$ studio --mode=client-side --upload=disabled</div>
+              <h1 style="margin:0;">DEV<span>//</span>PHOTO STUDIO</h1>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <div class="chip" id="userChip"></div>
+              <button class="btn-danger" type="button" onclick="signOutUser()">exit()</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <!-- Controls -->
+            <div class="side-panel">
+              <div class="section-title">01 // Source & Transform</div>
+              <input type="file" id="imgInput" accept="image/*" />
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button type="button" onclick="rotateImg(-90)">↺ -90°</button>
+                <button type="button" onclick="rotateImg(90)">↻ +90°</button>
+                <button type="button" onclick="flipImg('h')">⇄ Flip H</button>
+                <button type="button" onclick="flipImg('v')">⇅ Flip V</button>
+              </div>
+
+              <div class="section-title">02 // Basic Adjustments</div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Brightness</span><span id="v-brightness">100%</span></div>
+                <input type="range" id="brightness" min="20" max="200" value="100" oninput="renderPipeline()" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Contrast</span><span id="v-contrast">100%</span></div>
+                <input type="range" id="contrast" min="20" max="220" value="100" oninput="renderPipeline()" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Saturation</span><span id="v-saturate">100%</span></div>
+                <input type="range" id="saturate" min="0" max="240" value="100" oninput="renderPipeline()" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Hue Rotate</span><span id="v-hue">0°</span></div>
+                <input type="range" id="hue" min="0" max="360" value="0" oninput="renderPipeline()" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>Blur</span><span id="v-blur">0px</span></div>
+                <input type="range" id="blur" min="0" max="15" step="0.5" value="0" oninput="renderPipeline()" />
+              </div>
+
+              <div class="section-title">03 // Developer Templates</div>
+              <div class="templates" id="templateGrid">
+                <button type="button" class="active" data-tpl="none" onclick="applyTemplate('none', this)">RAW_DEFAULT</button>
+                <button type="button" data-tpl="terminal" onclick="applyTemplate('terminal', this)">TERMINAL_CRT</button>
+                <button type="button" data-tpl="cyber" onclick="applyTemplate('cyber', this)">CYBER_HUD</button>
+                <button type="button" data-tpl="matrix" onclick="applyTemplate('matrix', this)">MATRIX_LOG</button>
+                <button type="button" data-tpl="mono" onclick="applyTemplate('mono', this)">MONO_DEV</button>
+                <button type="button" data-tpl="hdr" onclick="applyTemplate('hdr', this)">HDR_POP</button>
+                <button type="button" data-tpl="vapor" onclick="applyTemplate('vapor', this)">SYNTH_WAVE</button>
+                <button type="button" data-tpl="noir" onclick="applyTemplate('noir', this)">VIGNETTE_DARK</button>
+              </div>
+
+              <div class="section-title">04 // Stamp & Export</div>
+              <input type="text" id="stampText" placeholder="// watermark or caption..." />
+              <div style="display:flex; gap:6px;">
+                <button class="btn-cyan" type="button" style="flex:1;" onclick="addStamp()">Stamp</button>
+                <button type="button" onclick="resetAll()">Reset</button>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-neon" type="button" style="flex:1;" onclick="exportImage('image/png', 'png')">Export PNG</button>
+                <button class="btn-neon" type="button" style="flex:1;" onclick="exportImage('image/jpeg', 'jpg')">Export JPG</button>
+              </div>
+            </div>
+
+            <!-- Canvas Stage -->
+            <div class="canvas-card">
+              <div class="bar">
+                <button id="tool-none" class="active" type="button" onclick="setDrawTool('none')">Inspect</button>
+                <button id="tool-brush" type="button" onclick="setDrawTool('brush')">Neon Brush</button>
+                <button id="tool-erase" type="button" onclick="setDrawTool('erase')">Eraser</button>
+                <input type="color" id="brushColor" value="#00ff88" style="width:42px; height:32px; padding:2px;" />
+                <input type="range" id="brushSize" min="2" max="40" value="6" style="width:100px;" />
+                <button type="button" onclick="undoStroke()">Undo</button>
+                <button type="button" onclick="clearStrokes()">Clear Layer</button>
+              </div>
+
+              <div class="stage" id="stage">
+                <div id="emptyHint" style="color:var(--muted); font-size:13px; text-align:center;">
+                  Load an image from the left panel to initialize canvas.
+                </div>
+                <canvas id="photoCanvas" style="display:none;"></canvas>
+              </div>
+
+              <div class="status" id="status">READY</div>
+            </div>
+          </div>
+
+          <footer>CREATED BY @SHIVANAND ARYAN • DEV//PHOTO STUDIO • 100% LOCAL PROCESSING</footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC9kcdjrD1uGCkZP_T40X-69JixNBbHM88",
+      authDomain: "admin-king-history.firebaseapp.com",
+      databaseURL: "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "admin-king-history",
+      appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    let currentUser = null;
+
+    setInterval(() => {
+      const el = document.getElementById("clock");
+      if (el) el.textContent = new Date().toTimeString().slice(0, 8);
+    }, 1000);
+
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
+    }
+
+    function getDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      const os = /android/i.test(ua) ? "Android" : /iphone|ipad|ipod/i.test(ua) ? "iOS" : /windows/i.test(ua) ? "Windows" : "Other OS";
+      const mode = /mobile|android|iphone|ipod/i.test(ua) ? "Mobile" : "Desktop";
+      return `${os} • ${mode}`;
+    }
+
+    function logEvent(eventType, detail) {
+      if (!currentUser) return;
+      fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          testSeries: "DEV Photo Studio",
+          subject: detail || "Photo Lab",
+          studentName: `${currentUser.name} (${currentUser.gmail})`,
+          uid: currentUser.uid || "",
+          eventType,
+          score: detail || "",
+          deviceInfo: getDeviceInfo()
+        })
+      }).catch(() => {});
+    }
+
+    function showStudio() {
+      document.getElementById("authCard").style.display = "none";
+      document.getElementById("studioCard").style.display = "block";
+      document.getElementById("userChip").textContent = `${currentUser.name} • ${currentUser.gmail}`;
+    }
+
+    window.signInWithGoogle = async function () {
+      const errEl = document.getElementById("authError");
+      errEl.textContent = "";
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        const u = res.user;
+        currentUser = { uid: u.uid || "", name: u.displayName || "Dev", gmail: u.email || "" };
+        logEvent("GOOGLE_LOGIN", "DEV Photo Studio");
+        showStudio();
+      } catch (err) {
+        errEl.textContent = err?.message || "Google sign-in failed.";
+      }
+    };
+
+    window.signOutUser = async function () {
+      try { await signOut(auth); } catch (e) {}
+      currentUser = null;
+      document.getElementById("studioCard").style.display = "none";
+      document.getElementById("authCard").style.display = "block";
+    };
+
+    onAuthStateChanged(auth, (u) => {
+      if (u && u.email) {
+        currentUser = { uid: u.uid || "", name: u.displayName || "Dev", gmail: u.email };
+        showStudio();
+      }
+    });
+
+    // Canvas Photo Pipeline
+    const canvas = document.getElementById("photoCanvas");
+    const ctx = canvas.getContext("2d");
+    const overlayCanvas = document.createElement("canvas");
+    const oCtx = overlayCanvas.getContext("2d");
+
+    let sourceImg = null;
+    let rotation = 0;
+    let flipH = 1;
+    let flipV = 1;
+    let activeTpl = "none";
+    let drawTool = "none";
+    let strokes = [];
+    let currentStroke = null;
+    let stamps = [];
+
+    const PRESETS = {
+      none:     { b: 100, c: 100, s: 100, h: 0,   bl: 0,   tint: null, grid: false, vig: 0 },
+      terminal: { b: 92,  c: 135, s: 40,  h: 95,  bl: 0.5, tint: "rgba(0,255,136,0.14)", grid: true,  vig: 0.55 },
+      cyber:    { b: 108, c: 130, s: 165, h: 185, bl: 0,   tint: "rgba(0,229,255,0.12)", grid: true,  vig: 0.4 },
+      matrix:   { b: 95,  c: 145, s: 25,  h: 115, bl: 0,   tint: "rgba(16,185,129,0.22)", grid: false, vig: 0.5 },
+      mono:     { b: 104, c: 140, s: 0,   h: 0,   bl: 0,   tint: null, grid: false, vig: 0.35 },
+      hdr:      { b: 112, c: 148, s: 145, h: 0,   bl: 0,   tint: null, grid: false, vig: 0.2 },
+      vapor:    { b: 106, c: 120, s: 170, h: 290, bl: 0,   tint: "rgba(168,85,247,0.15)", grid: true,  vig: 0.35 },
+      noir:     { b: 86,  c: 155, s: 10,  h: 0,   bl: 0,   tint: "rgba(0,0,0,0.22)", grid: false, vig: 0.78 }
+    };
+
+    document.getElementById("imgInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImg = img;
+          rotation = 0; flipH = 1; flipV = 1;
+          strokes = []; stamps = [];
+          overlayCanvas.width = img.width;
+          overlayCanvas.height = img.height;
+          document.getElementById("emptyHint").style.display = "none";
+          canvas.style.display = "block";
+          renderPipeline();
+          setStatus(`LOADED ${file.name} (${img.width}x${img.height})`);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.applyTemplate = function (tpl, btn) {
+      activeTpl = tpl;
+      document.querySelectorAll("#templateGrid button").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const p = PRESETS[tpl] || PRESETS.none;
+      setSlider("brightness", p.b, "%");
+      setSlider("contrast", p.c, "%");
+      setSlider("saturate", p.s, "%");
+      setSlider("hue", p.h, "°");
+      setSlider("blur", p.bl, "px");
+      renderPipeline();
+      setStatus(`TEMPLATE -> ${tpl.toUpperCase()}`);
+    };
+
+    function setSlider(id, val, unit) {
+      document.getElementById(id).value = val;
+      document.getElementById(`v-${id}`).textContent = `${val}${unit}`;
+    }
+
+    window.rotateImg = function (deg) {
+      if (!sourceImg) return;
+      rotation = (rotation + deg + 360) % 360;
+      renderPipeline();
+    };
+
+    window.flipImg = function (axis) {
+      if (!sourceImg) return;
+      if (axis === "h") flipH *= -1;
+      if (axis === "v") flipV *= -1;
+      renderPipeline();
+    };
+
+    window.resetAll = function () {
+      rotation = 0; flipH = 1; flipV = 1;
+      strokes = []; stamps = [];
+      applyTemplate("none", document.querySelector('#templateGrid button[data-tpl="none"]'));
+      setStatus("STATE RESET");
+    };
+
+    window.setDrawTool = function (tool) {
+      drawTool = tool;
+      ["none", "brush", "erase"].forEach((t) => {
+        document.getElementById(`tool-${t}`).classList.toggle("active", t === tool);
+      });
+    };
+
+    window.addStamp = function () {
+      if (!sourceImg) return;
+      const text = (document.getElementById("stampText").value || "").trim();
+      if (!text) return;
+      stamps.push({ text, x: 24, y: canvas.height - 28 });
+      renderPipeline();
+      setStatus(`STAMPED "${text}"`);
+    };
+
+    window.undoStroke = function () { strokes.pop(); renderPipeline(); };
+    window.clearStrokes = function () { strokes = []; stamps = []; renderPipeline(); };
+
+    function rebuildOverlay() {
+      oCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      for (const s of strokes) {
+        oCtx.save();
+        oCtx.lineCap = "round";
+        oCtx.lineJoin = "round";
+        oCtx.lineWidth = s.size;
+        if (s.mode === "erase") {
+          oCtx.globalCompositeOperation = "destination-out";
+          oCtx.strokeStyle = "rgba(0,0,0,1)";
+        } else {
+          oCtx.globalCompositeOperation = "source-over";
+          oCtx.strokeStyle = s.color;
+        }
+        oCtx.beginPath();
+        s.pts.forEach((pt, i) => i ? oCtx.lineTo(pt.x, pt.y) : oCtx.moveTo(pt.x, pt.y));
+        oCtx.stroke();
+        oCtx.restore();
+      }
+      for (const st of stamps) {
+        oCtx.save();
+        oCtx.font = `bold ${Math.max(18, Math.round(overlayCanvas.width * 0.028))}px monospace`;
+        oCtx.fillStyle = "rgba(0,255,136,0.9)";
+        oCtx.shadowColor = "rgba(0,0,0,0.85)";
+        oCtx.shadowBlur = 8;
+        oCtx.fillText(st.text, st.x, st.y);
+        oCtx.restore();
+      }
+    }
+
+    window.renderPipeline = function () {
+      if (!sourceImg) return;
+      const b = Number(document.getElementById("brightness").value);
+      const c = Number(document.getElementById("contrast").value);
+      const s = Number(document.getElementById("saturate").value);
+      const h = Number(document.getElementById("hue").value);
+      const bl = Number(document.getElementById("blur").value);
+
+      document.getElementById("v-brightness").textContent = `${b}%`;
+      document.getElementById("v-contrast").textContent = `${c}%`;
+      document.getElementById("v-saturate").textContent = `${s}%`;
+      document.getElementById("v-hue").textContent = `${h}°`;
+      document.getElementById("v-blur").textContent = `${bl}px`;
+
+      const swap = rotation % 180 !== 0;
+      const w = swap ? sourceImg.height : sourceImg.width;
+      const hgt = swap ? sourceImg.width : sourceImg.height;
+      canvas.width = w;
+      canvas.height = hgt;
+      overlayCanvas.width = w;
+      overlayCanvas.height = hgt;
+
+      ctx.save();
+      ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) hue-rotate(${h}deg) blur(${bl}px)`;
+      ctx.translate(w / 2, hgt / 2);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.scale(flipH, flipV);
+      ctx.drawImage(sourceImg, -sourceImg.width / 2, -sourceImg.height / 2);
+      ctx.restore();
+
+      const preset = PRESETS[activeTpl] || PRESETS.none;
+      if (preset.tint) {
+        ctx.fillStyle = preset.tint;
+        ctx.fillRect(0, 0, w, hgt);
+      }
+      if (preset.grid) {
+        ctx.strokeStyle = "rgba(0,255,136,0.14)";
+        ctx.lineWidth = 1;
+        const step = Math.max(24, Math.round(w / 24));
+        for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, hgt); ctx.stroke(); }
+        for (let y = 0; y < hgt; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      }
+      if (preset.vig > 0) {
+        const g = ctx.createRadialGradient(w / 2, hgt / 2, Math.min(w, hgt) * 0.25, w / 2, hgt / 2, Math.hypot(w, hgt) * 0.55);
+        g.addColorStop(0, "rgba(0,0,0,0)");
+        g.addColorStop(1, `rgba(0,0,0,${preset.vig})`);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, hgt);
+      }
+
+      rebuildOverlay();
+      ctx.drawImage(overlayCanvas, 0, 0);
+    };
+
+    function getCanvasPt(e) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (cx - rect.left) * (canvas.width / rect.width),
+        y: (cy - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function onDown(e) {
+      if (!sourceImg || drawTool === "none") return;
+      e.preventDefault();
+      currentStroke = {
+        mode: drawTool,
+        color: document.getElementById("brushColor").value,
+        size: Number(document.getElementById("brushSize").value) * (canvas.width / 760),
+        pts: [getCanvasPt(e)]
+      };
+      strokes.push(currentStroke);
+    }
+    function onMove(e) {
+      if (!currentStroke) return;
+      e.preventDefault();
+      currentStroke.pts.push(getCanvasPt(e));
+      renderPipeline();
+    }
+    function onUp() { currentStroke = null; }
+
+    canvas.addEventListener("mousedown", onDown);
+    canvas.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    canvas.addEventListener("touchstart", onDown, { passive: false });
+    canvas.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onUp);
+
+    window.exportImage = function (mime, ext) {
+      if (!sourceImg) return;
+      const url = canvas.toDataURL(mime, 0.94);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dev-photo-${activeTpl}.${ext}`;
+      a.click();
+      setStatus(`EXPORTED dev-photo-${activeTpl}.${ext}`);
+      logEvent("PHOTO_EXPORT", `${activeTpl}.${ext}`);
+    };
+  </script>
+</body>
+</html>
