@@ -96,8 +96,9 @@
     }
     .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .controls input { flex: 1; min-width: 210px; }
-    .tab-btn, .ghost-btn { cursor: pointer; font-weight: 800; }
+    .tab-btn, .ghost-btn, .autofill-btn { cursor: pointer; font-weight: 800; }
     .tab-btn.active { background: #7c3aed; border-color: #c4b5fd; }
+    .autofill-btn { background: #0284c7; border-color: #7dd3fc; }
     .player-box {
       position: relative;
       padding-top: 56.25%;
@@ -165,6 +166,7 @@
 
       <div class="controls">
         <input id="searchInput" type="text" placeholder="Search chapter or topic..." oninput="renderVideos()">
+        <button class="autofill-btn" id="autoFillBtn" type="button" onclick="autoFillClass10Videos()">Auto-Fill Class 10</button>
         <button class="tab-btn active" data-sub="ALL" onclick="setSubject('ALL', this)">All</button>
         <button class="tab-btn" data-sub="Maths" onclick="setSubject('Maths', this)">Maths</button>
         <button class="tab-btn" data-sub="Science" onclick="setSubject('Science', this)">Science</button>
@@ -357,6 +359,66 @@
       renderVideos();
     }
 
+    window.autoFillClass10Videos = async function () {
+      const btn = document.getElementById("autoFillBtn");
+      const q = (document.getElementById("searchInput").value || "").trim();
+      const frame = document.getElementById("ytFrame");
+      const emptyBox = document.getElementById("playerEmpty");
+
+      btn.disabled = true;
+      frame.removeAttribute("src");
+      emptyBox.style.display = "flex";
+      emptyBox.innerText = "Class 10 study videos & playlists fetch ho rahe hain...";
+
+      try {
+        const res = await fetch(WORKER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "SEARCH_CLASS10_VIDEOS",
+            subject: activeSubject,
+            query: q
+          })
+        });
+        const data = await res.json();
+        if (!data?.ok || !Array.isArray(data.videos) || !data.videos.length) {
+          emptyBox.innerText = "Koi matching Class 10 study video nahi mila. Query badal kar try karein.";
+          return;
+        }
+
+        const seen = new Set(CLASS10_VIDEOS.map(v => (v.listId || v.videoId || "").trim()).filter(Boolean));
+        let added = 0;
+
+        for (const v of data.videos) {
+          const cleanList = isValidPlaylistId(v.listId) ? v.listId.trim() : "";
+          const cleanVid = isValidVideoId(v.videoId) ? v.videoId.trim() : "";
+          const key = cleanList || cleanVid;
+          if (!key || seen.has(key)) continue;
+          if (/shorts/i.test(v.title || "") || /shorts/i.test(v.note || "")) continue;
+
+          seen.add(key);
+          CLASS10_VIDEOS.unshift({
+            title: v.title || "Class 10 Lecture",
+            subject: v.subject || (activeSubject !== "ALL" ? activeSubject : "Science"),
+            note: v.note || "Auto Study",
+            listId: cleanList,
+            videoId: cleanVid
+          });
+          added++;
+        }
+
+        selectedTitle = "";
+        renderVideos();
+        if (!added) {
+          emptyBox.innerText = "Naye valid videos nahi mile; purani list dikhayi ja rahi hai.";
+        }
+      } catch (e) {
+        emptyBox.innerText = "Auto-fill fail ho gaya. Worker endpoint aur YT_API_KEY check karein.";
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     window.renderVideos = function () {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const grid = document.getElementById("videoGrid");
@@ -372,7 +434,7 @@
         const card = document.createElement("div");
         card.className = "video-card" + (item.title === selectedTitle ? " active" : "");
         const hasValid = isValidPlaylistId(item.listId) || isValidVideoId(item.videoId);
-        const statusText = hasValid ? item.note : "Add valid listId / videoId in code";
+        const statusText = hasValid ? item.note : "Add valid listId / videoId or click Auto-Fill";
         card.innerHTML = `
           <div class="tag">${escapeHtml(item.subject)}</div>
           <div class="title">${escapeHtml(item.title)}</div>
