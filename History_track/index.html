@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OTP History Track | @SHIVANAND ARYAN</title>
+  <title>History Dashboard | @SHIVANAND ARYAN</title>
   <style>
     * {
       box-sizing: border-box;
@@ -585,9 +585,10 @@
   <div class="wrap">
     <div id="adminLoginBox" class="login-card">
       <div class="badge">@SHIVANAND ARYAN</div>
-      <h2>OTP History Track</h2>
-      <p class="sub-text">Enter Admin Password To Receive OTP.</p>
+      <h2>History Login</h2>
+      <p class="sub-text">Enter Admin Name/ID And Password To Login.</p>
       <div id="passwordStepBox" class="form-stack">
+        <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID" autocomplete="username">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Password" autocomplete="current-password">
         <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Send OTP & Continue</button>
       </div>
@@ -606,7 +607,7 @@
     <div id="adminDashboard" class="dashboard-card" style="display: none;">
       <div class="header-center">
         <div class="badge">@SHIVANAND ARYAN</div>
-        <h2>OTP History Track</h2>
+        <h2>Activity & Test History</h2>
         <p class="sub-text" id="activeUserLabel">Live records from Firebase Realtime Database</p>
       </div>
 
@@ -693,11 +694,21 @@
   <script>
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
-    const ADMIN_OTP_PHONE = "+918789314531";
-    const TRACKER_LABEL = "OTP History Track";
+    // Privacy ke liye number HTML mein blank rakha hai; Worker env.ADMIN_OTP_PHONE use karega
+    const ADMIN_OTP_PHONE = "";
+
+    const ALLOWED_NAMES = [];
+
+    const BLOCKED_NAMES = [
+      "abc", "abcd", "abcde", "xyz", "xyza", "qwerty", "asdf", "zxcv",
+      "test", "testing", "demo", "user", "guest", "none", "null", "na", "n/a",
+      "ff", "fff", "ffff", "aaa", "aaaa", "bbb", "ccc", "ddd", "eee", "ggg",
+      "hhh", "iii", "jjj", "kkk", "lll", "mmm", "nnn", "ooo", "ppp", "qqq",
+      "rrr", "sss", "ttt", "uuu", "vvv", "www", "yyy", "zzz", "lol", "lmao", "bruh"
+    ];
 
     let isUnlocked = false;
-    let currentAdminName = TRACKER_LABEL;
+    let currentAdminName = "";
     let sessionPass = "";
     let sessionToken = "";
     let otpChallengeId = "";
@@ -708,7 +719,7 @@
 
     window.__SA_GET_CONTEXT__ = function () {
       if (!isUnlocked || !Array.isArray(allEntries) || !allEntries.length) {
-        return "Page: OTP History Track (Class 10 Mode | Locked or no history loaded yet)";
+        return "Page: History Dashboard (Class 10 Mode | Locked or no history loaded yet)";
       }
       const recent = allEntries.slice(0, 20).map((e) => ({
         name: e.studentName || "",
@@ -722,7 +733,7 @@
         timeIST: e.timeIST || ""
       }));
       return JSON.stringify({
-        page: TRACKER_LABEL,
+        page: "History Dashboard",
         gradeLevel: "Class 10",
         totalLogs: allEntries.length,
         recentEntries: recent
@@ -778,12 +789,50 @@
       return screenRes ? `${os} • ${browser} • ${formFactor} (${screenRes})` : `${os} • ${browser} • ${formFactor}`;
     }
 
+    function isValidRealName(rawName) {
+      const clean = String(rawName || "").trim().replace(/\s+/g, " ");
+      const lower = clean.toLowerCase();
+
+      if (clean.length < 3 || clean.length > 35) {
+        return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
+      }
+
+      if (!/^[A-Za-z.]+(?: [A-Za-z.]+)*$/.test(clean)) {
+        return { ok: false, reason: "Please use letters, spaces, or initials with dot only." };
+      }
+
+      if (BLOCKED_NAMES.includes(lower)) {
+        return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
+      }
+
+      const compactLetters = lower.replace(/[^a-z]/g, "");
+      if (compactLetters.length < 3 || /^(.)\1{2,}$/.test(compactLetters)) {
+        return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
+      }
+
+      if (!/[aeiou]/i.test(clean)) {
+        return { ok: false, reason: "Please enter a valid name." };
+      }
+
+      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.map((n) => n.toLowerCase()).includes(lower)) {
+        return { ok: false, reason: "This name is not allowed." };
+      }
+
+      return { ok: true, name: clean };
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function maskPhoneClient(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (digits.length < 4) return "registered number";
+      return "******" + digits.slice(-4);
     }
 
     function formatSeriesSubject(item) {
@@ -881,6 +930,7 @@
     }
 
     async function sendAdminEvent(eventType, durationStr) {
+      if (!currentAdminName) return;
       const payload = {
         studentName: `${currentAdminName} (Admin)`,
         eventType: eventType,
@@ -899,20 +949,22 @@
       } catch (e) {}
     }
 
-    async function requestAdminOtp(passwordToUse) {
+    async function requestAdminOtp(adminName, passwordToUse) {
+      const payload = {
+        action: "ADMIN_SEND_OTP",
+        adminName: adminName,
+        password: passwordToUse
+      };
+      if (ADMIN_OTP_PHONE) payload.phone = ADMIN_OTP_PHONE;
+
       const res = await fetch(WORKER_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "ADMIN_SEND_OTP",
-          adminName: TRACKER_LABEL,
-          password: passwordToUse,
-          phone: ADMIN_OTP_PHONE
-        })
+        body: JSON.stringify(payload)
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Could not send OTP");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.challengeId) {
+        throw new Error(data.error || "Wrong Admin Password or OTP service not configured.");
       }
       return data;
     }
@@ -925,11 +977,10 @@
           action: "ADMIN_VERIFY_OTP",
           password: passwordToUse,
           otp: otpCode,
-          challengeId: challengeId,
-          phone: ADMIN_OTP_PHONE
+          challengeId: challengeId
         })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         throw new Error(data.error || "OTP verification failed");
       }
@@ -961,32 +1012,41 @@
     }
 
     async function signInAdmin() {
+      const idVal = (document.getElementById("adminIdInput").value || "").trim();
       const passVal = document.getElementById("adminPassInput").value || "";
       const errEl = document.getElementById("authError");
       const btnEl = document.getElementById("loginBtn");
 
-      if (!passVal) {
-        errEl.innerText = "Please enter Admin Password.";
+      if (!idVal || !passVal) {
+        errEl.innerText = "Please enter both Name/ID and Password.";
+        return;
+      }
+
+      const nameCheck = isValidRealName(idVal);
+      if (!nameCheck.ok) {
+        errEl.innerText = nameCheck.reason;
         return;
       }
 
       errEl.innerText = "";
       btnEl.disabled = true;
-      btnEl.innerText = "Sending OTP...";
+      btnEl.innerText = "Verifying Password...";
 
       try {
-        const otpResp = await requestAdminOtp(passVal);
-        currentAdminName = TRACKER_LABEL;
+        const otpResp = await requestAdminOtp(nameCheck.name, passVal);
+        currentAdminName = nameCheck.name;
         sessionPass = passVal;
-        otpChallengeId = otpResp.challengeId || "";
+        otpChallengeId = otpResp.challengeId;
 
+        const maskedLabel = otpResp.maskedPhone || maskPhoneClient(ADMIN_OTP_PHONE);
         document.getElementById("passwordStepBox").style.display = "none";
         document.getElementById("otpStepBox").style.display = "flex";
         document.getElementById("otpSentInfo").innerText =
-          `OTP sent to ${otpResp.maskedPhone || ADMIN_OTP_PHONE}. Verify to open dashboard.`;
+          `OTP sent to ${maskedLabel}. Verify to open dashboard.`;
         document.getElementById("adminOtpInput").focus();
       } catch (err) {
-        errEl.innerText = err.message || "Wrong Admin Password or OTP service error.";
+        resetOtpFlow();
+        errEl.innerText = err.message || "Wrong Admin Password.";
       } finally {
         btnEl.disabled = false;
         btnEl.innerText = "Send OTP & Continue";
@@ -996,7 +1056,7 @@
     async function resendAdminOtp() {
       const errEl = document.getElementById("authError");
       const btnEl = document.getElementById("resendOtpBtn");
-      if (!sessionPass) {
+      if (!currentAdminName || !sessionPass) {
         resetOtpFlow();
         return;
       }
@@ -1006,10 +1066,11 @@
       btnEl.innerText = "Sending...";
 
       try {
-        const otpResp = await requestAdminOtp(sessionPass);
-        otpChallengeId = otpResp.challengeId || otpChallengeId;
+        const otpResp = await requestAdminOtp(currentAdminName, sessionPass);
+        otpChallengeId = otpResp.challengeId;
+        const maskedLabel = otpResp.maskedPhone || maskPhoneClient(ADMIN_OTP_PHONE);
         document.getElementById("otpSentInfo").innerText =
-          `New OTP sent to ${otpResp.maskedPhone || ADMIN_OTP_PHONE}.`;
+          `New OTP sent to ${maskedLabel}.`;
       } catch (err) {
         errEl.innerText = err.message || "Could not resend OTP.";
       } finally {
@@ -1045,7 +1106,7 @@
         document.getElementById("passwordStepBox").style.display = "flex";
 
         document.getElementById("activeUserLabel").innerText =
-          `${TRACKER_LABEL} • OTP Verified via Cloudflare Worker`;
+          `Signed in as: ${currentAdminName} • OTP Verified via Cloudflare Worker`;
         document.getElementById("adminLoginBox").style.display = "none";
         document.getElementById("adminDashboard").style.display = "block";
 
@@ -1060,7 +1121,7 @@
     }
 
     function logSessionExitIfNeeded() {
-      if (!isUnlocked || exitLoggedForSession) return;
+      if (!isUnlocked || !currentAdminName || exitLoggedForSession) return;
       exitLoggedForSession = true;
       const dur = formatDurationFromMs(Date.now() - sessionStartMs);
       sendAdminEvent("ADMIN_EXIT", dur);
@@ -1071,7 +1132,7 @@
         logSessionExitIfNeeded();
       }
       isUnlocked = false;
-      currentAdminName = TRACKER_LABEL;
+      currentAdminName = "";
       sessionPass = "";
       sessionToken = "";
       otpChallengeId = "";
@@ -1207,7 +1268,7 @@
             sessionToken: sessionToken
           })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
           throw new Error(data.error || "Fetch failed");
         }
@@ -1216,6 +1277,13 @@
         container.innerHTML = "<div class='empty-msg'>Could not load history data.</div>";
       }
     }
+
+    document.getElementById("adminIdInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("adminPassInput").focus();
+      }
+    });
 
     document.getElementById("adminPassInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
@@ -1384,7 +1452,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(bodyPayload)
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
           if (!res.ok || !data || !data.ok || !data.answer) {
             throw new Error("AI failed");
           }
