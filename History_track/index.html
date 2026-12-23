@@ -140,6 +140,15 @@
       opacity: 0.65;
       cursor: not-allowed;
     }
+    .otp-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .otp-note {
+      font-size: 12.5px;
+      color: #bae6fd;
+      line-height: 1.45;
+    }
     #authError {
       min-height: 20px;
       margin-top: 10px;
@@ -579,10 +588,19 @@
       <div class="badge">@SHIVANAND ARYAN</div>
       <h2>History Login</h2>
       <p class="sub-text">Enter Admin Name/ID And Password To Login.</p>
-      <div class="form-stack">
+      <div id="passwordStepBox" class="form-stack">
         <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID" autocomplete="username">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Password" autocomplete="current-password">
-        <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Sign In & Unlock</button>
+        <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Send OTP & Continue</button>
+      </div>
+      <div id="otpStepBox" class="form-stack" style="display: none;">
+        <div class="otp-note" id="otpSentInfo"></div>
+        <input type="text" id="adminOtpInput" placeholder="Enter 6-Digit OTP" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        <button class="primary-btn" id="verifyOtpBtn" type="button" onclick="verifyOtpAndUnlock()">Verify OTP & Unlock</button>
+        <div class="otp-actions">
+          <button class="filter-btn" id="resendOtpBtn" type="button" onclick="resendAdminOtp()" style="flex:1;">Resend OTP</button>
+          <button class="filter-btn" type="button" onclick="resetOtpFlow()" style="flex:1;">Back</button>
+        </div>
       </div>
       <div id="authError"></div>
     </div>
@@ -679,6 +697,8 @@
   <script>
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
+    // Yahan apna mobile number daalein (country code ke saath, jaise "+919876543210")
+    const ADMIN_OTP_PHONE = "+91XXXXXXXXXX";
 
     const ALLOWED_NAMES = [];
 
@@ -693,6 +713,7 @@
     let isUnlocked = false;
     let currentAdminName = "";
     let sessionPass = "";
+    let otpChallengeId = "";
     let sessionStartMs = 0;
     let exitLoggedForSession = false;
     let allEntries = [];
@@ -924,18 +945,39 @@
       } catch (e) {}
     }
 
-    async function fetchHistoryViaWorker(passwordToUse) {
+    async function requestAdminOtp(adminName, passwordToUse) {
       const res = await fetch(WORKER_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "ADMIN_LOGIN_AND_FETCH",
-          password: passwordToUse
+          action: "ADMIN_SEND_OTP",
+          adminName: adminName,
+          password: passwordToUse,
+          phone: ADMIN_OTP_PHONE
         })
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Verification failed");
+        throw new Error(data.error || "Could not send OTP");
+      }
+      return data;
+    }
+
+    async function fetchHistoryViaWorker(passwordToUse, otpCode, challengeId) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "ADMIN_VERIFY_OTP",
+          password: passwordToUse,
+          otp: otpCode,
+          challengeId: challengeId,
+          phone: ADMIN_OTP_PHONE
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "OTP verification failed");
       }
       return data.history || {};
     }
@@ -954,6 +996,14 @@
       );
       updateSummary(allEntries);
       renderTable();
+    }
+
+    function resetOtpFlow() {
+      otpChallengeId = "";
+      document.getElementById("adminOtpInput").value = "";
+      document.getElementById("otpStepBox").style.display = "none";
+      document.getElementById("passwordStepBox").style.display = "flex";
+      document.getElementById("authError").innerText = "";
     }
 
     async function signInAdmin() {
@@ -975,20 +1025,79 @@
 
       errEl.innerText = "";
       btnEl.disabled = true;
-      btnEl.innerText = "Verifying...";
+      btnEl.innerText = "Sending OTP...";
 
       try {
-        const historyObj = await fetchHistoryViaWorker(passVal);
-
-        isUnlocked = true;
+        const otpResp = await requestAdminOtp(nameCheck.name, passVal);
         currentAdminName = nameCheck.name;
         sessionPass = passVal;
+        otpChallengeId = otpResp.challengeId || "";
+
+        document.getElementById("passwordStepBox").style.display = "none";
+        document.getElementById("otpStepBox").style.display = "flex";
+        document.getElementById("otpSentInfo").innerText =
+          `OTP sent to ${otpResp.maskedPhone || ADMIN_OTP_PHONE}. Verify to open dashboard.`;
+        document.getElementById("adminOtpInput").focus();
+      } catch (err) {
+        errEl.innerText = err.message || "Wrong Admin Password or OTP service error.";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Send OTP & Continue";
+      }
+    }
+
+    async function resendAdminOtp() {
+      const errEl = document.getElementById("authError");
+      const btnEl = document.getElementById("resendOtpBtn");
+      if (!currentAdminName || !sessionPass) {
+        resetOtpFlow();
+        return;
+      }
+
+      errEl.innerText = "";
+      btnEl.disabled = true;
+      btnEl.innerText = "Sending...";
+
+      try {
+        const otpResp = await requestAdminOtp(currentAdminName, sessionPass);
+        otpChallengeId = otpResp.challengeId || otpChallengeId;
+        document.getElementById("otpSentInfo").innerText =
+          `New OTP sent to ${otpResp.maskedPhone || ADMIN_OTP_PHONE}.`;
+      } catch (err) {
+        errEl.innerText = err.message || "Could not resend OTP.";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Resend OTP";
+      }
+    }
+
+    async function verifyOtpAndUnlock() {
+      const otpVal = (document.getElementById("adminOtpInput").value || "").trim();
+      const errEl = document.getElementById("authError");
+      const btnEl = document.getElementById("verifyOtpBtn");
+
+      if (!/^\d{4,8}$/.test(otpVal)) {
+        errEl.innerText = "Please enter a valid OTP.";
+        return;
+      }
+
+      errEl.innerText = "";
+      btnEl.disabled = true;
+      btnEl.innerText = "Verifying OTP...";
+
+      try {
+        const historyObj = await fetchHistoryViaWorker(sessionPass, otpVal, otpChallengeId);
+
+        isUnlocked = true;
         sessionStartMs = Date.now();
         exitLoggedForSession = false;
         document.getElementById("adminPassInput").value = "";
+        document.getElementById("adminOtpInput").value = "";
+        document.getElementById("otpStepBox").style.display = "none";
+        document.getElementById("passwordStepBox").style.display = "flex";
 
         document.getElementById("activeUserLabel").innerText =
-          `Signed in as: ${currentAdminName} • Verified via Cloudflare Worker`;
+          `Signed in as: ${currentAdminName} • OTP Verified via Cloudflare Worker`;
         document.getElementById("adminLoginBox").style.display = "none";
         document.getElementById("adminDashboard").style.display = "block";
 
@@ -996,10 +1105,10 @@
         await sendAdminEvent("ADMIN_LOGIN", "00:00");
         await loadHistoryData();
       } catch (err) {
-        errEl.innerText = err.message || "Wrong Admin Password or server error.";
+        errEl.innerText = err.message || "Invalid or expired OTP.";
       } finally {
         btnEl.disabled = false;
-        btnEl.innerText = "Sign In & Unlock";
+        btnEl.innerText = "Verify OTP & Unlock";
       }
     }
 
@@ -1017,9 +1126,13 @@
       isUnlocked = false;
       currentAdminName = "";
       sessionPass = "";
+      otpChallengeId = "";
       allEntries = [];
       document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminOtpInput").value = "";
       document.getElementById("authError").innerText = "";
+      document.getElementById("otpStepBox").style.display = "none";
+      document.getElementById("passwordStepBox").style.display = "flex";
       document.getElementById("adminDashboard").style.display = "none";
       document.getElementById("adminLoginBox").style.display = "block";
     }
@@ -1138,8 +1251,19 @@
       const container = document.getElementById("historyContent");
       container.innerHTML = "<div class='empty-msg'>Loading history...</div>";
       try {
-        const historyObj = await fetchHistoryViaWorker(sessionPass);
-        applyHistoryObject(historyObj);
+        const res = await fetch(WORKER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "ADMIN_LOGIN_AND_FETCH",
+            password: sessionPass
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Fetch failed");
+        }
+        applyHistoryObject(data.history || {});
       } catch (err) {
         container.innerHTML = "<div class='empty-msg'>Could not load history data.</div>";
       }
@@ -1156,6 +1280,13 @@
       if (e.key === "Enter") {
         e.preventDefault();
         signInAdmin();
+      }
+    });
+
+    document.getElementById("adminOtpInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verifyOtpAndUnlock();
       }
     });
 
