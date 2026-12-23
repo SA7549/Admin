@@ -201,12 +201,13 @@
 
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
 
-    // Firebase Console -> Project settings -> Your apps se ye 4 values bharein
+    // Firebase project Admin-King-History (Web app: Admin_King)
     const FIREBASE_CONFIG = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyC9kcdjrD1uGCkZP_T48X-69JixNBbHM88",
+      authDomain: "admin-king-history.firebaseapp.com",
+      databaseURL: "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "admin-king-history",
+      appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
     };
 
     // Sirf approved study playlists (listId) ya long lectures (videoId) rakhein
@@ -268,6 +269,7 @@
           testSeries: "Class 10 Hub",
           subject: selectedTitle || "YouTube Videos",
           studentName: `${currentStudent.name} (${currentStudent.gmail})`,
+          uid: currentStudent.uid || "",
           eventType,
           score: scoreText,
           deviceInfo: getDeviceInfo()
@@ -287,7 +289,7 @@
       errEl.innerText = "";
 
       if (!auth || !googleProvider) {
-        errEl.innerText = "Pehle FIREBASE_CONFIG mein apni Firebase keys bharein.";
+        errEl.innerText = "Firebase Auth initialize nahi ho paaya.";
         return;
       }
 
@@ -295,6 +297,7 @@
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
         currentStudent = {
+          uid: user.uid || "",
           name: user.displayName || "Student",
           gmail: user.email || ""
         };
@@ -389,6 +392,7 @@
       onAuthStateChanged(auth, (user) => {
         if (user && user.email) {
           currentStudent = {
+            uid: user.uid || "",
             name: user.displayName || "Student",
             gmail: user.email
           };
