@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF & Word Studio Pro | @SHIVANAND ARYAN</title>
+  <!-- Client-side PDF libraries (Zero Server Upload) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(12px, 3vw, 24px);
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.2), transparent 44%),
+        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .card {
+      background: linear-gradient(160deg, rgba(14, 27, 56, 0.94), rgba(7, 14, 30, 0.98));
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      border-radius: 20px;
+      padding: clamp(16px, 3vw, 24px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #e11d48, #0284c7);
+      background-size: 220% auto;
+      animation: rgbFlow 7.5s linear infinite;
+    }
+    h1, h2 {
+      margin: 8px 0 6px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlow 7.5s linear infinite;
+    }
+    .sub { color: #cbd5e1; font-size: 13.5px; margin: 0 0 14px; }
+    .login-box { max-width: 400px; margin: 16px auto 0; display: flex; flex-direction: column; gap: 12px; }
+    button, input, select {
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: #0b1324;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    button { cursor: pointer; font-weight: 700; transition: 0.15s; }
+    button:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      font-weight: 800;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+    .error { color: #f87171; font-size: 13px; font-weight: 700; text-align: center; min-height: 20px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .student-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(9, 17, 36, 0.95);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #bae6fd;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn.active { background: #7c3aed; border-color: #c4b5fd; }
+    .primary-btn { background: #0284c7; border-color: #7dd3fc; }
+    .success-btn { background: #059669; border-color: #6ee7b7; }
+    .danger-btn { background: #be123c; border-color: #fda4af; }
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 9px;
+      border-radius: 12px;
+      background: rgba(9, 17, 36, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      margin-bottom: 10px;
+    }
+    .viewer-area {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #020617;
+      border: 1.5px solid rgba(167, 139, 250, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 420px;
+      overflow: auto;
+    }
+    .canvas-stack { position: relative; display: inline-block; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7); }
+    #pdfCanvas { display: block; background: #fff; border-radius: 4px; }
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #94a3b8;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .tool-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(9, 17, 36, 0.92);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tool-box h3 { margin: 0; font-size: 16px; color: #7dd3fc; }
+    .tool-box p { margin: 0; font-size: 12.5px; color: #94a3b8; }
+
+    /* MS Word Editor Styles */
+    .word-canvas-wrap {
+      background: #0f172a;
+      border: 1.5px solid rgba(167, 139, 250, 0.45);
+      border-radius: 14px;
+      padding: 18px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+    }
+    #wordEditor {
+      width: 100%;
+      max-width: 800px;
+      min-height: 520px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 36px 40px;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      outline: none;
+      line-height: 1.55;
+      font-size: 15px;
+      font-family: Calibri, Arial, sans-serif;
+    }
+    #wordEditor table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+    }
+    #wordEditor td, #wordEditor th {
+      border: 1px solid #475569;
+      padding: 6px 8px;
+      min-width: 40px;
+    }
+    #wordEditor img { max-width: 100%; height: auto; border-radius: 4px; }
+    .word-stats {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .status-bar {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #a7f3d0;
+      min-height: 18px;
+      font-weight: 600;
+    }
+    footer { text-align: center; margin-top: 18px; font-size: 12px; color: #94a3b8; }
+    @keyframes rgbFlow { 0% { background-position: 0% center; } 100% { background-position: 240% center; } }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .topbar, .tabs, .toolbar, .word-stats, .status-bar, footer, #readerMode, #toolsMode { display: none !important; }
+      .card, .word-canvas-wrap { border: none; box-shadow: none; background: #fff; padding: 0; }
+      #wordEditor { box-shadow: none; max-width: 100%; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Auth Card (Wahi Google Sign-In Popup) -->
+    <div class="card" id="authCard" style="text-align: center;">
+      <div class="badge">PDF & WORD STUDIO • PRO</div>
+      <h2>All-in-One PDF & MS Word Suite</h2>
+      <p class="sub">Google account se sign in karke PDF view/edit/merge aur MS Word documents banayein.</p>
+      <div class="login-box">
+        <button class="google-btn" id="googleSignInBtn" type="button" onclick="signInWithGoogle()">
+          <span>G</span>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+      <div class="error" id="authError"></div>
+    </div>
+
+    <!-- Main Studio -->
+    <div class="card" id="appCard" style="display: none;">
+      <div class="topbar">
+        <div>
+          <div class="badge">XODO • PDFGEAR • ILOVEPDF • MS WORD</div>
+          <h1>PDF & Word Studio Pro</h1>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <div class="student-chip" id="userChip"></div>
+          <button type="button" onclick="signOutUser()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchMode('reader', this)">PDF Reader & Editor</button>
+        <button class="tab-btn" onclick="switchMode('tools', this)">iLovePDF Tools (Merge / Split / Convert)</button>
+        <button class="tab-btn" onclick="switchMode('word', this)">MS Word Editor</button>
+      </div>
+
+      <!-- Mode 1: Reader & Editor -->
+      <div id="readerMode">
+        <div class="toolbar">
+          <input type="file" id="openPdfInput" accept="application/pdf" style="max-width: 220px;" />
+          <button type="button" onclick="changePage(-1)">◀ Prev</button>
+          <span id="pageIndicator" style="font-size: 13px; font-weight: 700;">Page 0 / 0</span>
+          <button type="button" onclick="changePage(1)">Next ▶</button>
+          <button type="button" onclick="changeZoom(-0.2)">－</button>
+          <button type="button" onclick="changeZoom(0.2)">＋</button>
+          <button type="button" onclick="rotateCurrentPage()">⟳ Rotate 90°</button>
+          <button type="button" class="danger-btn" onclick="deleteCurrentPage()">Delete Page</button>
+        </div>
+
+        <div class="toolbar">
+          <select id="editTool">
+            <option value="none">Tool: Pan / View</option>
+            <option value="draw">Tool: Freehand Pen</option>
+            <option value="highlight">Tool: Highlighter</option>
+            <option value="text">Tool: Add Text (Click Page)</option>
+          </select>
+          <input type="color" id="drawColor" value="#ef4444" title="Color" style="padding: 2px; width: 42px; height: 34px;" />
+          <input type="text" id="stampText" placeholder="Text to place on page..." style="flex: 1; min-width: 150px;" />
+          <button type="button" onclick="clearPageOverlay()">Clear Drawings</button>
+          <button type="button" class="success-btn" onclick="exportEditedPdf()">Download Edited PDF</button>
+        </div>
+
+        <div class="viewer-area" id="viewerArea">
+          <div class="empty-state" id="viewerEmpty">
+            <div style="font-size: 40px;">📄</div>
+            <div>Upar se koi PDF file chunein padhne ya edit karne ke liye.</div>
+            <div style="font-size: 12px;">100% private — aapki files sirf aapke device par process hoti hain.</div>
+          </div>
+          <div class="canvas-stack" id="canvasStack" style="display: none;">
+            <canvas id="pdfCanvas"></canvas>
+            <canvas id="drawCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 2: iLovePDF Style Tools -->
+      <div id="toolsMode" style="display: none;">
+        <div class="tool-grid">
+          <div class="tool-box">
+            <h3>Merge PDFs</h3>
+            <p>2 ya usse zyada PDF files ko ek PDF mein jodein.</p>
+            <input type="file" id="mergeInput" accept="application/pdf" multiple />
+            <button type="button" class="primary-btn" onclick="mergePdfs()">Merge & Download</button>
+          </div>
+
+          <div class="tool-box">
+            <h3>Split / Extract Pages</h3>
+            <p>Selected pages (jaise <code>1,3-5</code>) nikaal kar alag PDF banayein.</p>
+            <input type="file" id="splitInput" accept="application/pdf" />
+            <input type="text" id="splitRange" placeholder="e.g. 1,2,4-6" />
+            <button type="button" class="primary-btn" onclick="splitPdf()">Extract & Download</button>
+          </div>
+
+          <div class="tool-box">
+            <h3>Images to PDF</h3>
+            <p>JPG/PNG photos ko ek clean PDF mein convert karein.</p>
+            <input type="file" id="imgToPdfInput" accept="image/*" multiple />
+            <button type="button" class="primary-btn" onclick="imagesToPdf()">Convert & Download</button>
+          </div>
+
+          <div class="tool-box">
+            <h3>Add Watermark</h3>
+            <p>Har page par apna text watermark lagayein.</p>
+            <input type="file" id="wmInput" accept="application/pdf" />
+            <input type="text" id="wmText" placeholder="Watermark text (e.g. CONFIDENTIAL)" />
+            <button type="button" class="primary-btn" onclick="addWatermark()">Apply & Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 3: MS Word Style Editor -->
+      <div id="wordMode" style="display: none;">
+        <div class="toolbar">
+          <select id="docBlock" onchange="wordCmd('formatBlock', this.value)" title="Style">
+            <option value="P">Normal</option>
+            <option value="H1">Heading 1</option>
+            <option value="H2">Heading 2</option>
+            <option value="H3">Heading 3</option>
+            <option value="BLOCKQUOTE">Quote</option>
+          </select>
+          <select id="docFont" onchange="wordCmd('fontName', this.value)" title="Font">
+            <option value="Calibri">Calibri</option>
+            <option value="Arial">Arial</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Courier New">Courier New</option>
+          </select>
+          <select id="docSize" onchange="wordCmd('fontSize', this.value)" title="Font Size">
+            <option value="2">10pt</option>
+            <option value="3" selected>12pt</option>
+            <option value="4">14pt</option>
+            <option value="5">18pt</option>
+            <option value="6">24pt</option>
+            <option value="7">32pt</option>
+          </select>
+          <button type="button" onclick="wordCmd('bold')" title="Bold"><b>B</b></button>
+          <button type="button" onclick="wordCmd('italic')" title="Italic"><i>I</i></button>
+          <button type="button" onclick="wordCmd('underline')" title="Underline"><u>U</u></button>
+          <button type="button" onclick="wordCmd('strikeThrough')" title="Strikethrough"><s>S</s></button>
+          <button type="button" onclick="wordCmd('subscript')" title="Subscript">X<sub>2</sub></button>
+          <button type="button" onclick="wordCmd('superscript')" title="Superscript">X<sup>2</sup></button>
+          <input type="color" title="Text Color" value="#0f172a" onchange="wordCmd('foreColor', this.value)" style="padding:2px;width:36px;height:32px;" />
+          <input type="color" title="Highlight Color" value="#fef08a" onchange="wordCmd('hiliteColor', this.value)" style="padding:2px;width:36px;height:32px;" />
+        </div>
+
+        <div class="toolbar">
+          <button type="button" onclick="wordCmd('justifyLeft')" title="Align Left">⬅</button>
+          <button type="button" onclick="wordCmd('justifyCenter')" title="Center">⬌</button>
+          <button type="button" onclick="wordCmd('justifyRight')" title="Align Right">➡</button>
+          <button type="button" onclick="wordCmd('justifyFull')" title="Justify">☰</button>
+          <button type="button" onclick="wordCmd('insertUnorderedList')" title="Bullets">• List</button>
+          <button type="button" onclick="wordCmd('insertOrderedList')" title="Numbered List">1. List</button>
+          <button type="button" onclick="wordCmd('indent')" title="Indent">↦</button>
+          <button type="button" onclick="wordCmd('outdent')" title="Outdent">↤</button>
+          <button type="button" onclick="insertWordTable()">+ Table</button>
+          <button type="button" onclick="insertWordLink()">+ Link</button>
+          <button type="button" onclick="document.getElementById('wordImgInput').click()">+ Image</button>
+          <input type="file" id="wordImgInput" accept="image/*" style="display:none;" onchange="insertWordImage(event)" />
+          <button type="button" onclick="wordCmd('insertHorizontalRule')">― Line</button>
+          <button type="button" onclick="wordCmd('undo')">↶</button>
+          <button type="button" onclick="wordCmd('redo')">↷</button>
+          <button type="button" onclick="wordCmd('removeFormat')" title="Clear Format">Tx</button>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="wordDocTitle" placeholder="Document name..." value="My-Document" style="max-width:170px;" />
+          <button type="button" onclick="wordFindReplace()">Find & Replace</button>
+          <button type="button" onclick="window.print()">Print</button>
+          <button type="button" class="primary-btn" onclick="exportWordDoc()">Download .DOC (Word)</button>
+          <button type="button" class="success-btn" onclick="exportWordAsPdf()">Export as PDF</button>
+          <button type="button" class="danger-btn" onclick="clearWordDoc()">Clear</button>
+        </div>
+
+        <div class="word-canvas-wrap">
+          <div id="wordEditor" contenteditable="true" oninput="updateWordStats()">
+            <h2 style="margin-top:0;">Untitled Document</h2>
+            <p>Yahan MS Word ki tarah apna text type, format, table aur image insert karein...</p>
+          </div>
+        </div>
+
+        <div class="word-stats">
+          <span id="wordCountLabel">Words: 0 | Characters: 0</span>
+          <span>100% browser-side • Direct .DOC aur PDF export</span>
+        </div>
+      </div>
+
+      <div class="status-bar" id="statusBar"></div>
+      <footer>CREATED BY @SHIVANAND ARYAN • Client-Side PDF & MS Word Studio Pro</footer>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC9kcdjrD1uGCkZP_T40X-69JixNBbHM88",
+      authDomain: "admin-king-history.firebaseapp.com",
+      databaseURL: "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "admin-king-history",
+      appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
+    };
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    let currentUser = null;
+    let pdfBytes = null;
+    let pdfJsDoc = null;
+    let currentPage = 1;
+    let totalPages = 0;
+    let currentZoom = 1.25;
+    let pageOverlays = {};
+
+    const setStatus = (msg) => {
+      document.getElementById("statusBar").innerText = msg || "";
+    };
+
+    function getDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      const os = /android/i.test(ua) ? "Android" : /iphone|ipad|ipod/i.test(ua) ? "iOS" : /windows/i.test(ua) ? "Windows" : "Other OS";
+      const mode = /mobile|android|iphone|ipod/i.test(ua) ? "Mobile" : "Desktop";
+      return `${os} • ${mode}`;
+    }
+
+    function logEvent(eventType, detail) {
+      if (!currentUser) return;
+      fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          testSeries: "PDF & Word Studio Pro",
+          subject: detail || "Tool",
+          studentName: `${currentUser.name} (${currentUser.gmail})`,
+          uid: currentUser.uid || "",
+          eventType,
+          score: detail || "",
+          deviceInfo: getDeviceInfo()
+        })
+      }).catch(() => {});
+    }
+
+    function showApp() {
+      document.getElementById("authCard").style.display = "none";
+      document.getElementById("appCard").style.display = "block";
+      document.getElementById("userChip").innerText = `${currentUser.name} • ${currentUser.gmail}`;
+      updateWordStats();
+    }
+
+    window.signInWithGoogle = async function () {
+      const errEl = document.getElementById("authError");
+      errEl.innerText = "";
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        currentUser = {
+          uid: user.uid || "",
+          name: user.displayName || "User",
+          gmail: user.email || ""
+        };
+        logEvent("GOOGLE_LOGIN", "PDF & Word Studio Sign-In");
+        showApp();
+      } catch (err) {
+        errEl.innerText = err?.message || "Google sign-in fail ho gaya.";
+      }
+    };
+
+    window.signOutUser = async function () {
+      try { await signOut(auth); } catch (e) {}
+      currentUser = null;
+      document.getElementById("appCard").style.display = "none";
+      document.getElementById("authCard").style.display = "block";
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email) {
+        currentUser = { uid: user.uid || "", name: user.displayName || "User", gmail: user.email };
+        showApp();
+      }
+    });
+
+    window.switchMode = function (mode, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("readerMode").style.display = mode === "reader" ? "block" : "none";
+      document.getElementById("toolsMode").style.display = mode === "tools" ? "block" : "none";
+      document.getElementById("wordMode").style.display = mode === "word" ? "block" : "none";
+    };
+
+    function downloadBytes(bytes, filename, mime = "application/pdf") {
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // ---------- PDF READER & EDITOR ----------
+    async function loadPdfFromBytes(bytes, keepPage = false) {
+      pdfBytes = bytes;
+      const loadingTask = pdfjsLib.getDocument({ data: bytes.slice(0) });
+      pdfJsDoc = await loadingTask.promise;
+      totalPages = pdfJsDoc.numPages;
+      if (!keepPage || currentPage > totalPages) currentPage = 1;
+      document.getElementById("viewerEmpty").style.display = "none";
+      document.getElementById("canvasStack").style.display = "inline-block";
+      await renderCurrentPage();
+    }
+
+    async function renderCurrentPage() {
+      if (!pdfJsDoc) return;
+      const page = await pdfJsDoc.getPage(currentPage);
+      const viewport = page.getViewport({ scale: currentZoom });
+      const pdfCanvas = document.getElementById("pdfCanvas");
+      const drawCanvas = document.getElementById("drawCanvas");
+
+      pdfCanvas.width = viewport.width;
+      pdfCanvas.height = viewport.height;
+      drawCanvas.width = viewport.width;
+      drawCanvas.height = viewport.height;
+
+      const ctx = pdfCanvas.getContext("2d");
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const dCtx = drawCanvas.getContext("2d");
+      dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      if (pageOverlays[currentPage]) {
+        const img = new Image();
+        img.onload = () => dCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        img.src = pageOverlays[currentPage];
+      }
+
+      document.getElementById("pageIndicator").innerText = `Page ${currentPage} / ${totalPages}`;
+    }
+
+    document.getElementById("openPdfInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      pageOverlays = {};
+      const arr = new Uint8Array(await file.arrayBuffer());
+      await loadPdfFromBytes(arr, false);
+      setStatus(`Loaded: ${file.name} (${totalPages} pages)`);
+      logEvent("PDF_OPEN", file.name);
+    });
+
+    window.changePage = async function (delta) {
+      if (!pdfJsDoc) return;
+      saveCurrentOverlay();
+      const next = Math.min(Math.max(1, currentPage + delta), totalPages);
+      if (next !== currentPage) {
+        currentPage = next;
+        await renderCurrentPage();
+      }
+    };
+
+    window.changeZoom = async function (delta) {
+      if (!pdfJsDoc) return;
+      saveCurrentOverlay();
+      currentZoom = Math.min(Math.max(0.6, currentZoom + delta), 2.8);
+      await renderCurrentPage();
+    };
+
+    function saveCurrentOverlay() {
+      const drawCanvas = document.getElementById("drawCanvas");
+      if (drawCanvas && pdfJsDoc) {
+        pageOverlays[currentPage] = drawCanvas.toDataURL("image/png");
+      }
+    }
+
+    window.clearPageOverlay = function () {
+      const drawCanvas = document.getElementById("drawCanvas");
+      drawCanvas.getContext("2d").clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      delete pageOverlays[currentPage];
+      setStatus(`Cleared annotations on page ${currentPage}.`);
+    };
+
+    const drawCanvas = document.getElementById("drawCanvas");
+    const dCtx = drawCanvas.getContext("2d");
+    let isDrawing = false;
+
+    function getPos(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (drawCanvas.width / rect.width),
+        y: (clientY - rect.top) * (drawCanvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      const tool = document.getElementById("editTool").value;
+      if (tool === "none" || !pdfJsDoc) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      const color = document.getElementById("drawColor").value;
+
+      if (tool === "text") {
+        const text = (document.getElementById("stampText").value || "").trim();
+        if (!text) {
+          setStatus("Pehle upar box mein text likhein, phir page par click karein.");
+          return;
+        }
+        dCtx.globalAlpha = 1;
+        dCtx.fillStyle = color;
+        dCtx.font = `bold ${Math.round(18 * currentZoom)}px Arial`;
+        dCtx.fillText(text, pos.x, pos.y);
+        saveCurrentOverlay();
+        setStatus(`Text added on page ${currentPage}.`);
+        return;
+      }
+
+      isDrawing = true;
+      dCtx.beginPath();
+      dCtx.moveTo(pos.x, pos.y);
+      dCtx.strokeStyle = color;
+      dCtx.lineCap = "round";
+      dCtx.lineJoin = "round";
+      dCtx.lineWidth = tool === "highlight" ? 18 : 3.5;
+      dCtx.globalAlpha = tool === "highlight" ? 0.35 : 1;
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      dCtx.lineTo(pos.x, pos.y);
+      dCtx.stroke();
+    }
+
+    function endDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      dCtx.globalAlpha = 1;
+      saveCurrentOverlay();
+    }
+
+    drawCanvas.addEventListener("mousedown", startDraw);
+    drawCanvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    drawCanvas.addEventListener("touchstart", startDraw, { passive: false });
+    drawCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    window.rotateCurrentPage = async function () {
+      if (!pdfBytes) return;
+      setStatus("Rotating page...");
+      const doc = await PDFLib.PDFDocument.load(pdfBytes);
+      const page = doc.getPage(currentPage - 1);
+      const angle = (page.getRotation().angle + 90) % 360;
+      page.setRotation(PDFLib.degrees(angle));
+      await loadPdfFromBytes(await doc.save(), true);
+      setStatus(`Page ${currentPage} rotated to ${angle}°.`);
+    };
+
+    window.deleteCurrentPage = async function () {
+      if (!pdfBytes || totalPages <= 1) {
+        setStatus("Kam se kam 1 page rehna chahiye.");
+        return;
+      }
+      const doc = await PDFLib.PDFDocument.load(pdfBytes);
+      doc.removePage(currentPage - 1);
+      delete pageOverlays[currentPage];
+      await loadPdfFromBytes(await doc.save(), true);
+      setStatus("Page deleted.");
+    };
+
+    window.exportEditedPdf = async function () {
+      if (!pdfBytes) return;
+      saveCurrentOverlay();
+      setStatus("Exporting edited PDF...");
+      const doc = await PDFLib.PDFDocument.load(pdfBytes);
+      const pages = doc.getPages();
+
+      for (const [pNumStr, dataUrl] of Object.entries(pageOverlays)) {
+        const idx = Number(pNumStr) - 1;
+        if (idx < 0 || idx >= pages.length || !dataUrl) continue;
+        const imgBytes = await fetch(dataUrl).then((r) => r.arrayBuffer());
+        const pngImg = await doc.embedPng(imgBytes);
+        const page = pages[idx];
+        const { width, height } = page.getSize();
+        page.drawImage(pngImg, { x: 0, y: 0, width, height });
+      }
+
+      downloadBytes(await doc.save(), "edited-document.pdf");
+      setStatus("Edited PDF downloaded!");
+      logEvent("PDF_EXPORT", "Edited PDF Download");
+    };
+
+    // ---------- ILOVEPDF TOOLS ----------
+    window.mergePdfs = async function () {
+      const files = [...(document.getElementById("mergeInput").files || [])];
+      if (files.length < 2) {
+        setStatus("Merge ke liye kam se kam 2 PDF files chunein.");
+        return;
+      }
+      setStatus("Merging PDFs...");
+      const merged = await PDFLib.PDFDocument.create();
+      for (const file of files) {
+        const doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const copied = await merged.copyPages(doc, doc.getPageIndices());
+        copied.forEach((p) => merged.addPage(p));
+      }
+      downloadBytes(await merged.save(), "merged.pdf");
+      setStatus(`Merged ${files.length} PDFs successfully!`);
+      logEvent("PDF_MERGE", `${files.length} files`);
+    };
+
+    function parsePageRange(rangeStr, maxPage) {
+      const set = new Set();
+      rangeStr.split(",").forEach((part) => {
+        const p = part.trim();
+        if (!p) return;
+        if (p.includes("-")) {
+          const [a, b] = p.split("-").map(Number);
+          for (let i = Math.max(1, a); i <= Math.min(maxPage, b); i++) set.add(i - 1);
+        } else {
+          const n = Number(p);
+          if (n >= 1 && n <= maxPage) set.add(n - 1);
+        }
+      });
+      return [...set].sort((a, b) => a - b);
+    }
+
+    window.splitPdf = async function () {
+      const file = document.getElementById("splitInput").files?.[0];
+      const rangeStr = (document.getElementById("splitRange").value || "").trim();
+      if (!file || !rangeStr) {
+        setStatus("PDF file aur page range (e.g. 1,3-5) dono dalein.");
+        return;
+      }
+      setStatus("Extracting pages...");
+      const src = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+      const indices = parsePageRange(rangeStr, src.getPageCount());
+      if (!indices.length) {
+        setStatus("Invalid page range.");
+        return;
+      }
+      const outDoc = await PDFLib.PDFDocument.create();
+      const copied = await outDoc.copyPages(src, indices);
+      copied.forEach((p) => outDoc.addPage(p));
+      downloadBytes(await outDoc.save(), "extracted-pages.pdf");
+      setStatus(`Extracted ${indices.length} pages!`);
+      logEvent("PDF_SPLIT", rangeStr);
+    };
+
+    window.imagesToPdf = async function () {
+      const files = [...(document.getElementById("imgToPdfInput").files || [])];
+      if (!files.length) {
+        setStatus("Kam se kam 1 image chunein.");
+        return;
+      }
+      setStatus("Converting images to PDF...");
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF();
+
+      for (let i = 0; i < files.length; i++) {
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(files[i]);
+        });
+        const imgProps = pdf.getImageProperties(dataUrl);
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = (imgProps.height * pdfW) / imgProps.width;
+        if (i > 0) pdf.addPage();
+        const fmt = files[i].type.includes("png") ? "PNG" : "JPEG";
+        pdf.addImage(dataUrl, fmt, 0, 0, pdfW, pdfH);
+      }
+
+      pdf.save("images-to-pdf.pdf");
+      setStatus(`Converted ${files.length} images to PDF!`);
+      logEvent("IMG_TO_PDF", `${files.length} images`);
+    };
+
+    window.addWatermark = async function () {
+      const file = document.getElementById("wmInput").files?.[0];
+      const text = (document.getElementById("wmText").value || "WATERMARK").trim();
+      if (!file) {
+        setStatus("Watermark lagane ke liye PDF file chunein.");
+        return;
+      }
+      setStatus("Adding watermark...");
+      const doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+      const pages = doc.getPages();
+      pages.forEach((p) => {
+        const { width, height } = p.getSize();
+        p.drawText(text, {
+          x: width * 0.18,
+          y: height * 0.45,
+          size: 42,
+          color: PDFLib.rgb(0.6, 0.6, 0.6),
+          opacity: 0.28,
+          rotate: PDFLib.degrees(35)
+        });
+      });
+      downloadBytes(await doc.save(), "watermarked.pdf");
+      setStatus("Watermark applied & downloaded!");
+      logEvent("PDF_WATERMARK", text);
+    };
+
+    // ---------- MS WORD EDITOR ----------
+    window.wordCmd = function (command, value = null) {
+      document.getElementById("wordEditor").focus();
+      document.execCommand(command, false, value);
+      updateWordStats();
+    };
+
+    window.updateWordStats = function () {
+      const text = (document.getElementById("wordEditor").innerText || "").trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const chars = text.length;
+      document.getElementById("wordCountLabel").innerText = `Words: ${words} | Characters: ${chars}`;
+    };
+
+    window.insertWordTable = function () {
+      const rows = Number(prompt("Kitni rows?", "3")) || 0;
+      const cols = Number(prompt("Kitne columns?", "3")) || 0;
+      if (rows < 1 || cols < 1) return;
+      let html = "<table><tbody>";
+      for (let r = 0; r < rows; r++) {
+        html += "<tr>";
+        for (let c = 0; c < cols; c++) html += `<td>${r === 0 ? "Header" : "Cell"}</td>`;
+        html += "</tr>";
+      }
+      html += "</tbody></table><p></p>";
+      wordCmd("insertHTML", html);
+    };
+
+    window.insertWordLink = function () {
+      const url = prompt("Link URL daalein (https://...):");
+      if (url) wordCmd("createLink", url);
+    };
+
+    window.insertWordImage = function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => wordCmd("insertImage", reader.result);
+      reader.readAsDataURL(file);
+    };
+
+    window.wordFindReplace = function () {
+      const findText = prompt("Kya search karna hai?");
+      if (!findText) return;
+      const replaceText = prompt(`"${findText}" ko kis text se replace karein?`) ?? "";
+      const editor = document.getElementById("wordEditor");
+      editor.innerHTML = editor.innerHTML.split(findText).join(replaceText);
+      updateWordStats();
+      setStatus(`Replaced "${findText}" with "${replaceText}".`);
+    };
+
+    window.clearWordDoc = function () {
+      if (!confirm("Poora document clear karein?")) return;
+      document.getElementById("wordEditor").innerHTML = "<p></p>";
+      updateWordStats();
+    };
+
+    window.exportWordDoc = function () {
+      const name = (document.getElementById("wordDocTitle").value || "document").trim();
+      const content = document.getElementById("wordEditor").innerHTML;
+      const docHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${name}</title></head>
+        <body>${content}</body>
+        </html>`;
+      downloadBytes(docHtml, `${name}.doc`, "application/msword");
+      setStatus(`Downloaded ${name}.doc!`);
+      logEvent("WORD_EXPORT_DOC", name);
+    };
+
+    window.exportWordAsPdf = async function () {
+      const name = (document.getElementById("wordDocTitle").value || "document").trim();
+      const editor = document.getElementById("wordEditor");
+      setStatus("Generating PDF from Word document...");
+      const canvas = await html2canvas(editor, { scale: 2, backgroundColor: "#ffffff" });
+      const imgData = canvas.toDataURL("image/png");
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pdfW = pdf.internal.pageSize.getWidth();
+      const pdfH = (canvas.height * pdfW) / canvas.width;
+      pdf.addImage(imgData, "PNG", 0, 0, pdfW, pdfH);
+      pdf.save(`${name}.pdf`);
+      setStatus(`Exported ${name}.pdf!`);
+      logEvent("WORD_EXPORT_PDF", name);
+    };
+  </script>
+</body>
+</html>
