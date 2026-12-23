@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>History Dashboard | @SHIVANAND ARYAN</title>
+  <title>OTP History Track | @SHIVANAND ARYAN</title>
   <style>
     * {
       box-sizing: border-box;
@@ -417,7 +417,6 @@
       }
     }
 
-    /* Universal Floating AI Helper */
     #saUniversalAiWrap {
       position: fixed;
       right: 16px;
@@ -586,10 +585,9 @@
   <div class="wrap">
     <div id="adminLoginBox" class="login-card">
       <div class="badge">@SHIVANAND ARYAN</div>
-      <h2>History Login</h2>
-      <p class="sub-text">Enter Admin Name/ID And Password To Login.</p>
+      <h2>OTP History Track</h2>
+      <p class="sub-text">Enter Admin Password To Receive OTP.</p>
       <div id="passwordStepBox" class="form-stack">
-        <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID" autocomplete="username">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Password" autocomplete="current-password">
         <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Send OTP & Continue</button>
       </div>
@@ -608,7 +606,7 @@
     <div id="adminDashboard" class="dashboard-card" style="display: none;">
       <div class="header-center">
         <div class="badge">@SHIVANAND ARYAN</div>
-        <h2>Activity & Test History</h2>
+        <h2>OTP History Track</h2>
         <p class="sub-text" id="activeUserLabel">Live records from Firebase Realtime Database</p>
       </div>
 
@@ -648,7 +646,6 @@
     </div>
   </div>
 
-  <!-- QR Code Popup Modal for Submitted Tests -->
   <div id="qrModal" class="qr-modal-backdrop" onclick="closeQrModal(event)">
     <div class="qr-modal-card" onclick="event.stopPropagation()">
       <div class="qr-modal-title" id="qrModalTitle">Submission QR Code</div>
@@ -664,7 +661,6 @@
     </div>
   </footer>
 
-  <!-- Universal Floating AI Helper (Sabhi pages par use karne ke liye same block paste karein) -->
   <div id="saUniversalAiWrap">
     <div id="saUniversalAiPanel">
       <div id="saUniversalAiHead">
@@ -697,22 +693,13 @@
   <script>
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
-    // Yahan apna mobile number daalein (country code ke saath, jaise "+919876543210")
-    const ADMIN_OTP_PHONE = "+91XXXXXXXXXX";
-
-    const ALLOWED_NAMES = [];
-
-    const BLOCKED_NAMES = [
-      "abc", "abcd", "abcde", "xyz", "xyza", "qwerty", "asdf", "zxcv",
-      "test", "testing", "demo", "user", "guest", "none", "null", "na", "n/a",
-      "ff", "fff", "ffff", "aaa", "aaaa", "bbb", "ccc", "ddd", "eee", "ggg",
-      "hhh", "iii", "jjj", "kkk", "lll", "mmm", "nnn", "ooo", "ppp", "qqq",
-      "rrr", "sss", "ttt", "uuu", "vvv", "www", "yyy", "zzz", "lol", "lmao", "bruh"
-    ];
+    const ADMIN_OTP_PHONE = "+918789314531";
+    const TRACKER_LABEL = "OTP History Track";
 
     let isUnlocked = false;
-    let currentAdminName = "";
+    let currentAdminName = TRACKER_LABEL;
     let sessionPass = "";
+    let sessionToken = "";
     let otpChallengeId = "";
     let sessionStartMs = 0;
     let exitLoggedForSession = false;
@@ -721,7 +708,7 @@
 
     window.__SA_GET_CONTEXT__ = function () {
       if (!isUnlocked || !Array.isArray(allEntries) || !allEntries.length) {
-        return "Page: History Dashboard (Class 10 Mode | Locked or no history loaded yet)";
+        return "Page: OTP History Track (Class 10 Mode | Locked or no history loaded yet)";
       }
       const recent = allEntries.slice(0, 20).map((e) => ({
         name: e.studentName || "",
@@ -735,7 +722,7 @@
         timeIST: e.timeIST || ""
       }));
       return JSON.stringify({
-        page: "History Dashboard",
+        page: TRACKER_LABEL,
         gradeLevel: "Class 10",
         totalLogs: allEntries.length,
         recentEntries: recent
@@ -789,38 +776,6 @@
 
       const screenRes = window.screen ? `${window.screen.width}x${window.screen.height}` : "";
       return screenRes ? `${os} • ${browser} • ${formFactor} (${screenRes})` : `${os} • ${browser} • ${formFactor}`;
-    }
-
-    function isValidRealName(rawName) {
-      const clean = String(rawName || "").trim().replace(/\s+/g, " ");
-      const lower = clean.toLowerCase();
-
-      if (clean.length < 3 || clean.length > 35) {
-        return { ok: false, reason: "Please enter a valid real name (at least 3 letters)." };
-      }
-
-      if (!/^[A-Za-z.]+(?: [A-Za-z.]+)*$/.test(clean)) {
-        return { ok: false, reason: "Please use letters, spaces, or initials with dot only." };
-      }
-
-      if (BLOCKED_NAMES.includes(lower)) {
-        return { ok: false, reason: "Random or test text is not allowed. Enter a real name." };
-      }
-
-      const compactLetters = lower.replace(/[^a-z]/g, "");
-      if (compactLetters.length < 3 || /^(.)\1{2,}$/.test(compactLetters)) {
-        return { ok: false, reason: "Repeated letters are not allowed. Enter a real name." };
-      }
-
-      if (!/[aeiou]/i.test(clean)) {
-        return { ok: false, reason: "Please enter a valid name." };
-      }
-
-      if (ALLOWED_NAMES.length > 0 && !ALLOWED_NAMES.map((n) => n.toLowerCase()).includes(lower)) {
-        return { ok: false, reason: "This name is not allowed." };
-      }
-
-      return { ok: true, name: clean };
     }
 
     function escapeHtml(str) {
@@ -926,7 +881,6 @@
     }
 
     async function sendAdminEvent(eventType, durationStr) {
-      if (!currentAdminName) return;
       const payload = {
         studentName: `${currentAdminName} (Admin)`,
         eventType: eventType,
@@ -945,13 +899,13 @@
       } catch (e) {}
     }
 
-    async function requestAdminOtp(adminName, passwordToUse) {
+    async function requestAdminOtp(passwordToUse) {
       const res = await fetch(WORKER_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "ADMIN_SEND_OTP",
-          adminName: adminName,
+          adminName: TRACKER_LABEL,
           password: passwordToUse,
           phone: ADMIN_OTP_PHONE
         })
@@ -979,7 +933,7 @@
       if (!res.ok || !data.ok) {
         throw new Error(data.error || "OTP verification failed");
       }
-      return data.history || {};
+      return data;
     }
 
     function applyHistoryObject(historyObj) {
@@ -1007,19 +961,12 @@
     }
 
     async function signInAdmin() {
-      const idVal = (document.getElementById("adminIdInput").value || "").trim();
       const passVal = document.getElementById("adminPassInput").value || "";
       const errEl = document.getElementById("authError");
       const btnEl = document.getElementById("loginBtn");
 
-      if (!idVal || !passVal) {
-        errEl.innerText = "Please enter both Name/ID and Password.";
-        return;
-      }
-
-      const nameCheck = isValidRealName(idVal);
-      if (!nameCheck.ok) {
-        errEl.innerText = nameCheck.reason;
+      if (!passVal) {
+        errEl.innerText = "Please enter Admin Password.";
         return;
       }
 
@@ -1028,8 +975,8 @@
       btnEl.innerText = "Sending OTP...";
 
       try {
-        const otpResp = await requestAdminOtp(nameCheck.name, passVal);
-        currentAdminName = nameCheck.name;
+        const otpResp = await requestAdminOtp(passVal);
+        currentAdminName = TRACKER_LABEL;
         sessionPass = passVal;
         otpChallengeId = otpResp.challengeId || "";
 
@@ -1049,7 +996,7 @@
     async function resendAdminOtp() {
       const errEl = document.getElementById("authError");
       const btnEl = document.getElementById("resendOtpBtn");
-      if (!currentAdminName || !sessionPass) {
+      if (!sessionPass) {
         resetOtpFlow();
         return;
       }
@@ -1059,7 +1006,7 @@
       btnEl.innerText = "Sending...";
 
       try {
-        const otpResp = await requestAdminOtp(currentAdminName, sessionPass);
+        const otpResp = await requestAdminOtp(sessionPass);
         otpChallengeId = otpResp.challengeId || otpChallengeId;
         document.getElementById("otpSentInfo").innerText =
           `New OTP sent to ${otpResp.maskedPhone || ADMIN_OTP_PHONE}.`;
@@ -1086,7 +1033,8 @@
       btnEl.innerText = "Verifying OTP...";
 
       try {
-        const historyObj = await fetchHistoryViaWorker(sessionPass, otpVal, otpChallengeId);
+        const verifyData = await fetchHistoryViaWorker(sessionPass, otpVal, otpChallengeId);
+        sessionToken = verifyData.sessionToken || "";
 
         isUnlocked = true;
         sessionStartMs = Date.now();
@@ -1097,13 +1045,12 @@
         document.getElementById("passwordStepBox").style.display = "flex";
 
         document.getElementById("activeUserLabel").innerText =
-          `Signed in as: ${currentAdminName} • OTP Verified via Cloudflare Worker`;
+          `${TRACKER_LABEL} • OTP Verified via Cloudflare Worker`;
         document.getElementById("adminLoginBox").style.display = "none";
         document.getElementById("adminDashboard").style.display = "block";
 
-        applyHistoryObject(historyObj);
+        applyHistoryObject(verifyData.history || {});
         await sendAdminEvent("ADMIN_LOGIN", "00:00");
-        await loadHistoryData();
       } catch (err) {
         errEl.innerText = err.message || "Invalid or expired OTP.";
       } finally {
@@ -1113,7 +1060,7 @@
     }
 
     function logSessionExitIfNeeded() {
-      if (!isUnlocked || !currentAdminName || exitLoggedForSession) return;
+      if (!isUnlocked || exitLoggedForSession) return;
       exitLoggedForSession = true;
       const dur = formatDurationFromMs(Date.now() - sessionStartMs);
       sendAdminEvent("ADMIN_EXIT", dur);
@@ -1124,8 +1071,9 @@
         logSessionExitIfNeeded();
       }
       isUnlocked = false;
-      currentAdminName = "";
+      currentAdminName = TRACKER_LABEL;
       sessionPass = "";
+      sessionToken = "";
       otpChallengeId = "";
       allEntries = [];
       document.getElementById("adminPassInput").value = "";
@@ -1244,7 +1192,7 @@
     }
 
     async function loadHistoryData() {
-      if (!isUnlocked || !sessionPass) {
+      if (!isUnlocked || !sessionToken) {
         lockAdminHistory(false);
         return;
       }
@@ -1255,8 +1203,8 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            action: "ADMIN_LOGIN_AND_FETCH",
-            password: sessionPass
+            action: "ADMIN_FETCH_HISTORY",
+            sessionToken: sessionToken
           })
         });
         const data = await res.json();
@@ -1268,13 +1216,6 @@
         container.innerHTML = "<div class='empty-msg'>Could not load history data.</div>";
       }
     }
-
-    document.getElementById("adminIdInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        document.getElementById("adminPassInput").focus();
-      }
-    });
 
     document.getElementById("adminPassInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
