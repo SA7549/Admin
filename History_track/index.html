@@ -99,7 +99,8 @@
       margin-top: 16px;
     }
     input[type="text"],
-    input[type="password"] {
+    input[type="password"],
+    input[type="tel"] {
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
@@ -586,21 +587,31 @@
     <div id="adminLoginBox" class="login-card">
       <div class="badge">@SHIVANAND ARYAN</div>
       <h2>History Login</h2>
-      <p class="sub-text">Enter Admin Name/ID And Password To Login.</p>
+      <p class="sub-text" id="loginSubText">Step 1: Enter Admin Name/ID And Password.</p>
+
       <div id="passwordStepBox" class="form-stack">
         <input type="text" id="adminIdInput" placeholder="Enter Name or Admin ID" autocomplete="username">
         <input type="password" id="adminPassInput" placeholder="Enter Admin Password" autocomplete="current-password">
-        <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Send OTP & Continue</button>
+        <button class="primary-btn" id="loginBtn" type="button" onclick="signInAdmin()">Verify Password</button>
       </div>
+
+      <div id="phoneStepBox" class="form-stack" style="display: none;">
+        <div class="otp-note">Password verified. Enter your registered phone number to receive OTP.</div>
+        <input type="tel" id="adminPhoneInput" placeholder="+91XXXXXXXXXX" autocomplete="tel">
+        <button class="primary-btn" id="sendOtpBtn" type="button" onclick="sendOtpToEnteredPhone()">Send OTP to This Number</button>
+        <button class="filter-btn" type="button" onclick="resetOtpFlow()">Back</button>
+      </div>
+
       <div id="otpStepBox" class="form-stack" style="display: none;">
         <div class="otp-note" id="otpSentInfo"></div>
         <input type="text" id="adminOtpInput" placeholder="Enter 6-Digit OTP" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
         <button class="primary-btn" id="verifyOtpBtn" type="button" onclick="verifyOtpAndUnlock()">Verify OTP & Unlock</button>
         <div class="otp-actions">
           <button class="filter-btn" id="resendOtpBtn" type="button" onclick="resendAdminOtp()" style="flex:1;">Resend OTP</button>
-          <button class="filter-btn" type="button" onclick="resetOtpFlow()" style="flex:1;">Back</button>
+          <button class="filter-btn" type="button" onclick="resetOtpFlow()">Start Over</button>
         </div>
       </div>
+
       <div id="authError"></div>
     </div>
 
@@ -694,7 +705,7 @@
   <script>
     const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const REPORT_VIEW_URL = "https://sa7549.github.io/Admin/report/";
-    // Privacy ke liye number HTML mein blank rakha hai; Worker env.ADMIN_OTP_PHONE use karega
+    // Privacy ke liye number HTML mein blank rakha hai; Worker env.ADMIN_OTP_PHONE se match karega
     const ADMIN_OTP_PHONE = "";
 
     const ALLOWED_NAMES = [];
@@ -710,6 +721,7 @@
     let isUnlocked = false;
     let currentAdminName = "";
     let sessionPass = "";
+    let verifiedPhone = "";
     let sessionToken = "";
     let otpChallengeId = "";
     let sessionStartMs = 0;
@@ -821,18 +833,25 @@
       return { ok: true, name: clean };
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function normalizePhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 10) return "+91" + digits;
+      if (digits.length > 10) return "+" + digits;
+      return "";
     }
 
     function maskPhoneClient(phone) {
       const digits = String(phone || "").replace(/\D/g, "");
       if (digits.length < 4) return "registered number";
       return "******" + digits.slice(-4);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function formatSeriesSubject(item) {
@@ -949,13 +968,30 @@
       } catch (e) {}
     }
 
-    async function requestAdminOtp(adminName, passwordToUse) {
+    async function checkAdminPasswordViaWorker(adminName, passwordToUse) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "ADMIN_CHECK_PASSWORD",
+          adminName: adminName,
+          password: passwordToUse
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Wrong Admin Password.");
+      }
+      return data;
+    }
+
+    async function requestAdminOtp(adminName, passwordToUse, phoneToUse) {
       const payload = {
         action: "ADMIN_SEND_OTP",
         adminName: adminName,
         password: passwordToUse
       };
-      if (ADMIN_OTP_PHONE) payload.phone = ADMIN_OTP_PHONE;
+      if (phoneToUse) payload.phone = phoneToUse;
 
       const res = await fetch(WORKER_API_URL, {
         method: "POST",
@@ -964,18 +1000,19 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok || !data.challengeId) {
-        throw new Error(data.error || "Wrong Admin Password or OTP service not configured.");
+        throw new Error(data.error || "Phone mismatch or OTP service not configured.");
       }
       return data;
     }
 
-    async function fetchHistoryViaWorker(passwordToUse, otpCode, challengeId) {
+    async function fetchHistoryViaWorker(passwordToUse, phoneToUse, otpCode, challengeId) {
       const res = await fetch(WORKER_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "ADMIN_VERIFY_OTP",
           password: passwordToUse,
+          phone: phoneToUse,
           otp: otpCode,
           challengeId: challengeId
         })
@@ -1004,10 +1041,16 @@
     }
 
     function resetOtpFlow() {
+      currentAdminName = "";
+      sessionPass = "";
+      verifiedPhone = "";
       otpChallengeId = "";
+      document.getElementById("adminPhoneInput").value = "";
       document.getElementById("adminOtpInput").value = "";
       document.getElementById("otpStepBox").style.display = "none";
+      document.getElementById("phoneStepBox").style.display = "none";
       document.getElementById("passwordStepBox").style.display = "flex";
+      document.getElementById("loginSubText").innerText = "Step 1: Enter Admin Name/ID And Password.";
       document.getElementById("authError").innerText = "";
     }
 
@@ -1033,30 +1076,66 @@
       btnEl.innerText = "Verifying Password...";
 
       try {
-        const otpResp = await requestAdminOtp(nameCheck.name, passVal);
+        await checkAdminPasswordViaWorker(nameCheck.name, passVal);
         currentAdminName = nameCheck.name;
         sessionPass = passVal;
-        otpChallengeId = otpResp.challengeId;
 
-        const maskedLabel = otpResp.maskedPhone || maskPhoneClient(ADMIN_OTP_PHONE);
         document.getElementById("passwordStepBox").style.display = "none";
-        document.getElementById("otpStepBox").style.display = "flex";
-        document.getElementById("otpSentInfo").innerText =
-          `OTP sent to ${maskedLabel}. Verify to open dashboard.`;
-        document.getElementById("adminOtpInput").focus();
+        document.getElementById("otpStepBox").style.display = "none";
+        document.getElementById("phoneStepBox").style.display = "flex";
+        document.getElementById("loginSubText").innerText = "Step 2: Verify Phone Number";
+        document.getElementById("adminPhoneInput").focus();
       } catch (err) {
         resetOtpFlow();
         errEl.innerText = err.message || "Wrong Admin Password.";
       } finally {
         btnEl.disabled = false;
-        btnEl.innerText = "Send OTP & Continue";
+        btnEl.innerText = "Verify Password";
+      }
+    }
+
+    async function sendOtpToEnteredPhone() {
+      const phoneNorm = normalizePhone(document.getElementById("adminPhoneInput").value);
+      const errEl = document.getElementById("authError");
+      const btnEl = document.getElementById("sendOtpBtn");
+
+      if (!currentAdminName || !sessionPass) {
+        resetOtpFlow();
+        return;
+      }
+      if (!phoneNorm) {
+        errEl.innerText = "Please enter a valid 10-digit or +91 phone number.";
+        return;
+      }
+
+      errEl.innerText = "";
+      btnEl.disabled = true;
+      btnEl.innerText = "Sending OTP...";
+
+      try {
+        const otpResp = await requestAdminOtp(currentAdminName, sessionPass, phoneNorm);
+        verifiedPhone = phoneNorm;
+        otpChallengeId = otpResp.challengeId;
+
+        const maskedLabel = otpResp.maskedPhone || maskPhoneClient(phoneNorm);
+        document.getElementById("phoneStepBox").style.display = "none";
+        document.getElementById("otpStepBox").style.display = "flex";
+        document.getElementById("otpSentInfo").innerText =
+          `OTP sent to ${maskedLabel}. Verify to open dashboard.`;
+        document.getElementById("loginSubText").innerText = "Step 3: Enter 6-Digit OTP";
+        document.getElementById("adminOtpInput").focus();
+      } catch (err) {
+        errEl.innerText = err.message || "Phone mismatch or OTP error.";
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = "Send OTP to This Number";
       }
     }
 
     async function resendAdminOtp() {
       const errEl = document.getElementById("authError");
       const btnEl = document.getElementById("resendOtpBtn");
-      if (!currentAdminName || !sessionPass) {
+      if (!currentAdminName || !sessionPass || !verifiedPhone) {
         resetOtpFlow();
         return;
       }
@@ -1066,9 +1145,9 @@
       btnEl.innerText = "Sending...";
 
       try {
-        const otpResp = await requestAdminOtp(currentAdminName, sessionPass);
+        const otpResp = await requestAdminOtp(currentAdminName, sessionPass, verifiedPhone);
         otpChallengeId = otpResp.challengeId;
-        const maskedLabel = otpResp.maskedPhone || maskPhoneClient(ADMIN_OTP_PHONE);
+        const maskedLabel = otpResp.maskedPhone || maskPhoneClient(verifiedPhone);
         document.getElementById("otpSentInfo").innerText =
           `New OTP sent to ${maskedLabel}.`;
       } catch (err) {
@@ -1094,19 +1173,22 @@
       btnEl.innerText = "Verifying OTP...";
 
       try {
-        const verifyData = await fetchHistoryViaWorker(sessionPass, otpVal, otpChallengeId);
+        const verifyData = await fetchHistoryViaWorker(sessionPass, verifiedPhone, otpVal, otpChallengeId);
         sessionToken = verifyData.sessionToken || "";
 
         isUnlocked = true;
         sessionStartMs = Date.now();
         exitLoggedForSession = false;
+        sessionPass = "";
         document.getElementById("adminPassInput").value = "";
+        document.getElementById("adminPhoneInput").value = "";
         document.getElementById("adminOtpInput").value = "";
         document.getElementById("otpStepBox").style.display = "none";
+        document.getElementById("phoneStepBox").style.display = "none";
         document.getElementById("passwordStepBox").style.display = "flex";
 
         document.getElementById("activeUserLabel").innerText =
-          `Signed in as: ${currentAdminName} • OTP Verified via Cloudflare Worker`;
+          `Signed in as: ${currentAdminName} • Phone ${maskPhoneClient(verifiedPhone)} verified`;
         document.getElementById("adminLoginBox").style.display = "none";
         document.getElementById("adminDashboard").style.display = "block";
 
@@ -1132,16 +1214,10 @@
         logSessionExitIfNeeded();
       }
       isUnlocked = false;
-      currentAdminName = "";
-      sessionPass = "";
       sessionToken = "";
-      otpChallengeId = "";
       allEntries = [];
+      resetOtpFlow();
       document.getElementById("adminPassInput").value = "";
-      document.getElementById("adminOtpInput").value = "";
-      document.getElementById("authError").innerText = "";
-      document.getElementById("otpStepBox").style.display = "none";
-      document.getElementById("passwordStepBox").style.display = "flex";
       document.getElementById("adminDashboard").style.display = "none";
       document.getElementById("adminLoginBox").style.display = "block";
     }
@@ -1289,6 +1365,13 @@
       if (e.key === "Enter") {
         e.preventDefault();
         signInAdmin();
+      }
+    });
+
+    document.getElementById("adminPhoneInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendOtpToEnteredPhone();
       }
     });
 
