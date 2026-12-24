@@ -1,583 +1,1384 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pro Smart Study Planner (Step-by-Step)</title>
-  <style>
-    :root {
-      --bg: #eef2ff;
-      --card: #ffffff;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --accent: #7c3aed;
-      --text: #111827;
-      --muted: #6b7280;
-      --done: #10b981;
-      --miss: #ef4444;
-      --warn: #f59e0b;
-      --border: #e5e7eb;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body {
-      margin: 0;
-      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #ecfeff 100%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
-      overflow-x: hidden;
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Pro Smart Study Planner</title>
+
+<style>
+
+ :root {
+
+     --bg: #eef2ff;
+
+     --card: #ffffff;
+
+     --primary: #4f46e5;
+
+     --primary-hover: #4338ca;
+
+     --text: #111827;
+
+     --muted: #6b7280;
+
+     --done: #10b981;
+
+     --miss: #ef4444;
+
+     --warn: #f59e0b;
+
+     --border: #e5e7eb;
+
+ }
+
+ * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+ body {
+
+     margin: 0;
+
+     background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #ecfeff 100%);
+
+     color: var(--text);
+
+     min-height: 100vh;
+
+     padding: 16px;
+    overflow-x: hidden;
+
+}
+
+
+
+/* ===== CIRCLE REVEAL OVERLAY ===== */
+
+.curtain-overlay {
+
+    position: fixed;
+
+    top: 0;
+
+    left: 0;
+
+    width: 100vw;
+
+    height: 100vh;
+
+    z-index: 9999;
+
+    background: linear-gradient(160deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%);
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    clip-path: circle(150% at 50% 50%);
+
+    -webkit-clip-path: circle(150% at 50% 50%);
+
+    transition: clip-path 0.9s cubic-bezier(0.77, 0, 0.175, 1),
+
+           -webkit-clip-path 0.9s cubic-bezier(0.77, 0, 0.175, 1),
+
+           opacity 0.5s ease 0.5s;
+
+}
+
+.curtain-overlay.open {
+
+    clip-path: circle(0% at 50% 50%);
+
+    -webkit-clip-path: circle(0% at 50% 50%);
+
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+.curtain-center {
+
+    text-align: center;
+
+    color: #fff;
+
+    padding: 24px;
+
+    transition: opacity 0.3s ease, transform 0.3s ease;
+
+}
+
+.curtain-overlay.open .curtain-center {
+
+    opacity: 0;
+
+    transform: scale(0.85);
+
+}
+
+.curtain-center h1 {
+
+    margin: 0 0 10px;
+
+    font-size: 2.2rem;
+
+    text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+
+}
+
+.curtain-center p {
+
+    margin: 0 0 24px;
+
+    font-size: 1rem;
+
+    color: #e0e7ff;
+
+}
+
+.curtain-btn {
+
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+
+    color: #fff;
+
+    border: none;
+
+    padding: 14px 36px;
+    font-size: 1.08rem;
+
+    font-weight: 700;
+
+    border-radius: 99px;
+
+    cursor: pointer;
+
+    box-shadow: 0 10px 25px rgba(249,115,22,0.45);
+
+    transition: transform 0.2s, box-shadow 0.2s;
+
+}
+
+.curtain-btn:hover {
+
+    transform: translateY(-2px) scale(1.04);
+
+    box-shadow: 0 14px 30px rgba(249,115,22,0.6);
+
+}
+
+
+
+/* ===== MAIN LAYOUT ===== */
+
+.container { max-width: 1020px; margin: 0 auto; }
+
+
+
+header {
+
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+
+    color: #fff;
+
+    padding: 22px 24px;
+
+    border-radius: 16px;
+
+    box-shadow: 0 10px 25px rgba(79,70,229,0.22);
+
+    margin-bottom: 18px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+     gap: 14px;
+
+ }
+
+ header h1 { margin: 0; font-size: 1.55rem; }
+
+ .stats { font-size: 0.9rem; color: #e0e7ff; font-weight: 600; margin-top: 4px; }
+
+
+
+ .progress-bar {
+
+     width: 100%; height: 10px; background: rgba(255,255,255,0.25);
+
+     border-radius: 99px; overflow: hidden; margin-top: 6px;
+
+ }
+
+  .progress-fill { height: 100%; background: #34d399; width: 0%; transition: width 0.35s
+ease; }
+
+
+
+ /* ===== STEPPER NAV ===== */
+
+ .stepper {
+
+     display: grid;
+
+     grid-template-columns: repeat(3, 1fr);
+
+     gap: 10px;
+
+     margin-bottom: 18px;
+
+ }
+
+ .step-tab {
+
+     background: #fff;
+
+     border: 2px solid var(--border);
+
+     padding: 12px 10px;
+
+     border-radius: 12px;
+
+     text-align: center;
+
+     font-weight: 700;
+    font-size: 0.88rem;
+
+    color: var(--muted);
+
+    cursor: pointer;
+
+    transition: 0.25s;
+
+}
+
+.step-tab.active {
+
+    border-color: var(--primary);
+
+    background: #eef2ff;
+
+    color: var(--primary);
+
+    box-shadow: 0 4px 12px rgba(79,70,229,0.12);
+
+}
+
+
+
+/* ===== STEP CARDS ===== */
+
+.card {
+
+    background: var(--card);
+
+    padding: 24px;
+
+    border-radius: 16px;
+
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+
+    margin-bottom: 18px;
+
+    border: 1px solid rgba(79,70,229,0.08);
+
+}
+
+.step-card { display: none; }
+
+.step-card.active { display: block; }
+
+
+
+h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); }
+
+.subtext { font-size: 0.86rem; color: var(--muted); margin: -6px 0 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.days-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+
+    gap: 10px;
+
+    margin-top: 8px;
+
+}
+
+.day-box {
+
+    background: #f8fafc;
+
+    border: 1px solid var(--border);
+
+    padding: 10px;
+
+    border-radius: 10px;
+
+    text-align: center;
+
+}
+
+.topic-form {
+
+    display: grid;
+
+    grid-template-columns: 2fr 1fr 1fr 0.7fr 1.6fr auto;
+
+    gap: 8px;
+
+    align-items: end;
+
+}
+
+@media (max-width: 820px) {
+
+    .grid-2, .topic-form, .stepper { grid-template-columns: 1fr; }
+
+}
+ label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; font-
+weight: 700; }
+
+ input, select {
+
+     width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+
+     border-radius: 8px; font-size: 0.9rem; background: #fff;
+
+ }
+
+
+
+ button {
+
+     background: var(--primary); color: #fff; border: none; padding: 10px 16px;
+
+     border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+
+ }
+
+ button:hover { background: var(--primary-hover); }
+
+ .btn-done { background: var(--done); padding: 6px 12px; font-size: 0.8rem; }
+
+ .btn-miss { background: var(--miss); padding: 6px 12px; font-size: 0.8rem; }
+
+ .btn-del { background: #9ca3af; padding: 4px 9px; font-size: 0.75rem; }
+
+ .btn-secondary { background: #374151; }
+
+ .btn-print { background: #0284c7; }
+
+ .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+
+ .btn-outline:hover { background: #eef2ff; }
+
+
+
+ .nav-row {
+
+     margin-top: 20px;
+
+     display: flex;
+
+     justify-content: space-between;
+
+     align-items: center;
+
+     flex-wrap: wrap;
+     gap: 10px;
+
+     padding-top: 14px;
+
+     border-top: 1px dashed var(--border);
+
+ }
+
+
+
+ .topic-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+ .topic-chip {
+
+     display: flex; justify-content: space-between; align-items: center;
+
+     background: #f9fafb; border: 1px solid var(--border); padding: 10px 12px;
+
+     border-radius: 10px; font-size: 0.88rem; flex-wrap: wrap; gap: 8px;
+
+ }
+
+  .badge { padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 700;
+color: #fff; }
+
+ .badge.Weak { background: var(--miss); }
+
+ .badge.Medium { background: var(--warn); }
+
+ .badge.Strong { background: var(--done); }
+
+ .badge.Day { background: #6366f1; }
+
+
+
+ .day-group {
+
+     border-left: 4px solid var(--primary);
+
+     background: #fafafa;
+
+     padding: 12px 14px;
+
+     border-radius: 0 12px 12px 0;
+
+     margin-bottom: 16px;
+
+ }
+
+ .day-title {
+        font-weight: 700; margin-bottom: 10px; color: var(--primary);
+
+        display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+
+        font-size: 1rem;
+
     }
 
-    /* ===== CIRCLE REVEAL (VIDEO EDIT STYLE) OVERLAY ===== */
-    .curtain-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: linear-gradient(160deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      /* Shuru mein poori screen cover */
-      clip-path: circle(150% at 50% 50%);
-      transition: clip-path 1s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s ease 0.8s;
-    }
-    .curtain-overlay.open {
-      /* Click karte hi circle ke andar simat kar page khol dega */
-      clip-path: circle(0% at 50% 50%);
-      pointer-events: none;
-    }
-
-    .curtain-center {
-      text-align: center;
-      color: #fff;
-      padding: 24px;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .curtain-overlay.open .curtain-center {
-      opacity: 0;
-      transform: scale(0.85);
-    }
-    .curtain-center h1 {
-      margin: 0 0 10px;
-      font-size: 2.3rem;
-      letter-spacing: 0.5px;
-      text-shadow: 0 4px 20px rgba(0,0,0,0.4);
-    }
-    .curtain-center p {
-      margin: 0 0 26px;
-      font-size: 1rem;
-      color: #e0e7ff;
-    }
-    .curtain-btn {
-      background: linear-gradient(135deg, #f59e0b, #f97316);
-      color: #fff;
-      border: none;
-      padding: 14px 36px;
-      font-size: 1.08rem;
-      font-weight: 700;
-      border-radius: 99px;
-      cursor: pointer;
-      box-shadow: 0 10px 25px rgba(249,115,22,0.45);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .curtain-btn:hover {
-      transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 14px 30px rgba(249,115,22,0.6);
-    }
-
-    /* ===== MAIN LAYOUT ===== */
-    .container { max-width: 1020px; margin: 0 auto; }
-
-    header {
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      color: #fff;
-      padding: 22px 24px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(79,70,229,0.22);
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-    header h1 { margin: 0; font-size: 1.55rem; }
-    .stats { font-size: 0.9rem; color: #e0e7ff; font-weight: 600; margin-top: 4px; }
-
-    .progress-bar {
-      width: 100%; height: 10px; background: rgba(255,255,255,0.25);
-      border-radius: 99px; overflow: hidden; margin-top: 6px;
-    }
-    .progress-fill {
-      height: 100%; background: #34d399; width: 0%;
-      transition: width 0.35s ease;
-    }
-
-    /* ===== STEPPER NAV ===== */
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .step-tab {
-      background: #fff;
-      border: 2px solid var(--border);
-      padding: 12px 10px;
-      border-radius: 12px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--muted);
-      cursor: pointer;
-      transition: 0.25s;
-    }
-    .step-tab.active {
-      border-color: var(--primary);
-      background: #eef2ff;
-      color: var(--primary);
-      box-shadow: 0 4px 12px rgba(79,70,229,0.12);
-    }
-
-    /* ===== STEP CARDS ===== */
-    .card {
-      background: var(--card);
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-      margin-bottom: 18px;
-      border: 1px solid rgba(79,70,229,0.08);
-      animation: fadeSlide 0.35s ease;
-    }
-    .step-card { display: none; }
-    .step-card.active { display: block; }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); }
-    .subtext { font-size: 0.86rem; color: var(--muted); margin: -6px 0 14px; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .day-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
-    .topic-form {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 0.7fr 1.6fr auto;
-      gap: 8px;
-      align-items: end;
-    }
-    @media (max-width: 820px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .topic-form { grid-template-columns: 1fr; }
-      .stepper { grid-template-columns: 1fr; }
-    }
-
-    label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 700; }
-    input, select {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 0.9rem; background: #fff;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
-    }
-
-    button {
-      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
-      border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
-      transition: 0.2s;
-    }
-    button:hover { background: var(--primary-hover); }
-    .btn-done { background: var(--done); padding: 6px 12px; font-size: 0.8rem; }
-    .btn-miss { background: var(--miss); padding: 6px 12px; font-size: 0.8rem; }
-    .btn-del { background: #9ca3af; padding: 4px 9px; font-size: 0.75rem; }
-    .btn-secondary { background: #374151; }
-    .btn-print { background: #0284c7; }
-    .btn-outline {
-      background: #fff;
-      color: var(--primary);
-      border: 2px solid var(--primary);
-    }
-    .btn-outline:hover { background: #eef2ff; }
-
-    .nav-row {
-      margin-top: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .topic-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .topic-chip {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #f9fafb; border: 1px solid var(--border); padding: 10px 12px;
-      border-radius: 10px; font-size: 0.88rem; flex-wrap: wrap; gap: 8px;
-    }
-    .badge {
-      padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; color: #fff;
-    }
-    .badge.Weak { background: var(--miss); }
-    .badge.Medium { background: var(--warn); }
-    .badge.Strong { background: var(--done); }
-    .badge.Day { background: #6366f1; }
-
-    .day-group {
-      border-left: 4px solid var(--primary);
-      background: #fafafa;
-      padding: 12px 14px;
-      border-radius: 0 12px 12px 0;
-      margin-bottom: 16px;
-    }
-    .day-title {
-      font-weight: 700; margin-bottom: 10px; color: var(--primary);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-      font-size: 1rem;
-    }
     .task-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #fff; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 10px; margin-bottom: 8px; gap: 10px; flex-wrap: wrap;
+
+        display: flex; justify-content: space-between; align-items: center;
+
+        background: #fff; padding: 10px 12px; border: 1px solid var(--border);
+
+        border-radius: 10px; margin-bottom: 8px; gap: 10px; flex-wrap: wrap;
+
     }
-    .task-item.completed {
-      opacity: 0.62; text-decoration: line-through; background: #ecfdf5;
-    }
+
+    .task-item.completed { opacity: 0.62; text-decoration: line-through; background: #ecfdf5;
+}
+
     .task-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-    .task-link { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 0.8rem; }
-    .task-link:hover { text-decoration: underline; }
+
+  .task-link { color: var(--primary); text-decoration: none; font-weight: 600; font-size:
+0.8rem; }
+
     .actions { display: flex; gap: 6px; }
+
     .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 0.94rem; }
 
+
+
     @media print {
-      .no-print, .curtain-overlay, .stepper { display: none !important; }
-      .step-card { display: block !important; box-shadow: none; border: 1px solid #ddd; }
-      body { background: #fff; padding: 0; }
+
+        .no-print, .curtain-overlay, .stepper { display: none !important; }
+
+        .step-card { display: block !important; box-shadow: none; border: 1px solid #ddd; }
+
+        body { background: #fff; padding: 0; }
+
     }
-  </style>
+
+    </style>
+
 </head>
+
 <body>
 
-  <!-- ===== CIRCLE REVEAL OVERLAY ===== -->
-  <div class="curtain-overlay" id="curtain">
-    <div class="curtain-center">
-      <h1>✨ Pro Smart Study Planner</h1>
-      <p>Aapke Board Exams ka Step-by-Step Auto-Adjusting Timetable</p>
-      <button type="button" class="curtain-btn" id="startBtn">Start Now →</button>
-    </div>
+
+
+    <!-- ===== CIRCLE REVEAL OVERLAY ===== -->
+<div class="curtain-overlay" id="curtain">
+
+ <div class="curtain-center">
+
+  <h1>✨ Pro Smart Study Planner</h1>
+
+  <p>Aapke Board Exams ka Step-by-Step Auto-Adjusting Timetable</p>
+
+  <button type="button" class="curtain-btn" onclick="openPlanner()">Start Now
+→</button>
+
+ </div>
+
+</div>
+
+
+
+<div class="container">
+
+ <header>
+
+  <div>
+
+   <h1>🎯 Pro Smart Study Planner</h1>
+
+   <div class="stats" id="countdown">Exam countdown set karein</div>
+
   </div>
 
-  <div class="container">
-    <header>
-      <div>
-        <h1>🎯 Pro Smart Study Planner</h1>
-        <div class="stats" id="countdown">Exam countdown set karein</div>
-      </div>
-      <div style="min-width: 220px;">
-        <div class="stats" id="progressText">Progress: 0% (0/0)</div>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      </div>
-    </header>
+  <div style="min-width: 220px;">
 
-    <!-- STEPPER TABS -->
-    <div class="stepper no-print">
-      <div class="step-tab active" id="tab1" onclick="goToStep(1)">Card 1: Exam Date & Hours</div>
-      <div class="step-tab" id="tab2" onclick="goToStep(2)">Card 2: Day-Wise Topics & Links</div>
-      <div class="step-tab" id="tab3" onclick="goToStep(3)">Card 3: Smart Timetable</div>
-    </div>
+   <div class="stats" id="progressText">Progress: 0% (0/0)</div>
 
-    <!-- CARD 1: EXAM DATE & DAILY HOURS -->
-    <div class="card step-card active no-print" id="step1">
-      <h2>📅 Card 1: Exam Date & Daily Study Hours</h2>
-      <p class="subtext">Pehle apni exam date aur har din kitne ghante padh sakte hain wo set karein (0 = Chutti).</p>
+   <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 
-      <div class="grid-2">
-        <div>
-          <label>Exam Date</label>
-          <input type="date" id="examDate" />
-        </div>
-        <div>
-          <label>Preferred Study Slot Label (Optional)</label>
-          <input type="text" id="slotLabel" placeholder="e.g., Morning / PW Live ke baad" />
-        </div>
-      </div>
-
-      <label style="margin-top: 16px;">Har Din Kitne Ghante Padh Sakte Hain?</label>
-      <div class="days-grid">
-        <div class="day-box"><label>Sunday</label><input type="number" id="h0" min="0" max="16" step="0.5" value="5" /></div>
-        <div class="day-box"><label>Monday</label><input type="number" id="h1" min="0" max="16" step="0.5" value="2" /></div>
-        <div class="day-box"><label>Tuesday</label><input type="number" id="h2" min="0" max="16" step="0.5" value="2" /></div>
-        <div class="day-box"><label>Wednesday</label><input type="number" id="h3" min="0" max="16" step="0.5" value="3" /></div>
-        <div class="day-box"><label>Thursday</label><input type="number" id="h4" min="0" max="16" step="0.5" value="2" /></div>
-        <div class="day-box"><label>Friday</label><input type="number" id="h5" min="0" max="16" step="0.5" value="2" /></div>
-        <div class="day-box"><label>Saturday</label><input type="number" id="h6" min="0" max="16" step="0.5" value="4" /></div>
-      </div>
-
-      <div class="nav-row">
-        <button class="btn-secondary" onclick="clearAll()">Reset All Data</button>
-        <button onclick="saveStep1AndNext()">Next Step: Topics & YouTube Slots →</button>
-      </div>
-    </div>
-
-    <!-- CARD 2: DAY-WISE TOPICS + YOUTUBE LINKS -->
-    <div class="card step-card no-print" id="step2">
-      <h2>📚 Card 2: Day-Wise Topics & PW / YouTube Links</h2>
-      <p class="subtext">Har topic ke liye din choose karein (jaise Sunday ke 5 ghante wale slot mein kaunsa YouTube video/topic padhna hai).</p>
-
-      <div class="topic-form">
-        <div>
-          <label>Chapter / Topic Name</label>
-          <input type="text" id="tTitle" placeholder="e.g., Maths - Quadratic Equations" />
-        </div>
-        <div>
-          <label>Kis Din Padhna Hai?</label>
-          <select id="tDay">
-            <option value="any">Auto (Any Day)</option>
-            <option value="0">Sunday</option>
-            <option value="1">Monday</option>
-            <option value="2">Tuesday</option>
-            <option value="3">Wednesday</option>
-            <option value="4">Thursday</option>
-            <option value="5">Friday</option>
-            <option value="6">Saturday</option>
-          </select>
-        </div>
-        <div>
-          <label>Priority</label>
-          <select id="tPriority">
-            <option value="Weak">Weak (High)</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Strong">Strong (Easy)</option>
-          </select>
-        </div>
-        <div>
-          <label>Hours</label>
-          <input type="number" id="tHours" min="0.5" max="10" step="0.5" value="1.5" />
-        </div>
-        <div>
-          <label>PW / YouTube Link</label>
-          <input type="url" id="tLink" placeholder="https://youtube.com/..." />
-        </div>
-        <button onclick="addTopic()">+ Add</button>
-      </div>
-
-      <div class="topic-list" id="topicList"></div>
-
-      <div class="nav-row">
-        <button class="btn-outline" onclick="goToStep(1)">← Back to Card 1</button>
-        <button onclick="generateAndShowStep3()">Generate Smart Timetable →</button>
-      </div>
-    </div>
-
-    <!-- CARD 3: SMART TIMETABLE -->
-    <div class="card step-card" id="step3">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-        <h2 style="margin:0;">🚀 Card 3: Aapka Smart Auto-Adjusting Timetable</h2>
-        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
-          <button class="btn-outline" onclick="goToStep(2)">+ Edit Topics</button>
-        </div>
-      </div>
-
-      <div id="planContainer" class="empty">Abhi timetable nahi bana hai. Card 2 mein chapters add karke Generate par click karein.</div>
-
-      <div class="nav-row no-print">
-        <button class="btn-outline" onclick="goToStep(1)">← Card 1 (Dates)</button>
-        <button class="btn-secondary" onclick="clearAll()">Reset All Data</button>
-      </div>
-    </div>
   </div>
 
-  <script>
-    const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
-    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+ </header>
 
-    let state = JSON.parse(localStorage.getItem('proSmartStudyV2')) || {
-      examDate: '',
-      slotLabel: 'Flexible Slot',
-      dailyHours: [5, 2, 2, 3, 2, 2, 4],
-      topics: [],
-      schedule: []
-    };
 
-    // Start Now Button -> Circle Reveal Animation
-    document.getElementById('startBtn').addEventListener('click', function () {
-      const curtain = document.getElementById('curtain');
-      curtain.classList.add('open');
-      setTimeout(() => {
-        curtain.style.display = 'none';
-      }, 1050);
+
+ <div class="stepper no-print">
+
+  <div class="step-tab active" id="tab1" onclick="goToStep(1)">Card 1: Exam Date &
+Hours</div>
+
+   <div class="step-tab" id="tab2" onclick="goToStep(2)">Card 2: Day-Wise Topics &
+Links</div>
+
+  <div class="step-tab" id="tab3" onclick="goToStep(3)">Card 3: Smart Timetable</div>
+ </div>
+
+
+
+ <!-- CARD 1 -->
+
+ <div class="card step-card active no-print" id="step1">
+
+  <h2>📅 Card 1: Exam Date & Daily Study Hours</h2>
+
+   <p class="subtext">Pehle apni exam date aur har din kitne ghante padh sakte hain wo
+set karein (0 = Chutti).</p>
+
+
+
+  <div class="grid-2">
+
+   <div>
+
+    <label>Exam Date</label>
+
+    <input type="date" id="examDate" />
+
+   </div>
+
+   <div>
+
+    <label>Preferred Study Slot Label (Optional)</label>
+
+    <input type="text" id="slotLabel" placeholder="e.g., Morning / PW Live ke baad" />
+
+   </div>
+
+  </div>
+
+
+
+  <label style="margin-top: 16px;">Har Din Kitne Ghante Padh Sakte Hain?</label>
+
+  <div class="days-grid">
+
+   <div class="day-box"><label>Sunday</label><input type="number" id="h0" min="0"
+max="16" step="0.5" value="5" /></div>
+
+   <div class="day-box"><label>Monday</label><input type="number" id="h1" min="0"
+max="16" step="0.5" value="2" /></div>
+
+   <div class="day-box"><label>Tuesday</label><input type="number" id="h2" min="0"
+max="16" step="0.5" value="2" /></div>
+   <div class="day-box"><label>Wednesday</label><input type="number" id="h3"
+min="0" max="16" step="0.5" value="3" /></div>
+
+   <div class="day-box"><label>Thursday</label><input type="number" id="h4" min="0"
+max="16" step="0.5" value="2" /></div>
+
+   <div class="day-box"><label>Friday</label><input type="number" id="h5" min="0"
+max="16" step="0.5" value="2" /></div>
+
+   <div class="day-box"><label>Saturday</label><input type="number" id="h6" min="0"
+max="16" step="0.5" value="4" /></div>
+
+  </div>
+
+
+
+  <div class="nav-row">
+
+   <button type="button" class="btn-secondary" onclick="clearAll()">Reset All
+Data</button>
+
+    <button type="button" onclick="saveStep1AndNext()">Next Step: Topics & YouTube
+Slots →</button>
+
+  </div>
+
+ </div>
+
+
+
+ <!-- CARD 2 -->
+
+ <div class="card step-card no-print" id="step2">
+
+  <h2>📚 Card 2: Day-Wise Topics & PW / YouTube Links</h2>
+
+   <p class="subtext">Har topic ke liye din choose karein (jaise Sunday ke 5 ghante wale
+slot mein kaunsa YouTube video/topic padhna hai).</p>
+
+
+
+  <div class="topic-form">
+
+   <div>
+
+    <label>Chapter / Topic Name</label>
+
+    <input type="text" id="tTitle" placeholder="e.g., Maths - Quadratic Equations" />
+</div>
+
+<div>
+
+<label>Kis Din Padhna Hai?</label>
+
+<select id="tDay">
+
+ <option value="any">Auto (Any Day)</option>
+
+ <option value="0">Sunday</option>
+
+ <option value="1">Monday</option>
+
+ <option value="2">Tuesday</option>
+
+ <option value="3">Wednesday</option>
+
+ <option value="4">Thursday</option>
+
+ <option value="5">Friday</option>
+
+ <option value="6">Saturday</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>Priority</label>
+
+<select id="tPriority">
+
+ <option value="Weak">Weak (High)</option>
+
+ <option value="Medium" selected>Medium</option>
+
+ <option value="Strong">Strong (Easy)</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>Hours</label>
+
+<input type="number" id="tHours" min="0.5" max="10" step="0.5" value="1.5" />
+
+</div>
+   <div>
+
+    <label>PW / YouTube Link</label>
+
+    <input type="url" id="tLink" placeholder="https://youtube.com/..." />
+
+   </div>
+
+   <button type="button" onclick="addTopic()">+ Add</button>
+
+  </div>
+
+
+
+  <div class="topic-list" id="topicList"></div>
+
+
+
+  <div class="nav-row">
+
+   <button type="button" class="btn-outline" onclick="goToStep(1)">← Back to Card
+1</button>
+
+   <button type="button" onclick="generateAndShowStep3()">Generate Smart Timetable
+→</button>
+
+  </div>
+
+ </div>
+
+
+
+ <!-- CARD 3 -->
+
+ <div class="card step-card" id="step3">
+
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-
+wrap:wrap; gap:10px; margin-bottom:10px;">
+
+   <h2 style="margin:0;">🚀 Card 3: Aapka Smart Auto-Adjusting Timetable</h2>
+
+   <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+
+   <button type="button" class="btn-print" onclick="window.print()">Print / Save
+PDF</button>
+
+     <button type="button" class="btn-outline" onclick="goToStep(2)">+ Edit
+Topics</button>
+         </div>
+
+     </div>
+
+
+
+  <div id="planContainer" class="empty">Abhi timetable nahi bana hai. Card 2 mein
+chapters add karke Generate par click karein.</div>
+
+
+
+     <div class="nav-row no-print">
+
+   <button type="button" class="btn-outline" onclick="goToStep(1)">← Card 1
+(Dates)</button>
+
+   <button type="button" class="btn-secondary" onclick="clearAll()">Reset All
+Data</button>
+
+     </div>
+
+ </div>
+
+</div>
+
+
+
+<script>
+
+ // 1. Parda Open Function (Sabse upar rakha hai taaki hamesha kaam kare)
+
+ function openPlanner() {
+
+     var curtain = document.getElementById('curtain');
+
+     if (curtain) {
+
+         curtain.classList.add('open');
+
+         setTimeout(function () {
+
+          curtain.style.display = 'none';
+
+         }, 950);
+
+     }
+
+ }
+ var PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
+
+  var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
+'Saturday'];
+
+
+
+ var defaultState = {
+
+     examDate: '',
+
+     slotLabel: 'Flexible Slot',
+
+     dailyHours: [5, 2, 2, 3, 2, 2, 4],
+
+     topics: [],
+
+     schedule: []
+
+ };
+
+
+
+ var state;
+
+ try {
+
+     state = JSON.parse(localStorage.getItem('proSmartStudyV3')) || defaultState;
+
+ } catch (e) {
+
+     state = defaultState;
+
+ }
+
+
+
+ function goToStep(stepNum) {
+
+     [1, 2, 3].forEach(function (n) {
+
+      document.getElementById('step' + n).classList.toggle('active', n === stepNum);
+
+      document.getElementById('tab' + n).classList.toggle('active', n === stepNum);
+
+     });
+
+     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+ }
+  function save() {
+
+      try { localStorage.setItem('proSmartStudyV3', JSON.stringify(state)); } catch (e) {}
+
+      render();
+
+  }
+
+
+
+  function getToday() {
+
+      return new Date().toISOString().split('T')[0];
+
+  }
+
+
+
+  function addDays(dateStr, days) {
+
+      var d = new Date(dateStr + 'T00:00:00');
+
+      d.setDate(d.getDate() + days);
+
+      return d.toISOString().split('T')[0];
+
+  }
+
+
+
+  function getDayIndex(dateStr) {
+
+      return new Date(dateStr + 'T00:00:00').getDay();
+
+  }
+
+
+
+  function formatDate(dateStr) {
+
+      var d = new Date(dateStr + 'T00:00:00');
+
+   return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short',
+year: 'numeric' });
+
+  }
+function readStep1Inputs() {
+
+    state.examDate = document.getElementById('examDate').value;
+
+    state.slotLabel = document.getElementById('slotLabel').value.trim() || 'Flexible Slot';
+
+    state.dailyHours = [0,1,2,3,4,5,6].map(function (i) {
+
+        return Math.max(0, parseFloat(document.getElementById('h' + i).value) || 0);
+
     });
 
-    function goToStep(stepNum) {
-      [1, 2, 3].forEach(n => {
-        document.getElementById('step' + n).classList.toggle('active', n === stepNum);
-        document.getElementById('tab' + n).classList.toggle('active', n === stepNum);
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+}
 
-    function save() {
-      localStorage.setItem('proSmartStudyV2', JSON.stringify(state));
-      render();
-    }
 
-    function getToday() {
-      return new Date().toISOString().split('T')[0];
-    }
 
-    function addDays(dateStr, days) {
-      const d = new Date(dateStr + 'T00:00:00');
-      d.setDate(d.getDate() + days);
-      return d.toISOString().split('T')[0];
-    }
+function saveStep1AndNext() {
 
-    function getDayIndex(dateStr) {
-      return new Date(dateStr + 'T00:00:00').getDay();
-    }
+    readStep1Inputs();
 
-    function formatDate(dateStr) {
-      const d = new Date(dateStr + 'T00:00:00');
-      return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-    }
+    if (!state.examDate) {
 
-    function readStep1Inputs() {
-      state.examDate = document.getElementById('examDate').value;
-      state.slotLabel = document.getElementById('slotLabel').value.trim() || 'Flexible Slot';
-      state.dailyHours = [0,1,2,3,4,5,6].map(i => Math.max(0, parseFloat(document.getElementById('h' + i).value) || 0));
-    }
-
-    function saveStep1AndNext() {
-      readStep1Inputs();
-      if (!state.examDate) {
         alert('Kripya pehle Exam Date select karein!');
+
         return;
-      }
-      if (state.dailyHours.every(h => h === 0)) {
+
+    }
+
+    if (state.dailyHours.every(function (h) { return h === 0; })) {
+
         alert('Kam se kam ek din mein 0 se zyada study hours daalein!');
+
         return;
-      }
-      save();
-      goToStep(2);
+
     }
 
-    function addTopic() {
-      const title = document.getElementById('tTitle').value.trim();
-      const preferredDay = document.getElementById('tDay').value;
-      const priority = document.getElementById('tPriority').value;
-      const hours = Math.max(0.5, parseFloat(document.getElementById('tHours').value) || 1);
-      const link = document.getElementById('tLink').value.trim();
+    save();
 
-      if (!title) {
+    goToStep(2);
+
+}
+
+
+
+function addTopic() {
+
+    var title = document.getElementById('tTitle').value.trim();
+
+    var preferredDay = document.getElementById('tDay').value;
+
+    var priority = document.getElementById('tPriority').value;
+    var hours = Math.max(0.5, parseFloat(document.getElementById('tHours').value) || 1);
+
+    var link = document.getElementById('tLink').value.trim();
+
+
+
+    if (!title) {
+
         alert('Chapter / Topic ka naam likhna zaroori hai!');
-        return;
-      }
 
-      state.topics.push({
+        return;
+
+    }
+
+
+
+    state.topics.push({
+
         id: Date.now(),
-        title,
-        preferredDay,
-        priority,
-        hours,
-        link
-      });
 
-      document.getElementById('tTitle').value = '';
-      document.getElementById('tLink').value = '';
-      save();
+        title: title,
+
+        preferredDay: preferredDay,
+
+        priority: priority,
+
+        hours: hours,
+
+        link: link
+
+    });
+
+
+
+    document.getElementById('tTitle').value = '';
+
+    document.getElementById('tLink').value = '';
+
+    save();
+
+}
+
+
+
+function deleteTopic(id) {
+
+    state.topics = state.topics.filter(function (t) { return t.id !== id; });
+
+    save();
+
+}
+ function allocateTasks(tasksList, startDate) {
+
+  var allocated = [];
+
+  var usedHours = {};
+
+  var maxSearchDays = 365;
+
+
+
+  var sorted = tasksList.slice().sort(function (a, b) {
+
+   var aFixed = a.preferredDay !== 'any' ? 0 : 1;
+
+   var bFixed = b.preferredDay !== 'any' ? 0 : 1;
+
+   if (aFixed !== bFixed) return aFixed - bFixed;
+
+   return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+
+  });
+
+
+
+  sorted.forEach(function (task) {
+
+   var placed = false;
+
+   var searchDate = startDate;
+
+
+
+   for (var step = 0; step < maxSearchDays; step++) {
+
+    var dayIdx = getDayIndex(searchDate);
+
+    var cap = state.dailyHours[dayIdx];
+
+    var used = usedHours[searchDate] || 0;
+
+    var dayMatches = (task.preferredDay === 'any') || (parseInt(task.preferredDay, 10) ===
+dayIdx);
+
+
+
+    if (dayMatches && cap > 0 && (used + task.hours <= cap || used === 0)) {
+
+        allocated.push({
+         id: task.id,
+
+         title: task.title,
+
+         preferredDay: task.preferredDay,
+
+         priority: task.priority,
+
+         hours: task.hours,
+
+         link: task.link,
+
+         date: searchDate,
+
+         done: false
+
+        });
+
+        usedHours[searchDate] = used + task.hours;
+
+        placed = true;
+
+        break;
+
     }
 
-    function deleteTopic(id) {
-      state.topics = state.topics.filter(t => t.id !== id);
-      save();
-    }
+    searchDate = addDays(searchDate, 1);
 
-    function allocateTasks(tasksList, startDate) {
-      const allocated = [];
-      const usedHours = {};
-      const maxSearchDays = 365;
+}
 
-      const sorted = [...tasksList].sort((a, b) => {
-        const aFixed = a.preferredDay !== 'any' ? 0 : 1;
-        const bFixed = b.preferredDay !== 'any' ? 0 : 1;
-        if (aFixed !== bFixed) return aFixed - bFixed;
-        return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-      });
 
-      sorted.forEach(task => {
-        let placed = false;
-        let searchDate = startDate;
 
-        for (let step = 0; step < maxSearchDays; step++) {
-          const dayIdx = getDayIndex(searchDate);
-          const cap = state.dailyHours[dayIdx];
-          const used = usedHours[searchDate] || 0;
-          const dayMatches = (task.preferredDay === 'any') || (parseInt(task.preferredDay, 10) === dayIdx);
+if (!placed) {
 
-          if (dayMatches && cap > 0 && (used + task.hours <= cap || used === 0)) {
-            allocated.push({ ...task, date: searchDate, done: false });
-            usedHours[searchDate] = used + task.hours;
-            placed = true;
-            break;
-          }
-          searchDate = addDays(searchDate, 1);
+    allocated.push({
+
+        id: task.id,
+
+        title: task.title,
+
+        preferredDay: task.preferredDay,
+
+        priority: task.priority,
+
+        hours: task.hours,
+
+        link: task.link,
+
+        date: startDate,
+
+        done: false
+            });
+
         }
 
-        if (!placed) {
-          allocated.push({ ...task, date: startDate, done: false });
-        }
-      });
+    });
 
-      allocated.sort((a, b) => a.date.localeCompare(b.date));
-      return allocated;
-    }
 
-    function generateAndShowStep3() {
-      readStep1Inputs();
-      if (!state.examDate) {
+
+    allocated.sort(function (a, b) { return a.date.localeCompare(b.date); });
+
+    return allocated;
+
+}
+
+
+
+function generateAndShowStep3() {
+
+    readStep1Inputs();
+
+    if (!state.examDate) {
+
         alert('Pehle Card 1 mein Exam Date set karein!');
+
         goToStep(1);
+
         return;
-      }
-      if (state.topics.length === 0) {
+
+    }
+
+    if (state.topics.length === 0) {
+
         alert('Kam se kam ek chapter/topic add karein!');
+
         return;
-      }
 
-      state.schedule = allocateTasks(state.topics, getToday());
-      save();
-      goToStep(3);
     }
 
-    function toggleDone(id) {
-      const task = state.schedule.find(t => t.id === id);
-      if (task) {
-        task.done = !task.done;
-        save();
-      }
-    }
+    state.schedule = allocateTasks(state.topics, getToday());
 
-    function autoShiftMissed(id) {
+    save();
+
+    goToStep(3);
+
+}
+
+
+
+function toggleDone(id) {
+
+    var task = state.schedule.find(function (t) { return t.id === id; });
+      if (task) {
+
+          task.done = !task.done;
+
+          save();
+
+      }
+
+  }
+
+
+
+  function autoShiftMissed(id) {
+
       readStep1Inputs();
-      const target = state.schedule.find(t => t.id === id);
+
+      var target = state.schedule.find(function (t) { return t.id === id; });
+
       if (!target) return;
 
-      const completed = state.schedule.filter(t => t.done);
-      cons
+
+
+      var completed = state.schedule.filter(function (t) { return t.done; });
+
+   var pendingFromTarget = state.schedule.filter(function (t) { return !t.done && t.date >=
+target.date; });
+
+   var earlierPending = state.schedule.filter(function (t) { return !t.done && t.date <
+target.date; });
+
+
+
+      var nextStartDate = addDays(target.date, 1);
+
+      var rescheduled = allocateTasks(pendingFromTarget, nextStartDate);
+
+
+
+      state.schedule = completed.concat(earlierPending, rescheduled)
+
+          .sort(function (a, b) { return a.date.localeCompare(b.date); });
+
+      save();
+
+  }
+
+
+
+  function clearAll() {
+
+      if (confirm('Kya aap saare chapters aur timetable delete karna chahte hain?')) {
+         try { localStorage.removeItem('proSmartStudyV3'); } catch (e) {}
+
+         state = {
+
+          examDate: '',
+
+          slotLabel: 'Flexible Slot',
+
+          dailyHours: [5, 2, 2, 3, 2, 2, 4],
+
+          topics: [],
+
+          schedule: []
+
+         };
+
+         render();
+
+         goToStep(1);
+
+     }
+
+ }
+
+
+
+ function render() {
+
+     document.getElementById('examDate').value = state.examDate || '';
+
+     document.getElementById('slotLabel').value = state.slotLabel || '';
+
+     state.dailyHours.forEach(function (h, i) {
+
+         document.getElementById('h' + i).value = h;
+
+     });
+
+
+
+     var cd = document.getElementById('countdown');
+
+     if (state.examDate) {
+
+    var diff = Math.ceil((new Date(state.examDate + 'T00:00:00') - new Date(getToday() +
+'T00:00:00')) / 86400000);
+
+         cd.textContent = diff >= 0
+
+          ? 'Exam mein bache din: ' + diff + ' din (' + formatDate(state.examDate) + ')'
+        : 'Exam date nikal chuki hai';
+
+   } else {
+
+       cd.textContent = 'Exam countdown set karein';
+
+   }
+
+
+
+   var topicList = document.getElementById('topicList');
+
+   if (state.topics.length === 0) {
+
+   topicList.innerHTML = '<div class="empty" style="padding:10px;">Abhi koi topic add
+nahi hua hai.</div>';
+
+   } else {
+
+       topicList.innerHTML = state.topics.map(function (t) {
+
+    var dayLabel = t.preferredDay === 'any' ? 'Auto Day' :
+DAY_NAMES[parseInt(t.preferredDay, 10)];
+
+    var linkHtml = t.link ? ' <a href="' + t.link + '" target="_blank" class="task-link">🔗
+Lecture</a>' : '';
+
+        return '<div class="topic-chip"><div><strong>' + t.title + '</strong> ' +
+
+         '<span class="badge Day">' + dayLabel + '</span> ' +
+
+         '<span class="badge ' + t.priority + '">' + t.priority + '</span> ' +
+
+         '<span style="color:#6b7280;margin-left:6px;">' + t.hours + ' hrs</span>' + linkHtml +
+
+      '</div><button type="button" class="btn-del" onclick="deleteTopic(' + t.id +
+')">Remove</button></div>';
+
+       }).join('');
+
+   }
+
+
+
+   var total = state.schedule.length;
+
+   var done = state.schedule.filter(function (t) { return t.done; }).length;
+
+   var pct = total === 0 ? 0 : Math.round((done / total) * 100);
+     document.getElementById('progressText').textContent = 'Progress: ' + pct + '% (' + done +
+'/' + total + ')';
+
+   document.getElementById('progressFill').style.width = pct + '%';
+
+
+
+   var container = document.getElementById('planContainer');
+
+   if (total === 0) {
+
+       container.className = 'empty';
+
+   container.innerHTML = 'Abhi timetable nahi bana hai. Card 2 mein chapters add karke
+Generate par click karein.';
+
+       return;
+
+   }
+
+
+
+   var grouped = {};
+
+   state.schedule.forEach(function (t) {
+
+       if (!grouped[t.date]) grouped[t.date] = [];
+
+       grouped[t.date].push(t);
+
+   });
+
+
+
+   var dates = Object.keys(grouped).sort();
+
+   container.className = '';
+
+   container.innerHTML = dates.map(function (date) {
+
+       var dayHrs = grouped[date].reduce(function (sum, x) { return sum + x.hours; }, 0);
+
+       var cap = state.dailyHours[getDayIndex(date)];
+
+       var itemsHtml = grouped[date].map(function (t) {
+
+        var doneCls = t.done ? ' completed' : '';
+
+    var linkPart = t.link ? ' | <a href="' + t.link + '" target="_blank" class="task-link">▶ Watch
+Lecture</a>' : '';
+     var shiftBtn = !t.done ? '<button type="button" class="btn-miss"
+onclick="autoShiftMissed(' + t.id + ')">Miss & Auto-Shift</button>' : '';
+
+        return '<div class="task-item' + doneCls + '"><div><strong>' + t.title + '</strong> ' +
+
+         '<span class="badge ' + t.priority + '">' + t.priority + '</span>' +
+
+       '<div class="task-meta">Duration: ' + t.hours + ' hrs | Slot: ' + state.slotLabel + linkPart
++ '</div></div>' +
+
+      '<div class="actions no-print"><button type="button" class="btn-done"
+onclick="toggleDone(' + t.id + ')">' +
+
+         (t.done ? 'Undo' : 'Done') + '</button>' + shiftBtn + '</div></div>';
+
+       }).join('');
+
+
+
+    return '<div class="day-group"><div class="day-title"><span>' + formatDate(date) +
+'</span>' +
+
+     '<span style="font-size:0.82rem;color:#6b7280;">Load: ' + dayHrs + ' / ' + cap + '
+hrs</span></div>' +
+
+        itemsHtml + '</div>';
+
+      }).join('');
+
+  }
+
+
+
+  render();
+
+ </script>
+
+</body>
+
+</html>
+
