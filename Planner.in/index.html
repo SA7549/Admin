@@ -305,8 +305,32 @@
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 0.92rem; }
 
+    /* ===== CREATOR LOGO FOOTER ===== */
+    .creator-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 24px 0 8px;
+    }
+    .creator-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(15, 27, 51, 0.92);
+      border: 1.5px solid rgba(249, 115, 22, 0.85);
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.25), inset 0 0 12px rgba(56, 189, 248, 0.12);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f97316;
+      text-decoration: none;
+    }
+    .creator-pill span { color: var(--accent); }
+
     @media print {
-      .no-print, .curtain-overlay, .stepper, #authCard { display: none !important; }
+      .no-print, .curtain-overlay, .stepper, #authCard, .creator-wrap { display: none !important; }
       .step-card { display: block !important; box-shadow: none; border: 1px solid #cbd5e1; }
       body { background: #fff; color: #000; padding: 0; }
       .card, .task-item, .day-group { background: #fff !important; color: #000 !important; box-shadow: none; }
@@ -319,8 +343,8 @@
     <div class="curtain-center">
       <div class="chip">PRO SMART STUDY PLANNER</div>
       <h1>Board Exam Vault Planner</h1>
-      <p>Auto-adjusting timetable, day-wise targets, aur live progress tracker.</p>
-      <button type="button" class="curtain-btn" onclick="openPlanner()">Start Now →</button>
+      <p>Auto-adjusting schedules, day-wise targets, and real-time progress tracking.</p>
+      <button type="button" class="curtain-btn" onclick="openPlanner()">Start Now &rarr;</button>
     </div>
   </div>
 
@@ -329,7 +353,7 @@
     <div class="card" id="authCard" style="text-align:center; max-width:460px; margin:48px auto;">
       <div class="chip">SECURE STUDENT LOGIN</div>
       <h2 style="margin:12px 0 6px; color:var(--ink);">Sign in to Study Planner</h2>
-      <p class="subtext" style="margin-bottom:0;">Google sign-in ke baad aapka planner aur progress tracker unlock hoga.</p>
+      <p class="subtext" style="margin-bottom:0;">Authenticate with your Google account to access your timetable and activity tracker.</p>
       <button class="google-btn" type="button" onclick="signInWithGoogle()">
         <span>G</span><span>Continue with Google</span>
       </button>
@@ -340,9 +364,9 @@
     <div id="appWrap" style="display:none;">
       <header>
         <div>
-          <div class="chip">CLASS 10 &amp; 12 • SMART TIMETABLE</div>
+          <div class="chip">CLASS 10 &amp; 12 &bull; SMART TIMETABLE</div>
           <h1>Pro Smart Study Planner</h1>
-          <div class="stats" id="countdown">Exam countdown set karein</div>
+          <div class="stats" id="countdown">Set your exam countdown</div>
         </div>
         <div style="min-width:240px; flex:1; max-width:340px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
@@ -363,7 +387,7 @@
       <!-- CARD 1 -->
       <div class="card step-card active no-print" id="step1">
         <h2>Card 1: Exam Date &amp; Daily Study Hours</h2>
-        <p class="subtext">Apni exam date aur har din kitne ghante padh sakte hain wo set karein (0 = Chutti).</p>
+        <p class="subtext">Configure your exam date and available study capacity for each day (0 = Rest Day).</p>
         <div class="grid-2">
           <div>
             <label for="examDate">Exam Date</label>
@@ -371,10 +395,10 @@
           </div>
           <div>
             <label for="slotLabel">Preferred Study Slot Label (Optional)</label>
-            <input type="text" id="slotLabel" placeholder="e.g., Morning / Evening Revision" />
+            <input type="text" id="slotLabel" placeholder="e.g., Morning Block / Evening Revision" />
           </div>
         </div>
-        <label style="margin-top:16px;">Har Din Kitne Ghante Padh Sakte Hain?</label>
+        <label style="margin-top:16px;">Daily Study Capacity (Hours)</label>
         <div class="days-grid">
           <div class="day-box"><label for="h0">Sunday</label><input type="number" id="h0" min="0" max="16" step="0.5" value="5" /></div>
           <div class="day-box"><label for="h1">Monday</label><input type="number" id="h1" min="0" max="16" step="0.5" value="2" /></div>
@@ -386,21 +410,21 @@
         </div>
         <div class="nav-row">
           <button type="button" class="btn-secondary" onclick="clearAll()">Reset All Data</button>
-          <button type="button" onclick="saveStep1AndNext()">Next Step: Topics &amp; Links →</button>
+          <button type="button" onclick="saveStep1AndNext()">Next Step: Topics &amp; Links &rarr;</button>
         </div>
       </div>
 
       <!-- CARD 2 -->
       <div class="card step-card no-print" id="step2">
         <h2>Card 2: Day-Wise Topics &amp; Study Links</h2>
-        <p class="subtext">Har topic ke liye din, priority, ghante aur optional reference link add karein.</p>
+        <p class="subtext">Add each chapter with its preferred day, priority level, estimated hours, and optional reference URL.</p>
         <div class="topic-form">
           <div>
             <label for="tTitle">Chapter / Topic Name</label>
-            <input type="text" id="tTitle" placeholder="e.g., Maths - Quadratic Equations" />
+            <input type="text" id="tTitle" placeholder="e.g., Mathematics &mdash; Quadratic Equations" />
           </div>
           <div>
-            <label for="tDay">Kis Din Padhna Hai?</label>
+            <label for="tDay">Preferred Day</label>
             <select id="tDay">
               <option value="any">Auto (Any Day)</option>
               <option value="0">Sunday</option>
@@ -417,7 +441,7 @@
             <select id="tPriority">
               <option value="Weak">Weak (High)</option>
               <option value="Medium" selected>Medium</option>
-              <option value="Strong">Strong (Easy)</option>
+              <option value="Strong">Strong (Low)</option>
             </select>
           </div>
           <div>
@@ -432,8 +456,8 @@
         </div>
         <div class="topic-list" id="topicList"></div>
         <div class="nav-row">
-          <button type="button" class="btn-outline" onclick="goToStep(1)">← Back to Card 1</button>
-          <button type="button" onclick="generateAndShowStep3()">Generate Smart Timetable →</button>
+          <button type="button" class="btn-outline" onclick="goToStep(1)">&larr; Back to Card 1</button>
+          <button type="button" onclick="generateAndShowStep3()">Generate Smart Timetable &rarr;</button>
         </div>
       </div>
 
@@ -446,12 +470,17 @@
             <button type="button" class="btn-outline" onclick="goToStep(2)">Edit Topics</button>
           </div>
         </div>
-        <div id="planContainer" class="empty">Abhi timetable nahi bana hai. Card 2 mein chapters add karke Generate par click karein.</div>
+        <div id="planContainer" class="empty">No timetable has been generated yet. Add chapters in Card 2 and click Generate Smart Timetable.</div>
         <div class="nav-row no-print">
-          <button type="button" class="btn-outline" onclick="goToStep(1)">← Card 1 (Dates)</button>
+          <button type="button" class="btn-outline" onclick="goToStep(1)">&larr; Card 1 (Dates)</button>
           <button type="button" class="btn-secondary" onclick="clearAll()">Reset All Data</button>
         </div>
       </div>
+    </div>
+
+    <!-- ===== SIGNATURE FOOTER ===== -->
+    <div class="creator-wrap">
+      <div class="creator-pill">CREATED BY <span>@SHIVANAND ARYAN</span></div>
     </div>
   </div>
 
@@ -502,7 +531,7 @@
     function showApp() {
       document.getElementById("authCard").style.display = "none";
       document.getElementById("appWrap").style.display = "block";
-      document.getElementById("userChip").textContent = `${user.name} • ${user.gmail}`;
+      document.getElementById("userChip").textContent = `${user.name} \u2022 ${user.gmail}`;
       render();
     }
 
@@ -517,7 +546,7 @@
         logEvent("GOOGLE_LOGIN", "Study Planner");
         showApp();
       } catch (e) {
-        document.getElementById("authErr").textContent = e?.message || "Sign-in failed";
+        document.getElementById("authErr").textContent = e?.message || "Sign-in failed.";
       }
     };
 
@@ -538,7 +567,7 @@
       }
     });
 
-    // ===== CURTAIN =====
+    // ===== CURTAIN OVERLAY =====
     window.openPlanner = () => {
       const curtain = document.getElementById("curtain");
       if (curtain) {
@@ -618,11 +647,11 @@
     window.saveStep1AndNext = () => {
       readStep1Inputs();
       if (!state.examDate) {
-        alert("Kripya pehle Exam Date select karein!");
+        alert("Please select an exam date before proceeding.");
         return;
       }
       if (state.dailyHours.every((h) => h === 0)) {
-        alert("Kam se kam ek din mein 0 se zyada study hours daalein!");
+        alert("Please allocate study hours greater than zero for at least one day.");
         return;
       }
       save();
@@ -638,7 +667,7 @@
       const link = safeUrl(document.getElementById("tLink").value);
 
       if (!title) {
-        alert("Chapter / Topic ka naam likhna zaroori hai!");
+        alert("Please enter a chapter or topic name.");
         return;
       }
 
@@ -704,12 +733,12 @@
     window.generateAndShowStep3 = () => {
       readStep1Inputs();
       if (!state.examDate) {
-        alert("Pehle Card 1 mein Exam Date set karein!");
+        alert("Please set your exam date in Card 1 first.");
         goToStep(1);
         return;
       }
       if (state.topics.length === 0) {
-        alert("Kam se kam ek chapter/topic add karein!");
+        alert("Please add at least one chapter or topic before generating.");
         return;
       }
       state.schedule = allocateTasks(state.topics, getToday());
@@ -746,7 +775,7 @@
     };
 
     window.clearAll = () => {
-      if (confirm("Kya aap saare chapters aur timetable delete karna chahte hain?")) {
+      if (confirm("Are you sure you want to delete all saved chapters and timetables?")) {
         try { localStorage.removeItem("proSmartStudyV4"); } catch {}
         state = {
           examDate: "",
@@ -775,15 +804,15 @@
         );
         cd.textContent =
           diff >= 0
-            ? `Exam mein bache din: ${diff} din (${formatDate(state.examDate)})`
-            : "Exam date nikal chuki hai";
+            ? `${diff} day${diff === 1 ? "" : "s"} remaining until exam (${formatDate(state.examDate)})`
+            : "Exam date has passed";
       } else {
-        cd.textContent = "Exam countdown set karein";
+        cd.textContent = "Set your exam countdown";
       }
 
       const topicList = document.getElementById("topicList");
       if (state.topics.length === 0) {
-        topicList.innerHTML = `<div class="empty" style="padding:12px;">Abhi koi topic add nahi hua hai.</div>`;
+        topicList.innerHTML = `<div class="empty" style="padding:12px;">No topics added yet.</div>`;
       } else {
         topicList.innerHTML = state.topics
           .map((t) => {
@@ -814,7 +843,7 @@
       const container = document.getElementById("planContainer");
       if (total === 0) {
         container.className = "empty";
-        container.textContent = "Abhi timetable nahi bana hai. Card 2 mein chapters add karke Generate par click karein.";
+        container.textContent = "No timetable has been generated yet. Add chapters in Card 2 and click Generate Smart Timetable.";
         return;
       }
 
