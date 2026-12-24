@@ -28,55 +28,43 @@
       overflow-x: hidden;
     }
 
-    /* ===== CURTAIN (PARDA) OVERLAY ===== */
+    /* ===== CIRCLE REVEAL (VIDEO EDIT STYLE) OVERLAY ===== */
     .curtain-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
+      background: linear-gradient(160deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%);
       display: flex;
-      pointer-events: auto;
-      transition: opacity 0.5s ease 0.9s, visibility 0.5s ease 0.9s;
+      justify-content: center;
+      align-items: center;
+      /* Shuru mein poori screen cover */
+      clip-path: circle(150% at 50% 50%);
+      transition: clip-path 1s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s ease 0.8s;
     }
     .curtain-overlay.open {
+      /* Click karte hi circle ke andar simat kar page khol dega */
+      clip-path: circle(0% at 50% 50%);
       pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
     }
-    .curtain-panel {
-      flex: 1;
-      height: 100%;
-      background: linear-gradient(160deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%);
-      box-shadow: inset 0 0 80px rgba(0,0,0,0.45);
-      transition: transform 1.1s cubic-bezier(0.77, 0, 0.175, 1);
-    }
-    .curtain-left { border-right: 3px solid rgba(255,255,255,0.18); }
-    .curtain-right { border-left: 3px solid rgba(255,255,255,0.18); }
-    .curtain-overlay.open .curtain-left { transform: translateX(-100%); }
-    .curtain-overlay.open .curtain-right { transform: translateX(100%); }
 
     .curtain-center {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
       text-align: center;
       color: #fff;
       padding: 24px;
-      z-index: 10000;
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
     .curtain-overlay.open .curtain-center {
       opacity: 0;
-      transform: translate(-50%, -55%) scale(0.95);
+      transform: scale(0.85);
     }
     .curtain-center h1 {
       margin: 0 0 10px;
-      font-size: 2.2rem;
+      font-size: 2.3rem;
       letter-spacing: 0.5px;
       text-shadow: 0 4px 20px rgba(0,0,0,0.4);
     }
     .curtain-center p {
-      margin: 0 0 24px;
+      margin: 0 0 26px;
       font-size: 1rem;
       color: #e0e7ff;
     }
@@ -84,8 +72,8 @@
       background: linear-gradient(135deg, #f59e0b, #f97316);
       color: #fff;
       border: none;
-      padding: 14px 32px;
-      font-size: 1.05rem;
+      padding: 14px 36px;
+      font-size: 1.08rem;
       font-weight: 700;
       border-radius: 99px;
       cursor: pointer;
@@ -93,8 +81,8 @@
       transition: transform 0.2s, box-shadow 0.2s;
     }
     .curtain-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 14px 30px rgba(249,115,22,0.55);
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 14px 30px rgba(249,115,22,0.6);
     }
 
     /* ===== MAIN LAYOUT ===== */
@@ -287,14 +275,12 @@
 </head>
 <body>
 
-  <!-- ===== ROYAL CURTAIN (PARDA) ===== -->
+  <!-- ===== CIRCLE REVEAL OVERLAY ===== -->
   <div class="curtain-overlay" id="curtain">
-    <div class="curtain-panel curtain-left"></div>
-    <div class="curtain-panel curtain-right"></div>
     <div class="curtain-center">
       <h1>✨ Pro Smart Study Planner</h1>
       <p>Aapke Board Exams ka Step-by-Step Auto-Adjusting Timetable</p>
-      <button class="curtain-btn" onclick="openCurtain()">Parda Kholein & Start Karein →</button>
+      <button type="button" class="curtain-btn" id="startBtn">Start Now →</button>
     </div>
   </div>
 
@@ -431,9 +417,14 @@
       schedule: []
     };
 
-    function openCurtain() {
-      document.getElementById('curtain').classList.add('open');
-    }
+    // Start Now Button -> Circle Reveal Animation
+    document.getElementById('startBtn').addEventListener('click', function () {
+      const curtain = document.getElementById('curtain');
+      curtain.classList.add('open');
+      setTimeout(() => {
+        curtain.style.display = 'none';
+      }, 1050);
+    });
 
     function goToStep(stepNum) {
       [1, 2, 3].forEach(n => {
@@ -502,7 +493,7 @@
       state.topics.push({
         id: Date.now(),
         title,
-        preferredDay, // 'any' or '0'..'6'
+        preferredDay,
         priority,
         hours,
         link
@@ -518,13 +509,11 @@
       save();
     }
 
-    // Smart Day-Aware Auto-Scheduling
     function allocateTasks(tasksList, startDate) {
       const allocated = [];
       const usedHours = {};
       const maxSearchDays = 365;
 
-      // Sort: Fixed day slots first, then Weak -> Medium -> Strong
       const sorted = [...tasksList].sort((a, b) => {
         const aFixed = a.preferredDay !== 'any' ? 0 : 1;
         const bFixed = b.preferredDay !== 'any' ? 0 : 1;
@@ -540,7 +529,6 @@
           const dayIdx = getDayIndex(searchDate);
           const cap = state.dailyHours[dayIdx];
           const used = usedHours[searchDate] || 0;
-
           const dayMatches = (task.preferredDay === 'any') || (parseInt(task.preferredDay, 10) === dayIdx);
 
           if (dayMatches && cap > 0 && (used + task.hours <= cap || used === 0)) {
@@ -574,3 +562,22 @@
       }
 
       state.schedule = allocateTasks(state.topics, getToday());
+      save();
+      goToStep(3);
+    }
+
+    function toggleDone(id) {
+      const task = state.schedule.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        save();
+      }
+    }
+
+    function autoShiftMissed(id) {
+      readStep1Inputs();
+      const target = state.schedule.find(t => t.id === id);
+      if (!target) return;
+
+      const completed = state.schedule.filter(t => t.done);
+      cons
