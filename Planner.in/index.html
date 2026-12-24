@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro Smart Study Planner (All-in-One)</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --text: #111827;
+      --muted: #6b7280;
+      --done: #10b981;
+      --miss: #ef4444;
+      --warn: #f59e0b;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    header {
+      background: var(--card); padding: 20px; border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
+    .stats { font-size: 0.9rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+    .card {
+      background: var(--card); padding: 20px; border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 18px;
+    }
+    h2 { margin-top: 0; font-size: 1.1rem; color: var(--text); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .days-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 8px; margin-top: 8px; }
+    .topic-form { display: grid; grid-template-columns: 2fr 1fr 0.8fr 1.8fr auto; gap: 8px; align-items: end; }
+    @media (max-width: 750px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .topic-form { grid-template-columns: 1fr; }
+    }
+
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.9rem; background: #fff;
+    }
+
+    button {
+      background: var(--primary); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      transition: 0.2s;
+    }
+    button:hover { background: var(--primary-hover); }
+    .btn-done { background: var(--done); padding: 6px 10px; font-size: 0.78rem; }
+    .btn-miss { background: var(--miss); padding: 6px 10px; font-size: 0.78rem; }
+    .btn-del { background: #9ca3af; padding: 4px 8px; font-size: 0.75rem; }
+    .btn-secondary { background: #374151; }
+    .btn-print { background: #0284c7; }
+
+    .progress-bar {
+      width: 100%; height: 10px; background: var(--border);
+      border-radius: 99px; overflow: hidden; margin-top: 6px;
+    }
+    .progress-fill { height: 100%; background: var(--done); width: 0%; transition: width 0.3s ease; }
+
+    .topic-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .topic-chip {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f9fafb; border: 1px solid var(--border); padding: 8px 12px;
+      border-radius: 8px; font-size: 0.88rem; flex-wrap: wrap; gap: 8px;
+    }
+    .badge {
+      padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; color: #fff;
+    }
+    .badge.Weak { background: var(--miss); }
+    .badge.Medium { background: var(--warn); }
+    .badge.Strong { background: var(--done); }
+
+    .day-group {
+      border-left: 4px solid var(--primary); padding-left: 14px; margin-bottom: 18px;
+    }
+    .day-title {
+      font-weight: 700; margin-bottom: 8px; color: var(--primary);
+      display: flex; justify-content: space-between; font-size: 0.98rem;
+    }
+    .task-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f9fafb; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; gap: 10px; flex-wrap: wrap;
+    }
+    .task-item.completed {
+      opacity: 0.6; text-decoration: line-through; background: #ecfdf5;
+    }
+    .task-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .task-link { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 0.8rem; }
+    .task-link:hover { text-decoration: underline; }
+    .actions { display: flex; gap: 6px; }
+    .empty { color: var(--muted); text-align: center; padding: 20px; font-size: 0.92rem; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card, header { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Pro Smart Study Planner</h1>
+        <div class="stats" id="countdown">Exam countdown set karein</div>
+      </div>
+      <div style="min-width: 210px;">
+        <div class="stats" id="progressText">Progress: 0% (0/0)</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </header>
+
+    <!-- SETUP CARD -->
+    <div class="card no-print">
+      <h2>1. Exam Date & Daily Flexible Slots (0 = Chutti)</h2>
+      <div class="grid-2">
+        <div>
+          <label>Exam Date</label>
+          <input type="date" id="examDate" />
+        </div>
+        <div>
+          <label>Preferred Study Slot Label (Optional)</label>
+          <input type="text" id="slotLabel" placeholder="e.g., Morning / PW Live ke baad" />
+        </div>
+      </div>
+
+      <label style="margin-top: 12px;">Har Din Kitne Ghante Padh Sakte Hain?</label>
+      <div class="days-grid">
+        <div><label>Sun</label><input type="number" id="h0" min="0" max="16" step="0.5" value="5" /></div>
+        <div><label>Mon</label><input type="number" id="h1" min="0" max="16" step="0.5" value="2" /></div>
+        <div><label>Tue</label><input type="number" id="h2" min="0" max="16" step="0.5" value="2" /></div>
+        <div><label>Wed</label><input type="number" id="h3" min="0" max="16" step="0.5" value="3" /></div>
+        <div><label>Thu</label><input type="number" id="h4" min="0" max="16" step="0.5" value="2" /></div>
+        <div><label>Fri</label><input type="number" id="h5" min="0" max="16" step="0.5" value="2" /></div>
+        <div><label>Sat</label><input type="number" id="h6" min="0" max="16" step="0.5" value="4" /></div>
+      </div>
+    </div>
+
+    <!-- CHAPTERS + LECTURE LINKS -->
+    <div class="card no-print">
+      <h2>2. Chapters & PW / YouTube Lecture Link Add Karein</h2>
+      <div class="topic-form">
+        <div>
+          <label>Chapter / Topic Name</label>
+          <input type="text" id="tTitle" placeholder="e.g., Maths - Quadratic Equations" />
+        </div>
+        <div>
+          <label>Priority</label>
+          <select id="tPriority">
+            <option value="Weak">Weak (High)</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Strong">Strong (Easy)</option>
+          </select>
+        </div>
+        <div>
+          <label>Hours</label>
+          <input type="number" id="tHours" min="0.5" max="10" step="0.5" value="1.5" />
+        </div>
+        <div>
+          <label>PW / YouTube Link (Optional)</label>
+          <input type="url" id="tLink" placeholder="https://youtube.com/..." />
+        </div>
+        <button onclick="addTopic()">+ Add</button>
+      </div>
+
+      <div class="topic-list" id="topicList"></div>
+
+      <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="generateSmartSchedule()">Smart Auto-Schedule Banayein</button>
+        <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn-secondary" onclick="clearAll()">Reset All Data</button>
+      </div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div class="card">
+      <h2>3. Aapka Smart Auto-Adjusting Timetable</h2>
+      <div id="planContainer" class="empty">Upar chapters add karke "Smart Auto-Schedule Banayein" par click karein.</div>
+    </div>
+  </div>
+
+  <script>
+    const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
+
+    let state = JSON.parse(localStorage.getItem('proSmartStudy')) || {
+      examDate: '',
+      slotLabel: 'Flexible Slot',
+      dailyHours: [5, 2, 2, 3, 2, 2, 4], // Sun-Sat
+      topics: [],
+      schedule: [] // { id, title, priority, hours, link, date, done }
+    };
+
+    function save() {
+      localStorage.setItem('proSmartStudy', JSON.stringify(state));
+      render();
+    }
+
+    function getToday() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getDayIndex(dateStr) {
+      return new Date(dateStr + 'T00:00:00').getDay();
+    }
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function readInputs() {
+      state.examDate = document.getElementById('examDate').value;
+      state.slotLabel = document.getElementById('slotLabel').value.trim() || 'Flexible Slot';
+      state.dailyHours = [0,1,2,3,4,5,6].map(i => Math.max(0, parseFloat(document.getElementById('h' + i).value) || 0));
+    }
+
+    function addTopic() {
+      const title = document.getElementById('tTitle').value.trim();
+      const priority = document.getElementById('tPriority').value;
+      const hours = Math.max(0.5, parseFloat(document.getElementById('tHours').value) || 1);
+      const link = document.getElementById('tLink').value.trim();
+
+      if (!title) {
+        alert('Chapter ka naam likhna zaroori hai!');
+        return;
+      }
+
+      state.topics.push({
+        id: Date.now(),
+        title,
+        priority,
+        hours,
+        link
+      });
+
+      document.getElementById('tTitle').value = '';
+      document.getElementById('tLink').value = '';
+      save();
+    }
+
+    function deleteTopic(id) {
+      state.topics = state.topics.filter(t => t.id !== id);
+      save();
+    }
+
+    // Core Smart Auto-Scheduling Algorithm (Reclaim + Priority + Flexible Hours)
+    function allocateTasks(tasksList, startDate) {
+      const allocated = [];
+      let currentDate = startDate;
+      let usedHours = {};
+      const maxSearchDays = 365;
+
+      // Sort: Weak chapters first
+      const sorted = [...tasksList].sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]);
+
+      sorted.forEach(task => {
+        let placed = false;
+        let searchDate = currentDate;
+
+        for (let step = 0; step < maxSearchDays; step++) {
+          const dayIdx = getDayIndex(searchDate);
+          const cap = state.dailyHours[dayIdx];
+          const used = usedHours[searchDate] || 0;
+
+          if (cap > 0 && (used + task.hours <= cap || used === 0)) {
+            allocated.push({ ...task, date: searchDate, done: false });
+            usedHours[searchDate] = used + task.hours;
+            placed = true;
+            break;
+          }
+          searchDate = addDays(searchDate, 1);
+        }
+
+        if (!placed) {
+          allocated.push({ ...task, date: startDate, done: false });
+        }
+      });
+
+      allocated.sort((a, b) => a.date.localeCompare(b.date));
+      return allocated;
+    }
+
+    function generateSmartSchedule() {
+      readInputs();
+      if (!state.examDate) {
+        alert('Kripya Exam Date select karein!');
+        return;
+      }
+      if (state.topics.length === 0) {
+        alert('Kam se kam ek chapter add karein!');
+        return;
+      }
+      if (state.dailyHours.every(h => h === 0)) {
+        alert('Kam se kam ek din mein 0 se zyada study hours daalein!');
+        return;
+      }
+
+      state.schedule = allocateTasks(state.topics, getToday());
+      save();
+    }
+
+    function toggleDone(id) {
+      const task = state.schedule.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        save();
+      }
+    }
+
+    // Cascade Auto-Shift: Missed task + baaki pending tasks ko agle available din se re-pack karta hai
+    function autoShiftMissed(id) {
+      readInputs();
+      const target = state.schedule.find(t => t.id === id);
+      if (!target) return;
+
+      const completed = state.schedule.filter(t => t.done);
+      const pendingFromTarget = state.schedule.filter(t => !t.done && t.date >= target.date);
+      const earlierPending = state.schedule.filter(t => !t.done && t.date < target.date);
+
+      const nextStartDate = addDays(target.date, 1);
+      const rescheduled = allocateTasks(pendingFromTarget, nextStartDate);
+
+      state.schedule = [...completed, ...earlierPending, ...rescheduled]
+        .sort((a, b) => a.date.localeCompare(b.date));
+      save();
+    }
+
+    function clearAll() {
+      if (confirm('Kya aap saare chapters aur timetable delete karna chahte hain?')) {
+        localStorage.removeItem('proSmartStudy');
+        state = {
+          examDate: '',
+          slotLabel: 'Flexible Slot',
+          dailyHours: [5, 2, 2, 3, 2, 2, 4],
+          topics: [],
+          schedule: []
+        };
+        render();
+      }
+    }
+
+    function render() {
+      // Restore inputs
+      document.getElementById('examDate').value = state.examDate || '';
+      document.getElementById('slotLabel').value = state.slotLabel || '';
+      state.dailyHours.forEach((h, i) => {
+        document.getElementById('h' + i).value = h;
+      });
+
+      // Countdown
+      const cd = document.getElementById('countdown');
+      if (state.examDate) {
+        const diff = Math.ceil((new Date(state.examDate + 'T00:00:00') - new Date(getToday() + 'T00:00:00')) / 86400000);
+        cd.textContent = diff >= 0
+          ? `Exam mein bache din: ${diff} din (${formatDate(state.examDate)})`
+          : `Exam date nikal chuki hai`;
+      } else {
+        cd.textContent = 'Exam countdown set karein';
+      }
+
+      // Topic List
+      const topicList = document.getElementById('topicList');
+      if (state.topics.length === 0) {
+        topicList.innerHTML = '';
+      } else {
+        topicList.innerHTML = state.topics.map(t => `
+          <div class="topic-chip">
+            <div>
+              <strong>${t.title}</strong>
+              <span class="badge ${t.priority}">${t.priority}</span>
+              <span style="color:#6b7280; margin-left:6px;">${t.hours} hrs</span>
+              ${t.link ? `<a href="${t.link}" target="_blank" class="task-link" style="margin-left:8px;">🔗 Lecture</a>` : ''}
+            </div>
+            <button class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
+          </div>
+        `).join('');
+      }
+
+      // Progress
+      const total = state.schedule.length;
+      const done = state.schedule.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('progressText').textContent = `Progress: ${pct}% (${done}/${total})`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      // Render Schedule
+      const container = document.getElementById('planContainer');
+      if (total === 0) {
+        container.className = 'empty';
+        container.innerHTML = 'Upar chapters add karke "Smart Auto-Schedule Banayein" par click karein.';
+        return;
+      }
+
+      const grouped = {};
+      state.schedule.forEach(t => {
+        if (!grouped[t.date]) grouped[t.date] = [];
+        grouped[t.date].push(t);
+      });
+
+      const dates = Object.keys(grouped).sort();
+      container.className = '';
+      container.innerHTML = dates.map(date => {
+        const dayHrs = grouped[date].reduce((sum, x) => sum + x.hours, 0);
+        const cap = state.dailyHours[getDayIndex(date)];
+        const itemsHtml = grouped[date].map(t => `
+          <div class="task-item ${t.done ? 'completed' : ''}">
+            <div>
+              <strong>${t.title}</strong> <span class="badge ${t.priority}">${t.priority}</span>
+              <div class="task-meta">
+                Duration: ${t.hours} hrs &nbsp;|&nbsp; Slot: ${state.slotLabel}
+                ${t.link ? `&nbsp;|&nbsp; <a href="${t.link}" target="_blank" class="task-link">▶ Watch Lecture</a>` : ''}
+              </div>
+            </div>
+            <div class="actions no-print">
+              <button class="btn-done" onclick="toggleDone(${t.id})">${t.done ? 'Undo' : 'Done'}</button>
+              ${!t.done ? `<button class="btn-miss" onclick="autoShiftMissed(${t.id})">Miss & Auto-Shift</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="day-group">
+            <div class="day-title">
+              <span>${formatDate(date)}</span>
+              <span style="font-size:0.82rem; color:#6b7280;">Load: ${dayHrs} / ${cap} hrs</span>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
