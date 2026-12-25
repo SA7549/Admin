@@ -208,30 +208,41 @@
       95% { opacity: 0.1; }
     }
 
-    .study-buddy {
+    /* ===== GOJO SATORU ANIMATED MASCOT (BOTTOM-LEFT) ===== */
+    .study-buddy.gojo-buddy {
       position: fixed;
-      left: 14px;
-      bottom: 14px;
+      left: 16px;
+      bottom: 16px;
       z-index: 50;
-      width: 72px;
-      height: 72px;
+      width: 86px;
+      height: 86px;
       cursor: pointer;
-      filter: drop-shadow(0 8px 18px rgba(244, 114, 182, 0.45));
-      animation: buddyFloat 3s ease-in-out infinite;
-      transition: transform 0.2s;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.65));
+      animation: gojoFloat 3.2s ease-in-out infinite;
+      transition: transform 0.25s ease, filter 0.25s ease;
     }
-    .study-buddy:hover { transform: scale(1.12); }
-    @keyframes buddyFloat {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-10px) rotate(3deg); }
+    .study-buddy.gojo-buddy:hover {
+      transform: scale(1.14);
+      filter: drop-shadow(0 0 28px rgba(125, 211, 252, 0.95));
     }
-    .buddy-arm {
-      transform-origin: 54px 42px;
-      animation: buddyWave 1.6s ease-in-out infinite alternate;
+    @keyframes gojoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
     }
-    @keyframes buddyWave {
-      0% { transform: rotate(-10deg); }
-      100% { transform: rotate(22deg); }
+    .gojo-aura-ring {
+      transform-origin: 50px 50px;
+      animation: gojoAuraSpin 6s linear infinite;
+    }
+    @keyframes gojoAuraSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gojo-six-eyes {
+      animation: sixEyesPulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes sixEyesPulse {
+      0% { opacity: 0.72; }
+      100% { opacity: 1; }
     }
 
     /* ===== CIRCLE REVEAL OVERLAY ===== */
@@ -743,22 +754,59 @@
     </svg>
   </div>
 
-  <div class="study-buddy no-print" title="Study Buddy" onclick="alert('Stay consistent and keep moving forward. Every focused session brings you closer to your goal.')">
-    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="40" cy="40" r="34" fill="url(#buddyBg)" stroke="#ffd6e7" stroke-width="2.5"/>
+  <!-- ===== GOJO SATORU STYLE ANIMATED MASCOT ===== -->
+  <div class="study-buddy gojo-buddy no-print" title="Satoru Gojo — Nah, I'd study." onclick="alert('Nah, you\'d win! Stay focused and clear those exams with Limitless energy. ⚡')">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="buddyBg" x1="0" y1="0" x2="80" y2="80">
-          <stop offset="0%" stop-color="#312e81"/>
-          <stop offset="100%" stop-color="#831843"/>
+        <radialGradient id="gojoBg" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#1e293b"/>
+          <stop offset="70%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#020617"/>
+        </radialGradient>
+        <linearGradient id="gojoHair" x1="20" y1="10" x2="80" y2="55">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="65%" stop-color="#e2e8f0"/>
+          <stop offset="100%" stop-color="#cbd5e1"/>
+        </linearGradient>
+        <linearGradient id="limitlessAura" x1="0" y1="0" x2="100" y2="100">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#f472b6"/>
         </linearGradient>
       </defs>
-      <ellipse cx="30" cy="36" rx="4.5" ry="5.5" fill="#7dd3fc" class="eye-glow"/>
-      <ellipse cx="50" cy="36" rx="4.5" ry="5.5" fill="#7dd3fc" class="eye-glow"/>
-      <path d="M32 48 Q40 55 48 48" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-      <path d="M24 22 L40 12 L56 22" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <g class="buddy-arm">
-        <path d="M56 42 Q66 36 69 28" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Rotating Limitless Aura Ring -->
+      <circle class="gojo-aura-ring" cx="50" cy="50" r="46" stroke="url(#limitlessAura)" stroke-width="2" stroke-dasharray="10 6" opacity="0.9"/>
+      <!-- Main Circle Badge -->
+      <circle cx="50" cy="50" r="41" fill="url(#gojoBg)" stroke="#38bdf8" stroke-width="2"/>
+
+      <!-- Dark Jujutsu High Collar / Shoulders -->
+      <path d="M24 83 C26 70, 36 65, 50 65 C64 65, 74 70, 76 83 A41 41 0 0 1 24 83 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <path d="M35 66 L50 74 L65 66 L63 80 C55 83, 45 83, 37 80 Z" fill="#1e293b"/>
+
+      <!-- Neck -->
+      <rect x="44" y="60" width="12" height="10" rx="4" fill="#fde6d2"/>
+
+      <!-- Face Shape -->
+      <path d="M33 43 C33 56, 39 65, 50 66 C61 65, 67 56, 67 43 C67 34, 60 28, 50 28 C40 28, 33 34, 33 43 Z" fill="#ffedd5"/>
+
+      <!-- Iconic Black Blindfold -->
+      <path d="M31 40 Q50 37 69 40 L68 51 Q50 53 32 51 Z" fill="#0b0f19" stroke="#1e293b" stroke-width="1"/>
+
+      <!-- Glowing Six Eyes peeking faintly through the blindfold -->
+      <g class="gojo-six-eyes">
+        <ellipse cx="42" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/>
+        <ellipse cx="58" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/>
+        <circle cx="42" cy="45.5" r="0.9" fill="#e0f2fe"/>
+        <circle cx="58" cy="45.5" r="0.9" fill="#e0f2fe"/>
       </g>
+
+      <!-- Confident Gojo Smirk -->
+      <path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+
+      <!-- Spiky White/Silver Hair -->
+      <path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoHair)"/>
+      <path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/>
     </svg>
   </div>
 
