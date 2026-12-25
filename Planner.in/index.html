@@ -490,7 +490,7 @@
     .badge.Strong { background: rgba(52, 211, 153, 0.2); color: var(--done); }
     .badge.Day { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
     .badge.Subj { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
-    .badge.Lock { background: rgba(253, 224, 71, 0.2); color: #fde047; }
+    .badge.Shift { background: rgba(244, 114, 182, 0.22); color: #fbcfe8; }
 
     .day-group {
       border-left: 4px solid #f472b6;
@@ -535,7 +535,7 @@
     .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 0.92rem; }
     .empty::before { content: "🗓️"; display: block; font-size: 42px; margin-bottom: 6px; animation: puFloat 2.5s ease-in-out infinite; }
 
-    /* ===== CARD 4: SUBJECT-WISE TIME ALLOCATION ===== */
+    /* ===== CARD 4: AI PRIORITY TIME SPLIT ===== */
     .split-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -562,9 +562,9 @@
       margin-top: 10px;
       padding: 8px 10px;
       border-radius: 10px;
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: #fde68a;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
       font-size: 0.78rem;
       font-weight: 700;
     }
@@ -793,7 +793,7 @@
         <div class="step-tab active" id="tab1" onclick="goToStep(1)">1. Exam Date &amp; Hours</div>
         <div class="step-tab" id="tab2" onclick="goToStep(2)">2. Topics (A&ndash;Z)</div>
         <div class="step-tab" id="tab3" onclick="goToStep(3)">3. My Timetable</div>
-        <div class="step-tab" id="tab4" onclick="goToStep(4)">4. Locked Time Split</div>
+        <div class="step-tab" id="tab4" onclick="goToStep(4)">4. AI Time Split</div>
       </div>
 
       <div class="card step-card active no-print" id="step1">
@@ -847,9 +847,9 @@
           <div>
             <label for="tPriority">Need Level</label>
             <select id="tPriority">
-              <option value="Weak">Weak (Need More Time)</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="Strong">Strong (Easy)</option>
+              <option value="Weak">Weak (More Time)</option>
+              <option value="Medium" selected>Medium (Balanced)</option>
+              <option value="Strong">Strong (Less Time)</option>
             </select>
           </div>
           <div>
@@ -874,7 +874,7 @@
           <h2 style="margin:0;">Card 3: My Smart Timetable</h2>
           <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
-            <button type="button" class="btn-outline" onclick="goToStep(4)">See Locked Time Split &rarr;</button>
+            <button type="button" class="btn-outline" onclick="goToStep(4)">See AI Time Split &rarr;</button>
           </div>
         </div>
         <div id="planContainer" class="empty">No timetable yet.</div>
@@ -886,7 +886,7 @@
 
       <div class="card step-card" id="step4">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h2 style="margin:0;">Card 4: Auto-Locked Subject Time Split</h2>
+          <h2 style="margin:0;">Card 4: AI Priority Time Split &amp; Auto-Shift</h2>
           <button type="button" class="btn-print no-print" onclick="window.print()">Print / Save PDF</button>
         </div>
         <div id="splitContainer" class="split-grid"></div>
@@ -988,8 +988,10 @@
       }
     };
 
+    // AI Priority weights: Weak gets more time, Medium balanced, Strong gets less time
     const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
     const PRIORITY_LABEL = { Weak: "Weak", Medium: "Medium", Strong: "Strong" };
+    const PRIORITY_WEIGHT = { Weak: 1.6, Medium: 1.0, Strong: 0.6 };
     const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const defaultState = {
       examDate: "",
@@ -1016,7 +1018,7 @@
     }
     function formatHoursMins(hrs) {
       if (hrs >= 1) return `${Number(hrs.toFixed(2))} hrs`;
-      return `${Math.round(hrs * 60)} min`;
+      return `${Math.max(1, Math.round(hrs * 60))} min`;
     }
 
     window.goToStep = (stepNum) => {
@@ -1185,75 +1187,84 @@
       }
     };
 
-    // ===== CARD 4: DAY-SPECIFIC LOCKED SPLIT + CARRYOVER =====
+    // ===== CARD 4: AI PRIORITY-BASED TIME MANAGEMENT + AUTO-SHIFT =====
     function renderCard4() {
       const box = document.getElementById("splitContainer");
-      const byDayIndex = { 0: {}, 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {} };
+      const pendingTasks = state.schedule.filter((t) => !t.done);
 
-      state.schedule.forEach((t) => {
-        if (t.done) return;
-        const idx = getDayIndex(t.date);
-        const subj = extractSubject(t.title);
-        byDayIndex[idx][subj] = (byDayIndex[idx][subj] || 0) + (parseFloat(t.hours) || 0);
+      // Build subject priority profile across added/scheduled topics
+      const subjProfile = {};
+      const source = pendingTasks.length ? pendingTasks : state.topics;
+      source.forEach((t) => {
+        const s = extractSubject(t.title);
+        const w = PRIORITY_WEIGHT[t.priority] || 1.0;
+        if (!subjProfile[s]) subjProfile[s] = { weight: 0, plannedHrs: 0, priority: t.priority };
+        subjProfile[s].weight += w;
+        subjProfile[s].plannedHrs += parseFloat(t.hours) || 0;
+        if (PRIORITY_RANK[t.priority] < PRIORITY_RANK[subjProfile[s].priority]) {
+          subjProfile[s].priority = t.priority;
+        }
       });
 
-      const fallbackSubjects = state.topics.length
-        ? Array.from(new Set(state.topics.map((t) => extractSubject(t.title)))).sort(naturalCompareTitles)
-        : ["AI", "English", "Hindi", "Maths", "Science", "Social Science"];
+      const subjects = Object.keys(subjProfile).sort(naturalCompareTitles);
+      const totalWeight = subjects.reduce((sum, s) => sum + subjProfile[s].weight, 0) || 1;
+
+      // Track carryover hours per subject as days progress (Sunday -> Saturday)
+      const carryoverPool = {};
+      subjects.forEach((s) => { carryoverPool[s] = 0; });
 
       box.innerHTML = DAY_NAMES.map((dayName, idx) => {
         const cap = state.dailyHours[idx] || 0;
         if (cap <= 0) {
-          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>0h (Locked)</span></div></div>`;
+          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>Rest Day</span></div></div>`;
         }
 
-        const dayMap = byDayIndex[idx];
-        const subjects = Object.keys(dayMap);
-
-        if (subjects.length === 0) {
-          const rows = fallbackSubjects.map((subj) => {
-            const sharePct = Math.round(100 / fallbackSubjects.length);
-            const hrs = cap / fallbackSubjects.length;
-            return `
-              <div class="subj-bar-row">
-                <div class="subj-bar-top"><span>${subj}</span><span>${formatHoursMins(hrs)} (${sharePct}%)</span></div>
-                <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${Math.max(4, sharePct)}%"></div></div>
-              </div>`;
-          }).join("");
-          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>${cap} hrs cap</span></div>${rows}</div>`;
+        if (!subjects.length) {
+          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>${cap} hrs</span></div><div class="split-note">Add topics in Card 2 for AI priority split.</div></div>`;
         }
 
-        // Exact day-locked allocation (no wrong cross-week ratio!)
-        const sortedSubj = subjects.sort(naturalCompareTitles);
-        let remainingCap = cap;
-        let carryoverHrs = 0;
+        const dayScheduled = pendingTasks.filter((t) => getDayIndex(t.date) === idx);
+        const dayScheduledHrs = dayScheduled.reduce((sum, t) => sum + (parseFloat(t.hours) || 0), 0);
 
-        const rows = sortedSubj.map((subj) => {
-          const plannedHrs = dayMap[subj];
-          const lockedHrs = Math.min(plannedHrs, remainingCap);
-          const extraHrs = Math.max(0, plannedHrs - lockedHrs);
-          remainingCap = Math.max(0, remainingCap - lockedHrs);
-          carryoverHrs += extraHrs;
-          const sharePct = Math.round((lockedHrs / cap) * 100);
+        let shiftedOutTotal = 0;
+        const rows = subjects.map((subj) => {
+          const share = subjProfile[subj].weight / totalWeight;
+          const aiBudgetHrs = cap * share;
+          const ownDayHrs = dayScheduled
+            .filter((t) => extractSubject(t.title) === subj)
+            .reduce((sum, t) => sum + (parseFloat(t.hours) || 0), 0);
 
-          const extraText = extraHrs > 0 ? ` · Carry ${formatHoursMins(extraHrs)}` : "";
+          const availableDemand = ownDayHrs + carryoverPool[subj];
+          const todayStudyHrs = availableDemand > 0 ? Math.min(aiBudgetHrs, availableDemand) : aiBudgetHrs;
+          const nextShift = Math.max(0, availableDemand - todayStudyHrs);
+          carryoverPool[subj] = nextShift;
+          shiftedOutTotal += nextShift;
+
+          const pct = Math.round(share * 100);
+          const prio = subjProfile[subj].priority;
+          const shiftNote = nextShift > 0.01 ? ` · Shift ${formatHoursMins(nextShift)}` : "";
+
           return `
             <div class="subj-bar-row">
               <div class="subj-bar-top">
-                <span>🔒 ${subj}</span>
-                <span>${formatHoursMins(lockedHrs)} / ${formatHoursMins(plannedHrs)}${extraText}</span>
+                <span>${subj} <span class="badge ${prio}">${prio}</span></span>
+                <span>${formatHoursMins(todayStudyHrs)} (${pct}%)${shiftNote}</span>
               </div>
-              <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${Math.max(6, sharePct)}%"></div></div>
+              <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${Math.max(5, pct)}%"></div></div>
             </div>`;
         }).join("");
 
-        const noteHtml = carryoverHrs > 0
-          ? `<div class="split-note">🔒 Locked to ${cap} hrs today. Remaining ${formatHoursMins(carryoverHrs)} auto-moves to next day.</div>`
-          : `<div class="split-note">🔒 Locked to actual ${dayName} schedule (${formatHoursMins(cap - remainingCap)} / ${cap} hrs used).</div>`;
+        const slotStatus = dayScheduledHrs > 0
+          ? `Slot ${formatHoursMins(dayScheduledHrs)} / ${cap} hrs`
+          : `Open slot ${cap} hrs`;
+
+        const noteHtml = shiftedOutTotal > 0.01
+          ? `<div class="split-note">AI auto-shifted ${formatHoursMins(shiftedOutTotal)} to the next available day based on Weak/Medium/Strong priority.</div>`
+          : `<div class="split-note">AI split: Weak (1.6x) &gt; Medium (1.0x) &gt; Strong (0.6x) · ${slotStatus}.</div>`;
 
         return `
           <div class="split-day-card">
-            <div class="split-day-head"><span>${dayName}</span><span>${cap} hrs locked</span></div>
+            <div class="split-day-head"><span>${dayName}</span><span>${cap} hrs</span></div>
             ${rows}
             ${noteHtml}
           </div>`;
@@ -1320,7 +1331,7 @@
           const sortedDayItems = grouped[date].slice().sort((a, b) => naturalCompareTitles(a.title, b.title));
           const dayHrs = sortedDayItems.reduce((sum, x) => sum + x.hours, 0);
           const cap = state.dailyHours[getDayIndex(date)];
-          const lockTag = dayHrs > cap ? `<span class="badge Lock">🔒 Carryover</span>` : `<span class="badge Lock">🔒 Locked</span>`;
+          const shiftTag = dayHrs > cap ? `<span class="badge Shift">Auto-Shift Ready</span>` : "";
           const itemsHtml = sortedDayItems.map((t) => {
             const doneCls = t.done ? " completed" : "";
             const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
@@ -1343,7 +1354,7 @@
           return `
             <div class="day-group">
               <div class="day-title">
-                <span>${formatDate(date)} ${lockTag}</span>
+                <span>${formatDate(date)} ${shiftTag}</span>
                 <span style="font-size:0.82rem; color:var(--muted);">Study: ${dayHrs}/${cap} hrs</span>
               </div>
               ${itemsHtml}
