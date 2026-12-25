@@ -1683,6 +1683,7 @@
   </script>
 
 
+
 <!-- Scene theme: </body> se theek pehle paste karein -->
 <style>
   #animeSceneBg{transition:background .8s}
@@ -1713,6 +1714,8 @@
   #scCal .top{padding:8px;border-radius:18px 18px 0 0;background:#e11d48;color:#fff;font-weight:900;letter-spacing:3px}
   #scCal .day{font-size:76px;font-weight:900;line-height:1.5;color:#1e1b4b;transform-origin:top}
   #scIntro .pct{font-size:26px;font-weight:900;color:#fde047;margin-top:8px}
+  #scIntro .bar{width:min(260px,70vw);height:9px;margin:12px auto 0;border-radius:9px;background:#fff2;overflow:hidden}
+  #scIntro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#38bdf8,#f472b6,#fde047)}
   @keyframes scFlip{from{transform:rotateX(-90deg);opacity:.2}}
   @keyframes scDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
   @media print{
@@ -1788,15 +1791,16 @@
   const intro = document.createElement("div");
   intro.id = "scIntro";
   intro.innerHTML = '<div id="scCal"><div class="top"></div><div class="day">1</div></div><div>' +
-    [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.08 + 's">' + c + "</span>").join("") +
-    '</div><div class="pct">0%</div>';
+    [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.12 + 's">' + c + "</span>").join("") +
+    '</div><div class="pct">0%</div><div class="bar"><i></i></div>';
   document.body.appendChild(intro);
   intro.querySelector(".top").textContent = new Date().toLocaleDateString("en-IN", { month: "long" }).toUpperCase();
   const day = intro.querySelector(".day"), pct = intro.querySelector(".pct"), t0 = Date.now();
   let shown = 0;
   const tick = setInterval(() => {
-    const v = Math.min(100, Math.round((Date.now() - t0) / 30));
+    const v = Math.min(100, Math.round((Date.now() - t0) / 55));
     pct.textContent = v + "%";
+    intro.querySelector(".bar i").style.width = v + "%";
     const d = Math.max(1, Math.round(v * 0.31));
     if (d !== shown) {
       shown = d;
