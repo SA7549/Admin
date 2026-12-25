@@ -1681,6 +1681,7 @@
     document.getElementById("tPriority").parentElement.after(level);
   })();
   </script>
+
 <!-- Scene theme: </body> se theek pehle paste karein -->
 <style>
   #animeSceneBg{transition:background .8s}
@@ -1708,7 +1709,16 @@
   #scIntro span{display:inline-block;white-space:pre;font-size:clamp(20px,6.5vw,44px);font-weight:900;color:#fff;text-shadow:0 0 18px #f472b6;animation:scDrop .6s both}
   #scIntro p{color:#7dd3fc;font-weight:800;animation:scDrop .6s 1.5s both}
   @keyframes scDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
-  @media print{#scMenuBtn,#scMenu,#scIntro,.sc-bit{display:none!important}}
+  @media print{
+    #scMenuBtn,#scMenu,#scIntro,.sc-bit,.pu-modal,.study-buddy.gojo-buddy,#appWrap header,.creator-wrap{display:none!important}
+    *,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important}
+    html,body{overflow:visible!important;height:auto!important;min-height:0!important}
+    body #appWrap{display:block!important}
+    body .step-card{display:block!important;opacity:1!important;transform:none!important;margin:0!important;break-inside:auto!important;page-break-inside:auto!important;break-before:page;page-break-before:always}
+    body #step1{break-before:auto;page-break-before:auto}
+    body .step-card h2{background:none!important;color:#fde047!important}
+    body .day-group,body .task-item,body .topic-chip,body .split-day-card,body .day-box{opacity:1!important;transform:none!important;break-inside:avoid;page-break-inside:avoid}
+  }
 </style>
 <script>
 (function () {
@@ -1738,6 +1748,24 @@
     menu.appendChild(b);
   });
   document.body.append(menu, btn);
+  // Gojo logo par click karne se menu khule
+  const buddy = document.querySelector(".study-buddy");
+  if (buddy) {
+    btn.remove();
+    menu.style.cssText = "left:auto;right:16px;bottom:112px";
+    const boost = window.openGojoBoost;
+    if (boost) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "💪 Motivation";
+      b.onclick = (e) => { menu.classList.remove("open"); boost(e); };
+      menu.appendChild(b);
+    }
+    window.openGojoBoost = (e) => {
+      if (app.style.display !== "block") { if (boost) boost(e); return; }
+      menu.classList.toggle("open");
+    };
+  }
   function update() {
     const inside = app.style.display === "block";
     const card = document.querySelector(".step-card.active");
