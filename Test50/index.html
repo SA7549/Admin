@@ -557,6 +557,7 @@
       document.body.appendChild(modal);
     }
   </script>
+
 <!-- Menu aur popup: </body> se theek pehle paste karein -->
 <style>
   #sx-menuBtn{position:fixed;left:16px;bottom:16px;z-index:900;width:58px;height:58px;border:0;border-radius:50%;font-size:26px;color:#1a0f33;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6);box-shadow:0 0 22px #f472b6}
@@ -578,7 +579,18 @@
   @keyframes sxRise{to{translate:40px -115vh;rotate:360deg}}
   @keyframes sxLeft{from{opacity:0;translate:-90px 0}}
   @keyframes sxRight{from{opacity:0;translate:90px 0}}
-  @media (prefers-reduced-motion:reduce){.sx-bit{display:none}}
+  #sx-rocket{position:fixed;inset:0;z-index:100004;display:grid;place-content:center;text-align:center;overflow:hidden;color:#fff;background:radial-gradient(circle,#312e81,#030014 70%);transition:clip-path .9s,opacity .9s;clip-path:circle(150%)}
+  #sx-rocket.open{clip-path:circle(0%);opacity:0;pointer-events:none}
+  #sx-rocket .r{font-size:72px;animation:sxFly 3.2s cubic-bezier(.7,0,.9,.4) forwards}
+  #sx-rocket .r span{display:inline-block;rotate:-45deg;animation:sxShake .16s linear infinite alternate}
+  #sx-rocket .n span{display:inline-block;white-space:pre;font-size:clamp(20px,6.5vw,44px);font-weight:900;text-shadow:0 0 18px #7c3aed;animation:sxDrop .6s both}
+  #sx-rocket .p{font-size:24px;font-weight:900;color:#fbbf24;margin:10px}
+  #sx-rocket .l{width:min(260px,70vw);height:8px;margin:auto;border-radius:9px;background:#fff2;overflow:hidden}
+  #sx-rocket .l i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#38bdf8,#f472b6)}
+  @keyframes sxShake{to{translate:4px -4px}}
+  @keyframes sxFly{0%,72%{translate:0 0}100%{translate:0 -75vh;scale:1.5}}
+  @keyframes sxDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
+  @media (prefers-reduced-motion:reduce){.sx-bit,#sx-rocket{display:none}}
 </style>
 <script>
 (function () {
@@ -631,6 +643,35 @@
       s.style.animationDelay = -n * 1.7 + "s";
       document.body.appendChild(s);
     });
+  }
+
+  const buddy = document.querySelector(".ben10-buddy");
+  if (cards.length && buddy) {
+    // Ben 10 logo par click karne se menu khule
+    btn.remove();
+    menu.style.cssText = "left:auto;right:16px;bottom:112px";
+    const banner = window.openBen10Banner;
+    if (banner) item("⚡ Welcome banner", () => banner());
+    window.openBen10Banner = () => menu.classList.toggle("open");
+  }
+  if (cards.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const r = document.createElement("div");
+    r.id = "sx-rocket";
+    r.innerHTML = '<div class="r"><span>🚀</span></div><div class="n">' +
+      [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.07 + 's">' + c + "</span>").join("") +
+      '</div><div class="p">0%</div><div class="l"><i></i></div>';
+    document.body.appendChild(r);
+    const pct = r.querySelector(".p"), bar = r.querySelector("i"), t0 = Date.now();
+    const tick = setInterval(() => {
+      const v = Math.min(100, Math.round((Date.now() - t0) / 30));
+      pct.textContent = v + "%";
+      bar.style.width = v + "%";
+      if (v === 100) {
+        clearInterval(tick);
+        setTimeout(() => r.classList.add("open"), 300);
+        setTimeout(() => r.remove(), 1300);
+      }
+    }, 50);
   }
 
   const dash = document.getElementById("adminDashboard");
