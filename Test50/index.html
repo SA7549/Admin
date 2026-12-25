@@ -557,5 +557,95 @@
       document.body.appendChild(modal);
     }
   </script>
+<!-- Menu aur popup: </body> se theek pehle paste karein -->
+<style>
+  #sx-menuBtn{position:fixed;left:16px;bottom:16px;z-index:900;width:58px;height:58px;border:0;border-radius:50%;font-size:26px;color:#1a0f33;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6);box-shadow:0 0 22px #f472b6}
+  #sx-menu{position:fixed;left:16px;bottom:86px;z-index:900;width:min(260px,calc(100vw - 32px));max-height:70vh;overflow:auto;display:none;gap:8px;padding:12px;border-radius:20px;background:#0f0a2af2;border:2px solid #f9a8d4}
+  #sx-menu.open{display:grid;animation:sxPop .4s cubic-bezier(.2,1.5,.4,1)}
+  #sx-menu button{padding:13px;border:0;border-radius:10px;text-align:left;font-weight:800;font-size:15px;color:#1a0f33;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6)}
+  .sx-modal{position:fixed;inset:0;z-index:100003;display:grid;place-items:center;padding:16px;background:#0b0820d9;color:#fff;text-align:center}
+  .sx-box{width:min(440px,100%);padding:32px 22px;border-radius:26px;background:linear-gradient(150deg,#2e1065,#701a75);border:3px solid #ffd6e7;box-shadow:0 0 46px #f472b688;animation:sxPop .55s cubic-bezier(.2,1.6,.4,1)}
+  .sx-box b{display:block;font-size:84px;animation:sxBob 1.4s ease-in-out infinite}
+  .sx-box p{font-size:19px;font-weight:800;line-height:1.5}
+  .sx-box button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6,#38bdf8)}
+  .sx-bit{position:fixed;z-index:-1;bottom:-50px;font-size:26px;pointer-events:none;animation:sxRise linear infinite}
+  .subject-card{animation:sxLeft .7s cubic-bezier(.2,1.3,.4,1) backwards,rgbBorderGlowSlow 8s linear infinite}
+  .subject-card:nth-child(even){animation-name:sxRight,rgbBorderGlowSlow}
+  .subject-card:nth-child(2){animation-delay:.1s,0s}.subject-card:nth-child(3){animation-delay:.2s,0s}.subject-card:nth-child(4){animation-delay:.3s,0s}.subject-card:nth-child(5){animation-delay:.4s,0s}.subject-card:nth-child(6){animation-delay:.5s,0s}
+  .subject-card::before{content:attr(data-icon);font-size:28px}
+  @keyframes sxPop{from{scale:.3;opacity:0}}
+  @keyframes sxBob{50%{translate:0 -12px}}
+  @keyframes sxRise{to{translate:40px -115vh;rotate:360deg}}
+  @keyframes sxLeft{from{opacity:0;translate:-90px 0}}
+  @keyframes sxRight{from{opacity:0;translate:90px 0}}
+  @media (prefers-reduced-motion:reduce){.sx-bit{display:none}}
+</style>
+<script>
+(function () {
+  function popup(icon, text) {
+    const m = document.createElement("div");
+    m.className = "sx-modal";
+    m.innerHTML = '<div class="sx-box" role="alertdialog"><b></b><p></p><button type="button">Chalo shuru karein 🚀</button></div>';
+    m.querySelector("b").textContent = icon;
+    m.querySelector("p").textContent = text;
+    m.querySelector("button").onclick = () => m.remove();
+    document.body.appendChild(m);
+  }
+  const menu = document.createElement("div");
+  menu.id = "sx-menu";
+  const btn = document.createElement("button");
+  btn.id = "sx-menuBtn";
+  btn.type = "button";
+  btn.textContent = "☰";
+  btn.setAttribute("aria-label", "Menu");
+  btn.onclick = () => menu.classList.toggle("open");
+  function item(label, run) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = () => { menu.classList.remove("open"); run(); };
+    menu.appendChild(b);
+  }
+  document.body.append(menu, btn);
+
+  const cards = document.querySelectorAll(".subject-card");
+  if (cards.length) {
+    const icons = { AI: "🤖", English: "🔤", Hindi: "📝", Math: "📐", Science: "🔬", "Social Science": "🌍" };
+    cards.forEach((card) => {
+      const name = card.querySelector(".subject-title").textContent.trim();
+      card.dataset.icon = icons[name] || "📘";
+      item(card.dataset.icon + " " + name, () => card.click());
+    });
+    const back = document.querySelector(".back-link");
+    if (back) item("🏠 Back to Admin", () => back.click());
+    const hello = () => popup("🎓", "Test 50 mein swagat hai! Apna subject chuno aur 50 sawal poore karo.");
+    item("🎉 Welcome popup", hello);
+    const start = document.querySelector(".t50-curtain-btn");
+    if (start) start.addEventListener("click", () => setTimeout(hello, 1000));
+    ["📚", "✏️", "⭐", "🎯", "💡", "🏆", "✨", "🧠", "📖", "🚩"].forEach((icon, n) => {
+      const s = document.createElement("span");
+      s.className = "sx-bit";
+      s.textContent = icon;
+      s.style.left = n * 10 + 2 + "%";
+      s.style.animationDuration = 9 + (n % 4) * 3 + "s";
+      s.style.animationDelay = -n * 1.7 + "s";
+      document.body.appendChild(s);
+    });
+  }
+
+  const dash = document.getElementById("adminDashboard");
+  if (dash) {
+    dash.querySelectorAll(".controls .filter-btn").forEach((b) => item("▸ " + b.textContent.trim(), () => b.click()));
+    const show = () => {
+      const on = dash.style.display === "block";
+      btn.style.display = on ? "" : "none";
+      if (!on) menu.classList.remove("open");
+    };
+    new MutationObserver(show).observe(dash, { attributes: true });
+    show();
+  }
+})();
+</script>
+
 </body>
 </html>
