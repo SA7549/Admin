@@ -1014,8 +1014,19 @@
     }
 
     const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+    function normalizeSortKey(str) {
+      return String(str || "")
+        .trim()
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/\bL(\d+)\b/gi, (_, n) => `Lecture ${n}`)
+        .toLowerCase();
+    }
     function naturalCompareTitles(a, b) {
-      return collator.compare(String(a || "").trim(), String(b || "").trim());
+      const ka = normalizeSortKey(a);
+      const kb = normalizeSortKey(b);
+      const cmp = collator.compare(ka, kb);
+      return cmp !== 0 ? cmp : String(a || "").localeCompare(String(b || ""));
     }
     function extractSubject(title) {
       const parts = String(title || "").split(/\s*[-—:]\s*/);
