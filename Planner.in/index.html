@@ -900,6 +900,7 @@
   </script>
 
 
+
 <!-- Planner animated upgrade: </body> se theek pehle paste karein -->
 <style>
   body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.22;animation:puDrift 14s ease-in-out infinite alternate}
@@ -948,6 +949,25 @@
   @keyframes puLine{from{opacity:0;transform:translateX(-24px)}}
   @keyframes puDrop{from{opacity:0;transform:translateY(-40px) rotate(-20deg)}}
   @keyframes puColor{0%,100%{color:#7dd3fc}33%{color:#f9a8d4}66%{color:#fde047}}
+  /* andar ke teeno step: lagatar chalne wali animation */
+  @property --pa{syntax:"<angle>";initial-value:0deg;inherits:false}
+  header,.card{border:2px solid transparent;background:linear-gradient(150deg,#142447,#0b1530) padding-box,conic-gradient(from var(--pa),#38bdf8,#a855f7,#f472b6,#fbbf24,#38bdf8) border-box}
+  header{animation:puIn .6s both,puBorder 5s linear infinite}
+  .card{animation:puBorder 5s linear infinite}
+  .step-card.active{animation:puSide .5s both,puBorder 5s .5s linear infinite}
+  .day-box{border-width:2px;animation:puHue 4s linear infinite,puBob 3s ease-in-out infinite}
+  .day-box label::before{content:"⏳ "}
+  .day-box:nth-child(even){animation-delay:-1.5s,-1.5s}
+  .topic-chip,.task-item,.day-group{border-width:2px;animation:puHue 4s linear infinite}
+  .step-card input,.step-card select{animation:puHue 4s linear infinite}
+  .nav-row button:last-child,.topic-form>button,.btn-done{animation:puBeat 1.6s ease-in-out infinite}
+  .step-tab.active{background:linear-gradient(90deg,#0284c7,#7c3aed,#db2777,#0284c7);background-size:250% auto;animation:puFlow 3s linear infinite}
+  .step-card h2{background:linear-gradient(90deg,#38bdf8,#f472b6,#fbbf24,#38bdf8);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:puFlow 4s linear infinite}
+  .empty::before{content:"🗓️";display:block;font-size:46px;animation:puFloat 2.5s ease-in-out infinite}
+  @keyframes puBorder{to{--pa:360deg}}
+  @keyframes puHue{0%,100%{border-color:#38bdf8}33%{border-color:#a855f7}66%{border-color:#f472b6}}
+  @keyframes puBob{50%{translate:0 -6px}}
+  @keyframes puBeat{50%{scale:1.05;box-shadow:0 0 18px #38bdf8aa}}
   @keyframes puDrift{to{transform:translate(12vw,10vh) scale(1.2)}}
   @keyframes puFloat{50%{transform:translateY(-22px) rotate(12deg)}}
   @keyframes puFlow{to{background-position:250% center}}
@@ -1047,6 +1067,22 @@
   });
   document.querySelector(".topic-form").before(quick);
   title.addEventListener("keydown", (e) => { if (e.key === "Enter") window.addTopic(); });
+  // Scroll karne ya step badalne par har cheez uchhal kar aaye
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const seen = new WeakSet();
+    const pop = new IntersectionObserver((items) => items.forEach((it, n) => {
+      if (!it.isIntersecting) return;
+      it.target.animate(
+        [{ opacity: 0, translate: (n % 2 ? "60px" : "-60px") + " 20px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 600, delay: n * 70, fill: "backwards", easing: "cubic-bezier(.2,1.4,.4,1)" }
+      );
+    }), { threshold: 0.15 });
+    const watch = () => document.querySelectorAll(".day-box,.topic-form>div,.pu-quick,.topic-chip,.day-group,.nav-row,.step-tab,.empty").forEach((el) => {
+      if (!seen.has(el)) { seen.add(el); pop.observe(el); }
+    });
+    watch();
+    new MutationObserver(watch).observe(document.getElementById("appWrap"), { childList: true, subtree: true });
+  }
 })();
 </script>
 
