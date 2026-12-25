@@ -558,17 +558,13 @@
     }
   </script>
 
+
 <!-- Menu aur popup: </body> se theek pehle paste karein -->
 <style>
   #sx-menuBtn{position:fixed;left:16px;bottom:16px;z-index:900;width:58px;height:58px;border:0;border-radius:50%;font-size:26px;color:#1a0f33;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6);box-shadow:0 0 22px #f472b6}
   #sx-menu{position:fixed;left:16px;bottom:86px;z-index:900;width:min(260px,calc(100vw - 32px));max-height:70vh;overflow:auto;display:none;gap:8px;padding:12px;border-radius:20px;background:#0f0a2af2;border:2px solid #f9a8d4}
   #sx-menu.open{display:grid;animation:sxPop .4s cubic-bezier(.2,1.5,.4,1)}
   #sx-menu button{padding:13px;border:0;border-radius:10px;text-align:left;font-weight:800;font-size:15px;color:#1a0f33;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6)}
-  .sx-modal{position:fixed;inset:0;z-index:100003;display:grid;place-items:center;padding:16px;background:#0b0820d9;color:#fff;text-align:center}
-  .sx-box{width:min(440px,100%);padding:32px 22px;border-radius:26px;background:linear-gradient(150deg,#2e1065,#701a75);border:3px solid #ffd6e7;box-shadow:0 0 46px #f472b688;animation:sxPop .55s cubic-bezier(.2,1.6,.4,1)}
-  .sx-box b{display:block;font-size:84px;animation:sxBob 1.4s ease-in-out infinite}
-  .sx-box p{font-size:19px;font-weight:800;line-height:1.5}
-  .sx-box button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6,#38bdf8)}
   .sx-bit{position:fixed;z-index:-1;bottom:-50px;font-size:26px;pointer-events:none;animation:sxRise linear infinite}
   .subject-card{animation:sxLeft .7s cubic-bezier(.2,1.3,.4,1) backwards,rgbBorderGlowSlow 8s linear infinite}
   .subject-card:nth-child(even){animation-name:sxRight,rgbBorderGlowSlow}
@@ -581,28 +577,21 @@
   @keyframes sxRight{from{opacity:0;translate:90px 0}}
   #sx-rocket{position:fixed;inset:0;z-index:100004;display:grid;place-content:center;text-align:center;overflow:hidden;color:#fff;background:radial-gradient(circle,#312e81,#030014 70%);transition:clip-path .9s,opacity .9s;clip-path:circle(150%)}
   #sx-rocket.open{clip-path:circle(0%);opacity:0;pointer-events:none}
-  #sx-rocket .r{font-size:72px;animation:sxFly 3.2s cubic-bezier(.7,0,.9,.4) forwards}
-  #sx-rocket .r span{display:inline-block;rotate:-45deg;animation:sxShake .16s linear infinite alternate}
+  #sx-rocket .sheet{width:min(290px,84vw);margin:0 auto 22px;padding:18px;border-radius:18px;background:#fff;color:#1e1b4b;box-shadow:0 0 40px #4ade80;animation:sxDrop .6s both}
+  #sx-rocket .sheet b{font-size:13px;letter-spacing:2px;color:#15803d}
+  #sx-rocket .q{font-size:22px;font-weight:900;margin:8px 0 14px}
+  #sx-rocket .opts{display:flex;justify-content:space-between}
+  #sx-rocket .opts span{width:46px;height:46px;border-radius:50%;border:3px solid #1e1b4b;display:grid;place-items:center;font-weight:900;transition:.15s}
+  #sx-rocket .opts span.on{background:#22c55e;border-color:#15803d;color:#fff;scale:1.18}
   #sx-rocket .n span{display:inline-block;white-space:pre;font-size:clamp(20px,6.5vw,44px);font-weight:900;text-shadow:0 0 18px #7c3aed;animation:sxDrop .6s both}
   #sx-rocket .p{font-size:24px;font-weight:900;color:#fbbf24;margin:10px}
   #sx-rocket .l{width:min(260px,70vw);height:8px;margin:auto;border-radius:9px;background:#fff2;overflow:hidden}
   #sx-rocket .l i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#38bdf8,#f472b6)}
-  @keyframes sxShake{to{translate:4px -4px}}
-  @keyframes sxFly{0%,72%{translate:0 0}100%{translate:0 -75vh;scale:1.5}}
   @keyframes sxDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
   @media (prefers-reduced-motion:reduce){.sx-bit,#sx-rocket{display:none}}
 </style>
 <script>
 (function () {
-  function popup(icon, text) {
-    const m = document.createElement("div");
-    m.className = "sx-modal";
-    m.innerHTML = '<div class="sx-box" role="alertdialog"><b></b><p></p><button type="button">Chalo shuru karein 🚀</button></div>';
-    m.querySelector("b").textContent = icon;
-    m.querySelector("p").textContent = text;
-    m.querySelector("button").onclick = () => m.remove();
-    document.body.appendChild(m);
-  }
   const menu = document.createElement("div");
   menu.id = "sx-menu";
   const btn = document.createElement("button");
@@ -630,10 +619,6 @@
     });
     const back = document.querySelector(".back-link");
     if (back) item("🏠 Back to Admin", () => back.click());
-    const hello = () => popup("🎓", "Test 50 mein swagat hai! Apna subject chuno aur 50 sawal poore karo.");
-    item("🎉 Welcome popup", hello);
-    const start = document.querySelector(".t50-curtain-btn");
-    if (start) start.addEventListener("click", () => setTimeout(hello, 1000));
     ["📚", "✏️", "⭐", "🎯", "💡", "🏆", "✨", "🧠", "📖", "🚩"].forEach((icon, n) => {
       const s = document.createElement("span");
       s.className = "sx-bit";
@@ -657,13 +642,16 @@
   if (cards.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const r = document.createElement("div");
     r.id = "sx-rocket";
-    r.innerHTML = '<div class="r"><span>🚀</span></div><div class="n">' +
+    r.innerHTML = '<div class="sheet"><b>✏️ MCQ TEST</b><div class="q"></div><div class="opts"><span>A</span><span>B</span><span>C</span><span>D</span></div></div><div class="n">' +
       [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.07 + 's">' + c + "</span>").join("") +
       '</div><div class="p">0%</div><div class="l"><i></i></div>';
     document.body.appendChild(r);
     const pct = r.querySelector(".p"), bar = r.querySelector("i"), t0 = Date.now();
     const tick = setInterval(() => {
-      const v = Math.min(100, Math.round((Date.now() - t0) / 30));
+      const v = Math.min(100, Math.round((Date.now() - t0) / 35));
+      const q = Math.max(1, Math.round(v / 2)), pick = (q * 7) % 4;
+      r.querySelector(".q").textContent = "Question " + q + " / 50";
+      r.querySelectorAll(".opts span").forEach((o, i) => o.classList.toggle("on", i === pick));
       pct.textContent = v + "%";
       bar.style.width = v + "%";
       if (v === 100) {
@@ -671,7 +659,7 @@
         setTimeout(() => r.classList.add("open"), 300);
         setTimeout(() => r.remove(), 1300);
       }
-    }, 50);
+      }, 50);
   }
 
   const dash = document.getElementById("adminDashboard");
