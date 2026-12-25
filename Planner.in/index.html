@@ -170,10 +170,10 @@
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    /* ===== BOTTOM-LEFT GOJO SATORU MASCOT (NO CHANGE) ===== */
+    /* ===== BOTTOM-RIGHT GOJO SATORU MASCOT ===== */
     .study-buddy.gojo-buddy {
       position: fixed;
-      left: 16px;
+      right: 16px;
       bottom: 16px;
       z-index: 50;
       width: 86px;
@@ -186,35 +186,6 @@
     .study-buddy.gojo-buddy:hover {
       transform: scale(1.14);
       filter: drop-shadow(0 0 28px rgba(125, 211, 252, 0.95));
-    }
-
-    /* ===== BOTTOM-RIGHT SPIDER-MAN MASCOT (NEW!) ===== */
-    .study-buddy.spidey-buddy {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 50;
-      width: 86px;
-      height: 86px;
-      cursor: pointer;
-      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.7));
-      animation: spideyFloat 3s ease-in-out infinite;
-      transition: transform 0.25s ease, filter 0.25s ease;
-    }
-    .study-buddy.spidey-buddy:hover {
-      transform: scale(1.16) rotate(-5deg);
-      filter: drop-shadow(0 0 28px rgba(248, 113, 113, 0.95)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.8));
-    }
-    @keyframes spideyFloat {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-10px) rotate(4deg); }
-    }
-    .spidey-aura-ring {
-      transform-origin: 50px 50px;
-      animation: gojoAuraSpin 5.5s linear infinite reverse;
-    }
-    .spidey-eye-glow {
-      animation: sixEyesPulse 2s ease-in-out infinite alternate;
     }
 
     @keyframes gojoFloat {
@@ -657,11 +628,6 @@
       box-shadow: 0 0 46px rgba(244, 114, 182, 0.45);
       animation: puBoing 0.55s cubic-bezier(.2, 1.6, .4, 1);
     }
-    .pu-box.spidey-theme {
-      background: linear-gradient(150deg, #7f1d1d, #1e1b4b);
-      border-color: #ef4444;
-      box-shadow: 0 0 48px rgba(239, 68, 68, 0.5), 0 0 24px rgba(56, 189, 248, 0.35);
-    }
     .pu-box .pu-gojo-icon {
       width: 96px;
       height: 96px;
@@ -734,9 +700,8 @@
     <canvas id="proBgCanvas"></canvas>
   </div>
 
-  <!-- ===== BOTTOM-LEFT GOJO SATORU MASCOT (NO CHANGE) ===== -->
-  <div class="study-buddy gojo-buddy no-print" title="Gojo — Study Helper"
-       onclick="alert('You can do it! Study a little every day and you will get great marks!')">
+  <!-- ===== BOTTOM-RIGHT GOJO SATORU MASCOT ===== -->
+  <div class="study-buddy gojo-buddy no-print" title="Gojo — Study Helper" onclick="openGojoBoost(event)">
     <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="gojoBg" cx="50%" cy="45%" r="55%">
@@ -771,47 +736,6 @@
       <path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>
       <path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoHair)"/>
       <path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/>
-    </svg>
-  </div>
-
-  <!-- ===== BOTTOM-RIGHT SPIDER-MAN MASCOT (CLICK FOR SPECIAL MOTIVATION!) ===== -->
-  <div class="study-buddy spidey-buddy no-print" title="Spider-Man — Click for a Hero Boost!" onclick="openSpideyBoost(event)">
-    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="spideyBg" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stop-color="#dc2626"/>
-          <stop offset="68%" stop-color="#991b1b"/>
-          <stop offset="100%" stop-color="#450a0a"/>
-        </radialGradient>
-        <linearGradient id="spideyRing" x1="0" y1="0" x2="100" y2="100">
-          <stop offset="0%" stop-color="#ef4444"/>
-          <stop offset="50%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#f43f5e"/>
-        </linearGradient>
-      </defs>
-      <!-- Rotating Red-Blue Web Aura Ring -->
-      <circle class="spidey-aura-ring" cx="50" cy="50" r="46" stroke="url(#spideyRing)" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.95"/>
-      <!-- Main Circle Badge -->
-      <circle cx="50" cy="50" r="41" fill="url(#spideyBg)" stroke="#38bdf8" stroke-width="2"/>
-      <!-- Subtle Web Lines -->
-      <g stroke="#1f0505" stroke-width="1.2" opacity="0.55">
-        <line x1="50" y1="10" x2="50" y2="90"/>
-        <line x1="12" y1="50" x2="88" y2="50"/>
-        <line x1="22" y1="22" x2="78" y2="78"/>
-        <line x1="78" y1="22" x2="22" y2="78"/>
-        <ellipse cx="50" cy="50" rx="18" ry="18"/>
-        <ellipse cx="50" cy="50" rx="31" ry="31"/>
-      </g>
-      <!-- Blue Shoulder Collar Accent -->
-      <path d="M22 80 Q50 68 78 80 A41 41 0 0 1 22 80 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.4"/>
-      <!-- Iconic Expressive Spider-Man Eyes -->
-      <g class="spidey-eye-glow">
-        <path d="M25 46 C27 33, 39 32, 46 43 C42 52, 31 53, 25 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/>
-        <path d="M75 46 C73 33, 61 32, 54 43 C58 52, 69 53, 75 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/>
-      </g>
-      <!-- Small Glowing Highlight -->
-      <circle cx="34" cy="40" r="2.2" fill="#e0f2fe" opacity="0.8"/>
-      <circle cx="66" cy="40" r="2.2" fill="#e0f2fe" opacity="0.8"/>
     </svg>
   </div>
 
@@ -1701,57 +1625,38 @@
     document.querySelector(".topic-form").before(quick);
     title.addEventListener("keydown", (e) => { if (e.key === "Enter") window.addTopic(); });
 
-    // ===== SPIDER-MAN SPECIAL MOTIVATION & WEB BURST =====
-    const SPIDEY_QUOTES = [
-      "🕷️ With great consistency comes great marks!\nEk-ek topic karke apna target complete karo!",
-      "⚡ Friendly neighborhood reminder:\nAaj ka 1 ghanta kal ke 10 marks bachata hai!",
-      "🕸️ Fail hone se mat daro, phir se utho aur swing karo!\nTum board exam mein rock karoge!",
-      "🔥 Real superheroes daily practice karte hain.\nApni copy kholo aur aaj ka mission complete karo!"
+    // ===== GOJO SIMPLE MOTIVATION QUOTES (EASY ENGLISH) =====
+    const GOJO_QUOTES = [
+      "You can do it! Read a little every day and you will win!",
+      "Keep going! Small steps every day make you very smart.",
+      "Do not stop! Study now and feel happy on exam day.",
+      "You are the best! Open your book and do one small topic today."
     ];
-    let spideyIdx = 0;
+    let gojoIdx = 0;
 
-    window.openSpideyBoost = (e) => {
+    window.openGojoBoost = (e) => {
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const cx = e ? e.clientX : window.innerWidth - 60;
         const cy = e ? e.clientY : window.innerHeight - 60;
-        for (let n = 0; n < 26; n++) {
+        for (let n = 0; n < 22; n++) {
           const p = document.createElement("i");
           p.className = "pu-pop";
           p.style.left = cx + "px";
           p.style.top = cy + "px";
-          p.style.background = ["#ef4444", "#38bdf8", "#ffffff", "#f43f5e"][n % 4];
+          p.style.background = ["#38bdf8", "#818cf8", "#f472b6", "#fde047"][n % 4];
           document.body.appendChild(p);
           p.animate(
             [
               { transform: "none", opacity: 1 },
-              { transform: `translate(${Math.random() * 240 - 120}px, ${Math.random() * 240 - 160}px) rotate(540deg)`, opacity: 0 }
+              { transform: `translate(${Math.random() * 220 - 110}px, ${Math.random() * 220 - 140}px) rotate(540deg)`, opacity: 0 }
             ],
-            { duration: 950, easing: "ease-out" }
+            { duration: 900, easing: "ease-out" }
           ).onfinish = () => p.remove();
         }
       }
-
-      const quote = SPIDEY_QUOTES[spideyIdx % SPIDEY_QUOTES.length];
-      spideyIdx++;
-
-      const m = document.createElement("div");
-      m.className = "pu-modal";
-      m.innerHTML =
-        '<div class="pu-box spidey-theme" role="alertdialog">' +
-        '<div class="pu-gojo-icon">' +
-        '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs><radialGradient id="spideyPopBg" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#dc2626"/><stop offset="68%" stop-color="#991b1b"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs>' +
-        '<circle class="spidey-aura-ring" cx="50" cy="50" r="46" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.95"/>' +
-        '<circle cx="50" cy="50" r="41" fill="url(#spideyPopBg)" stroke="#ef4444" stroke-width="2"/>' +
-        '<g stroke="#1f0505" stroke-width="1.2" opacity="0.55"><line x1="50" y1="10" x2="50" y2="90"/><line x1="12" y1="50" x2="88" y2="50"/><line x1="22" y1="22" x2="78" y2="78"/><line x1="78" y1="22" x2="22" y2="78"/><ellipse cx="50" cy="50" rx="18" ry="18"/><ellipse cx="50" cy="50" rx="31" ry="31"/></g>' +
-        '<path d="M22 80 Q50 68 78 80 A41 41 0 0 1 22 80 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.4"/>' +
-        '<g class="spidey-eye-glow"><path d="M25 46 C27 33, 39 32, 46 43 C42 52, 31 53, 25 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/><path d="M75 46 C73 33, 61 32, 54 43 C58 52, 69 53, 75 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/></g>' +
-        '</svg>' +
-        '</div>' +
-        '<p></p><button type="button" style="background:linear-gradient(135deg,#ef4444,#38bdf8);color:#fff;">Let\'s Swing &amp; Study! 🕸️</button></div>';
-      m.querySelector("p").textContent = quote;
-      m.querySelector("button").onclick = () => m.remove();
-      document.body.appendChild(m);
+      const quote = GOJO_QUOTES[gojoIdx % GOJO_QUOTES.length];
+      gojoIdx++;
+      window.alert(quote);
     };
 
     // ===== POPUP ALERT WITH GOJO CHARACTER =====
