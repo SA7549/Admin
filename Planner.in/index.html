@@ -673,6 +673,7 @@
 
       state.topics.push({
         id: Date.now(),
+        level: Number(document.getElementById("tLevel")?.value) || window.puLevel(title),
         title,
         preferredDay,
         priority,
@@ -696,17 +697,18 @@
       const allocated = [];
       const usedHours = {};
       const maxSearchDays = 365;
+      let cursor = startDate;
 
       const sorted = tasksList.slice().sort((a, b) => {
         const aFixed = a.preferredDay !== "any" ? 0 : 1;
         const bFixed = b.preferredDay !== "any" ? 0 : 1;
         if (aFixed !== bFixed) return aFixed - bFixed;
-        return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+        return (a.level || window.puLevel(a.title)) - (b.level || window.puLevel(b.title)) || PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
       });
 
       sorted.forEach((task) => {
         let placed = false;
-        let searchDate = startDate;
+        let searchDate = task.preferredDay === "any" ? cursor : startDate;
         for (let step = 0; step < maxSearchDays; step++) {
           const dayIdx = getDayIndex(searchDate);
           const cap = state.dailyHours[dayIdx];
@@ -716,6 +718,7 @@
           if (dayMatches && cap > 0 && (used + task.hours <= cap || used === 0)) {
             allocated.push({ ...task, date: searchDate, done: false });
             usedHours[searchDate] = used + task.hours;
+            if (task.preferredDay === "any") cursor = searchDate;
             placed = true;
             break;
           }
@@ -902,6 +905,7 @@
 
 
 
+
 <!-- Planner animated upgrade: </body> se theek pehle paste karein -->
 <style>
   body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.22;animation:puDrift 14s ease-in-out infinite alternate}
@@ -956,7 +960,7 @@
   header{animation:puIn .6s both,puBorder 5s linear infinite}
   .card{animation:puBorder 5s linear infinite}
   .step-card.active{animation:puSide .5s both,puBorder 5s .5s linear infinite}
-  .day-box{border-width:2px;animation:puHue 4s linear infinite,puBob 3s ease-in-out infinite}
+  .day-box{border-width:2px;animation:puHue 4s linear infinite}
   .day-box label::before{content:"⏳ "}
   .day-box:nth-child(even){animation-delay:-1.5s,-1.5s}
   .topic-chip,.task-item,.day-group{border-width:2px;animation:puHue 4s linear infinite}
@@ -968,7 +972,7 @@
   @keyframes puBorder{to{--pa:360deg}}
   @keyframes puHue{0%,100%{border-color:#38bdf8}33%{border-color:#a855f7}66%{border-color:#f472b6}}
   @keyframes puBob{50%{translate:0 -6px}}
-  @keyframes puBeat{50%{scale:1.05;box-shadow:0 0 18px #38bdf8aa}}
+  @keyframes puBeat{50%{box-shadow:0 0 18px #38bdf8aa}}
   #authCard{max-width:560px!important;padding:44px 22px}
   #authCard::before{content:"🎓";display:block;font-size:80px;animation:puFloat 2.5s ease-in-out infinite}
   #authCard h2{font-size:28px}.google-btn{padding:18px;font-size:17px}
@@ -986,6 +990,13 @@
   .pu-step{display:flex;gap:6px;justify-content:center;margin-top:8px}
   .pu-step button{flex:1;font-size:20px;padding:6px}
   @keyframes puBoing{from{scale:.3;opacity:0}}
+  body::before,body::after{filter:none;animation:none}
+  body::before{background:radial-gradient(circle,#06b6d4,transparent 65%)}
+  body::after{background:radial-gradient(circle,#a855f7,transparent 65%)}
+  .card,.step-card.active{animation:puHueBox 6s linear infinite;background:var(--panel);border-color:#38bdf8}
+  .creator-pill,header .chip,.badge{animation:puHueBox 3s linear infinite}
+  .creator-pill{box-shadow:0 0 22px #f9731655}
+  @keyframes puHueBox{0%,100%{border-color:#38bdf8}33%{border-color:#a855f7}66%{border-color:#f472b6}}
   @keyframes puDrift{to{transform:translate(12vw,10vh) scale(1.2)}}
   @keyframes puFloat{50%{transform:translateY(-22px) rotate(12deg)}}
   @keyframes puFlow{to{background-position:250% center}}
@@ -1075,7 +1086,7 @@
   const title = document.getElementById("tTitle");
   const quick = document.createElement("div");
   quick.className = "pu-quick";
-  ["Maths", "Science", "Social Science", "English", "Hindi", "Physics", "Chemistry", "Biology"].forEach((name) => {
+  ["Maths", "Social Science", "English", "Hindi", "Physics", "Chemistry", "Biology"].forEach((name) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn-outline";
@@ -1090,8 +1101,9 @@
     const seen = new WeakSet();
     const pop = new IntersectionObserver((items) => items.forEach((it, n) => {
       if (!it.isIntersecting) return;
+      pop.unobserve(it.target);
       it.target.animate(
-        [{ opacity: 0, translate: (n % 2 ? "60px" : "-60px") + " 20px" }, { opacity: 1, translate: "0 0" }],
+        [{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }],
         { duration: 600, delay: n * 70, fill: "backwards", easing: "cubic-bezier(.2,1.4,.4,1)" }
       );
     }), { threshold: 0.15 });
@@ -1119,7 +1131,7 @@
   function refresh() {
     const big = hero.querySelector("big"), say = hero.querySelector(".pu-say");
     const days = date.value ? Math.round((new Date(date.value + "T00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
-    big.textContent = days === null ? "📅" : days < 0 ? "⌛" : days;
+    big.textContent = days === null ? "⏳" : days < 0 ? "⌛" : days;
     say.textContent = days === null ? "Exam date chuno, ulti ginti shuru karo!" : days < 0 ? "Yeh date nikal chuki hai, nayi chuno." : days <= 30 ? "din baaki 🔥 Ab full power!" : days <= 90 ? "din baaki 💪 Roz thoda, pakka result!" : "din baaki 🚀 Shandaar shuruaat karo!";
     let total = 0;
     for (let i = 0; i < 7; i++) total += parseFloat(document.getElementById("h" + i).value) || 0;
@@ -1152,6 +1164,18 @@
   document.getElementById("step1").addEventListener("input", refresh);
   new MutationObserver(refresh).observe(document.getElementById("countdown"), { childList: true });
   refresh();
+  // Aasan se mushkil: chhota number pehle padha jayega
+  const CHAPTERS = [["real number",1.01],["polynomial",1.02],["linear equation",1.03],["probability",1.04],["statistic",1.05],
+    ["arithmetic",2.01],["quadratic",2.02],["coordinate",2.03],["areas related",2.04],["triangle",2.05],["circle",2.06],
+    ["surface area",3.01],["application",3.03],["trigonometr",3.02]];
+  window.puLevel = function (title) {
+    const t = String(title).toLowerCase();
+    const found = CHAPTERS.find((c) => t.includes(c[0]));
+    return found ? found[1] : 2;
+  };
+  const level = document.createElement("div");
+  level.innerHTML = '<label for="tLevel">Mushkil level</label><select id="tLevel"><option value="">Auto</option><option value="1">Aasan</option><option value="2">Theek-thaak</option><option value="3">Kathin</option></select>';
+  document.getElementById("tPriority").parentElement.after(level);
 })();
 </script>
 
