@@ -906,6 +906,7 @@
 
 
 
+
 <!-- Planner animated upgrade: </body> se theek pehle paste karein -->
 <style>
   body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.22;animation:puDrift 14s ease-in-out infinite alternate}
@@ -997,6 +998,12 @@
   .creator-pill,header .chip,.badge{animation:puHueBox 3s linear infinite}
   .creator-pill{box-shadow:0 0 22px #f9731655}
   @keyframes puHueBox{0%,100%{border-color:#38bdf8}33%{border-color:#a855f7}66%{border-color:#f472b6}}
+  .pu-scene{position:fixed;inset:0;z-index:-2;pointer-events:none}
+  .curtain-overlay .pu-scene{position:absolute;z-index:-1}
+  body::before,body::after{display:none}
+  .pu-petal{position:fixed;top:-20px;z-index:-1;width:13px;height:10px;border-radius:100% 0;background:#fbcfe8;pointer-events:none;animation:puFall linear infinite}
+  @keyframes puFall{to{translate:120px 110vh;rotate:720deg}}
+  @media print{.pu-scene,.pu-petal{display:none}}
   @keyframes puDrift{to{transform:translate(12vw,10vh) scale(1.2)}}
   @keyframes puFloat{50%{transform:translateY(-22px) rotate(12deg)}}
   @keyframes puFlow{to{background-position:250% center}}
@@ -1086,7 +1093,7 @@
   const title = document.getElementById("tTitle");
   const quick = document.createElement("div");
   quick.className = "pu-quick";
-  ["Maths", "Social Science", "English", "Hindi", "Physics", "Chemistry", "Biology"].forEach((name) => {
+  ["Maths", "Social Science", "English", "Hindi", "Physics", "Chemistry", "Biology", "AI"].forEach((name) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn-outline";
@@ -1176,6 +1183,20 @@
   const level = document.createElement("div");
   level.innerHTML = '<label for="tLevel">Mushkil level</label><select id="tLevel"><option value="">Auto</option><option value="1">Aasan</option><option value="2">Theek-thaak</option><option value="3">Kathin</option></select>';
   document.getElementById("tPriority").parentElement.after(level);
+  // Anime style background
+  const scene = document.createElement("div");
+  scene.className = "pu-scene";
+  scene.innerHTML = '<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><linearGradient id="puG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset=".45" stop-color="#c084fc"/><stop offset=".7" stop-color="#fb7185"/><stop offset="1" stop-color="#fdba74"/></linearGradient></defs><rect width="400" height="800" fill="url(#puG)"/><circle cx="285" cy="410" r="120" fill="#fff7c2" opacity=".35"/><circle cx="285" cy="410" r="82" fill="#fffbe0"/><g fill="#fff" opacity=".8"><ellipse cx="80" cy="170" rx="90" ry="22"/><ellipse cx="105" cy="152" rx="48" ry="30"/><ellipse cx="330" cy="260" rx="85" ry="18"/><ellipse cx="310" cy="247" rx="40" ry="24"/></g><path d="M0 600 90 470 160 560 250 440 400 610V800H0Z" fill="#7c3aed"/><path d="M0 670 120 560 230 660 320 580 400 650V800H0Z" fill="#4c1d95"/><g fill="#1e1b4b"><path d="M0 740Q200 680 400 740V800H0Z"/><path d="M50 640h90l-5 12h-80zM60 665h70v8H60zM70 650h10v100H70zM112 650h10v100h-10z"/></g></svg>';
+  document.body.appendChild(scene);
+  document.getElementById("curtain").appendChild(scene.cloneNode(true));
+  for (let n = 0; n < 16; n++) {
+    const petal = document.createElement("span");
+    petal.className = "pu-petal";
+    petal.style.left = Math.random() * 90 + "%";
+    petal.style.animationDuration = 7 + Math.random() * 8 + "s";
+    petal.style.animationDelay = -Math.random() * 15 + "s";
+    document.querySelector(".pu-sky").appendChild(petal);
+  }
 })();
 </script>
 
