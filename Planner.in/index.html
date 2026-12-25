@@ -490,6 +490,7 @@
     .badge.Strong { background: rgba(52, 211, 153, 0.2); color: var(--done); }
     .badge.Day { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
     .badge.Subj { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
+    .badge.Lock { background: rgba(253, 224, 71, 0.2); color: #fde047; }
 
     .day-group {
       border-left: 4px solid #f472b6;
@@ -557,6 +558,16 @@
       font-size: 0.95rem;
       color: #fde047;
     }
+    .split-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
     .subj-bar-row { margin-bottom: 9px; }
     .subj-bar-top {
       display: flex;
@@ -565,6 +576,7 @@
       margin-bottom: 4px;
       color: #f1f5f9;
       font-weight: 700;
+      gap: 8px;
     }
     .subj-bar-track {
       height: 8px;
@@ -675,11 +687,16 @@
     @keyframes puBoing { from { scale: 0.35; opacity: 0; } }
 
     @media print {
-      .no-print, .curtain-overlay, .stepper, #authCard, .creator-wrap, .anime-scene-bg, .study-buddy { display: none !important; }
-      .step-card { display: block !important; box-shadow: none; border: 1px solid #cbd5e1; }
-      body { background: #fff; color: #000; padding: 0; }
-      .card, .task-item, .day-group, .split-day-card { background: #fff !important; color: #000 !important; box-shadow: none; }
-      * { animation: none !important; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      body { background: #03020c !important; color: #f8fafc !important; padding: 12px !important; }
+      .anime-scene-bg, .study-buddy.gojo-buddy { display: block !important; position: fixed !important; opacity: 1 !important; }
+      #proBgCanvas, .cursor-glow, .curtain-overlay, .stepper, #authCard, .no-print { display: none !important; }
+      .step-card { display: block !important; page-break-inside: avoid; }
+      .card, .task-item, .day-group, .split-day-card { background: rgba(18, 14, 48, 0.92) !important; color: #f8fafc !important; border: 1px solid rgba(196, 181, 253, 0.45) !important; box-shadow: none !important; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -688,7 +705,6 @@
   </style>
 </head>
 <body>
-  <!-- ===== INTERACTIVE ANIMATED BACKGROUND ===== -->
   <div class="anime-scene-bg" aria-hidden="true" id="animeSceneBg">
     <div class="aurora-band"></div>
     <div class="pro-orb orb-1"></div>
@@ -700,8 +716,7 @@
     <canvas id="proBgCanvas"></canvas>
   </div>
 
-  <!-- ===== BOTTOM-RIGHT GOJO SATORU MASCOT ===== -->
-  <div class="study-buddy gojo-buddy no-print" title="Gojo — Study Helper" onclick="openGojoBoost(event)">
+  <div class="study-buddy gojo-buddy" title="Gojo — Study Helper" onclick="openGojoBoost(event)">
     <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="gojoBg" cx="50%" cy="45%" r="55%">
@@ -739,7 +754,6 @@
     </svg>
   </div>
 
-  <!-- ===== CIRCLE REVEAL OVERLAY ===== -->
   <div class="curtain-overlay" id="curtain">
     <div class="curtain-center">
       <div class="chip">PRO SMART STUDY PLANNER</div>
@@ -749,7 +763,6 @@
   </div>
 
   <div class="container">
-    <!-- ===== GOOGLE SIGN-IN GATE ===== -->
     <div class="card" id="authCard" style="text-align:center; max-width:460px; margin:48px auto;">
       <div class="chip">STUDENT LOGIN</div>
       <h2 style="margin:12px 0 6px;">Sign in to Study Planner</h2>
@@ -759,7 +772,6 @@
       <div id="authErr" style="color:var(--miss); font-size:13px; margin-top:10px;"></div>
     </div>
 
-    <!-- ===== MAIN APPLICATION ===== -->
     <div id="appWrap" style="display:none;">
       <header>
         <div>
@@ -781,10 +793,9 @@
         <div class="step-tab active" id="tab1" onclick="goToStep(1)">1. Exam Date &amp; Hours</div>
         <div class="step-tab" id="tab2" onclick="goToStep(2)">2. Topics (A&ndash;Z)</div>
         <div class="step-tab" id="tab3" onclick="goToStep(3)">3. My Timetable</div>
-        <div class="step-tab" id="tab4" onclick="goToStep(4)">4. Time Split</div>
+        <div class="step-tab" id="tab4" onclick="goToStep(4)">4. Locked Time Split</div>
       </div>
 
-      <!-- CARD 1 -->
       <div class="card step-card active no-print" id="step1">
         <h2>Card 1: Exam Date &amp; Daily Study Hours</h2>
         <div class="grid-2">
@@ -813,7 +824,6 @@
         </div>
       </div>
 
-      <!-- CARD 2 -->
       <div class="card step-card no-print" id="step2">
         <h2>Card 2: Add Your Chapters &amp; Links</h2>
         <div class="topic-form">
@@ -859,13 +869,12 @@
         </div>
       </div>
 
-      <!-- CARD 3 -->
       <div class="card step-card" id="step3">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h2 style="margin:0;">Card 3: My Smart Timetable</h2>
           <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
-            <button type="button" class="btn-outline" onclick="goToStep(4)">See Time Split &rarr;</button>
+            <button type="button" class="btn-outline" onclick="goToStep(4)">See Locked Time Split &rarr;</button>
           </div>
         </div>
         <div id="planContainer" class="empty">No timetable yet.</div>
@@ -875,10 +884,9 @@
         </div>
       </div>
 
-      <!-- CARD 4 -->
       <div class="card step-card" id="step4">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h2 style="margin:0;">Card 4: Daily Subject Time Split</h2>
+          <h2 style="margin:0;">Card 4: Auto-Locked Subject Time Split</h2>
           <button type="button" class="btn-print no-print" onclick="window.print()">Print / Save PDF</button>
         </div>
         <div id="splitContainer" class="split-grid"></div>
@@ -948,11 +956,7 @@
     window.signInWithGoogle = async () => {
       try {
         const r = await signInWithPopup(auth, provider);
-        user = {
-          uid: r.user.uid,
-          name: r.user.displayName || "Student",
-          gmail: r.user.email || ""
-        };
+        user = { uid: r.user.uid, name: r.user.displayName || "Student", gmail: r.user.email || "" };
         logEvent("GOOGLE_LOGIN", "Study Planner");
         showApp();
       } catch (e) {
@@ -971,11 +975,7 @@
 
     onAuthStateChanged(auth, (u) => {
       if (u?.email) {
-        user = {
-          uid: u.uid,
-          name: u.displayName || "Student",
-          gmail: u.email
-        };
+        user = { uid: u.uid, name: u.displayName || "Student", gmail: u.email };
         showApp();
       }
     });
@@ -990,7 +990,6 @@
 
     const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
     const PRIORITY_LABEL = { Weak: "Weak", Medium: "Medium", Strong: "Strong" };
-    const PRIORITY_WEIGHT = { Weak: 1.5, Medium: 1.0, Strong: 0.7 };
     const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const defaultState = {
       examDate: "",
@@ -1014,6 +1013,10 @@
     function extractSubject(title) {
       const parts = String(title || "").split(/\s*[-—:]\s*/);
       return parts.length > 1 ? parts[0].trim() : "General";
+    }
+    function formatHoursMins(hrs) {
+      if (hrs >= 1) return `${Number(hrs.toFixed(2))} hrs`;
+      return `${Math.round(hrs * 60)} min`;
     }
 
     window.goToStep = (stepNum) => {
@@ -1056,14 +1059,8 @@
 
     window.saveStep1AndNext = () => {
       readStep1Inputs();
-      if (!state.examDate) {
-        alert("Please pick your exam date first.");
-        return;
-      }
-      if (state.dailyHours.every((h) => h === 0)) {
-        alert("Please add study hours for at least one day.");
-        return;
-      }
+      if (!state.examDate) { alert("Please pick your exam date first."); return; }
+      if (state.dailyHours.every((h) => h === 0)) { alert("Please add study hours for at least one day."); return; }
       save();
       logEvent("PLANNER_STEP1_SAVED", state.examDate);
       goToStep(2);
@@ -1076,10 +1073,7 @@
       const hours = Math.max(0.5, parseFloat(document.getElementById("tHours").value) || 1);
       const link = safeUrl(document.getElementById("tLink").value);
 
-      if (!title) {
-        alert("Please type a chapter or topic name.");
-        return;
-      }
+      if (!title) { alert("Please type a chapter or topic name."); return; }
 
       const autoLvl = typeof window.puLevel === "function" ? window.puLevel(title) : 2;
       state.topics.push({
@@ -1148,23 +1142,14 @@
 
     window.generateAndShowStep3 = () => {
       readStep1Inputs();
-      if (!state.examDate) {
-        alert("Please set your exam date in Card 1 first.");
-        goToStep(1);
-        return;
-      }
-      if (state.topics.length === 0) {
-        alert("Please add at least one topic first.");
-        return;
-      }
+      if (!state.examDate) { alert("Please set your exam date in Card 1 first."); goToStep(1); return; }
+      if (state.topics.length === 0) { alert("Please add at least one topic first."); return; }
       const kept = state.schedule.filter((t) => t.done && state.topics.some((x) => x.id === t.id));
       state.schedule = kept
         .concat(allocateTasks(state.topics.filter((t) => !kept.some((d) => d.id === t.id)), getToday()))
         .sort((a, b) => a.date.localeCompare(b.date) || naturalCompareTitles(a.title, b.title));
       const late = state.schedule.filter((t) => !t.done && t.date >= state.examDate).length;
-      if (late) {
-        alert(`${late} topic(s) need more time before your exam. Try adding more daily hours.`);
-      }
+      if (late) alert(`${late} topic(s) need more time before your exam. Try adding more daily hours.`);
       save();
       logEvent("TIMETABLE_GENERATED", `${state.topics.length} topics`);
       goToStep(3);
@@ -1172,11 +1157,7 @@
 
     window.toggleDone = (id) => {
       const task = state.schedule.find((t) => t.id === id);
-      if (task) {
-        task.done = !task.done;
-        save();
-        logEvent(task.done ? "TASK_DONE" : "TASK_UNDO", task.title);
-      }
+      if (task) { task.done = !task.done; save(); logEvent(task.done ? "TASK_DONE" : "TASK_UNDO", task.title); }
     };
 
     window.autoShiftMissed = (id) => {
@@ -1189,10 +1170,7 @@
       const earlierPending = state.schedule.filter((t) => !t.done && t.date < target.date);
       const rescheduled = allocateTasks(pendingFromTarget, addDays(target.date, 1));
 
-      state.schedule = completed
-        .concat(earlierPending, rescheduled)
-        .sort((a, b) => a.date.localeCompare(b.date) || naturalCompareTitles(a.title, b.title));
-
+      state.schedule = completed.concat(earlierPending, rescheduled).sort((a, b) => a.date.localeCompare(b.date) || naturalCompareTitles(a.title, b.title));
       save();
       logEvent("TASK_AUTOSHIFT", target.title);
     };
@@ -1200,69 +1178,84 @@
     window.clearAll = () => {
       if (confirm("Do you want to delete all saved topics and your timetable?")) {
         try { localStorage.removeItem("proSmartStudyV4"); } catch {}
-        state = {
-          examDate: "",
-          slotLabel: "Study Time",
-          dailyHours: [5, 2, 2, 3, 2, 2, 4],
-          topics: [],
-          schedule: []
-        };
+        state = { examDate: "", slotLabel: "Study Time", dailyHours: [5, 2, 2, 3, 2, 2, 4], topics: [], schedule: [] };
         render();
         goToStep(1);
         logEvent("PLANNER_RESET", "Cleared all data");
       }
     };
 
+    // ===== CARD 4: DAY-SPECIFIC LOCKED SPLIT + CARRYOVER =====
     function renderCard4() {
       const box = document.getElementById("splitContainer");
-      const sourceList = state.schedule.length > 0 ? state.schedule : state.topics;
+      const byDayIndex = { 0: {}, 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {} };
 
-      const subjWeight = {};
-      if (sourceList.length > 0) {
-        sourceList.forEach((t) => {
-          const s = extractSubject(t.title);
-          const mult = PRIORITY_WEIGHT[t.priority] || 1.0;
-          const w = t.hours * mult;
-          subjWeight[s] = (subjWeight[s] || 0) + w;
-        });
-      } else {
-        ["AI", "English", "Hindi", "Maths", "Science", "Social Science"].forEach((s) => {
-          subjWeight[s] = 1;
-        });
-      }
+      state.schedule.forEach((t) => {
+        if (t.done) return;
+        const idx = getDayIndex(t.date);
+        const subj = extractSubject(t.title);
+        byDayIndex[idx][subj] = (byDayIndex[idx][subj] || 0) + (parseFloat(t.hours) || 0);
+      });
 
-      const sortedSubjects = Object.keys(subjWeight).sort((a, b) => naturalCompareTitles(a, b));
-      const totalWeight = sortedSubjects.reduce((acc, s) => acc + subjWeight[s], 0) || 1;
+      const fallbackSubjects = state.topics.length
+        ? Array.from(new Set(state.topics.map((t) => extractSubject(t.title)))).sort(naturalCompareTitles)
+        : ["AI", "English", "Hindi", "Maths", "Science", "Social Science"];
 
       box.innerHTML = DAY_NAMES.map((dayName, idx) => {
         const cap = state.dailyHours[idx] || 0;
         if (cap <= 0) {
-          return `
-            <div class="split-day-card">
-              <div class="split-day-head"><span>${dayName}</span><span>0h</span></div>
-            </div>`;
+          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>0h (Locked)</span></div></div>`;
         }
 
-        const rows = sortedSubjects.map((subj) => {
-          const sharePct = Math.round((subjWeight[subj] / totalWeight) * 100);
-          const hrs = ((subjWeight[subj] / totalWeight) * cap);
-          const hrsLabel = hrs >= 1 ? `${hrs.toFixed(1)} hrs` : `${Math.round(hrs * 60)} min`;
+        const dayMap = byDayIndex[idx];
+        const subjects = Object.keys(dayMap);
+
+        if (subjects.length === 0) {
+          const rows = fallbackSubjects.map((subj) => {
+            const sharePct = Math.round(100 / fallbackSubjects.length);
+            const hrs = cap / fallbackSubjects.length;
+            return `
+              <div class="subj-bar-row">
+                <div class="subj-bar-top"><span>${subj}</span><span>${formatHoursMins(hrs)} (${sharePct}%)</span></div>
+                <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${Math.max(4, sharePct)}%"></div></div>
+              </div>`;
+          }).join("");
+          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>${cap} hrs cap</span></div>${rows}</div>`;
+        }
+
+        // Exact day-locked allocation (no wrong cross-week ratio!)
+        const sortedSubj = subjects.sort(naturalCompareTitles);
+        let remainingCap = cap;
+        let carryoverHrs = 0;
+
+        const rows = sortedSubj.map((subj) => {
+          const plannedHrs = dayMap[subj];
+          const lockedHrs = Math.min(plannedHrs, remainingCap);
+          const extraHrs = Math.max(0, plannedHrs - lockedHrs);
+          remainingCap = Math.max(0, remainingCap - lockedHrs);
+          carryoverHrs += extraHrs;
+          const sharePct = Math.round((lockedHrs / cap) * 100);
+
+          const extraText = extraHrs > 0 ? ` · Carry ${formatHoursMins(extraHrs)}` : "";
           return `
             <div class="subj-bar-row">
               <div class="subj-bar-top">
-                <span>${subj}</span>
-                <span>${hrsLabel} (${sharePct}%)</span>
+                <span>🔒 ${subj}</span>
+                <span>${formatHoursMins(lockedHrs)} / ${formatHoursMins(plannedHrs)}${extraText}</span>
               </div>
-              <div class="subj-bar-track">
-                <div class="subj-bar-fill" style="width:${Math.max(4, sharePct)}%"></div>
-              </div>
+              <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${Math.max(6, sharePct)}%"></div></div>
             </div>`;
         }).join("");
 
+        const noteHtml = carryoverHrs > 0
+          ? `<div class="split-note">🔒 Locked to ${cap} hrs today. Remaining ${formatHoursMins(carryoverHrs)} auto-moves to next day.</div>`
+          : `<div class="split-note">🔒 Locked to actual ${dayName} schedule (${formatHoursMins(cap - remainingCap)} / ${cap} hrs used).</div>`;
+
         return `
           <div class="split-day-card">
-            <div class="split-day-head"><span>${dayName}</span><span>${cap} hrs total</span></div>
+            <div class="split-day-head"><span>${dayName}</span><span>${cap} hrs locked</span></div>
             ${rows}
+            ${noteHtml}
           </div>`;
       }).join("");
     }
@@ -1270,19 +1263,12 @@
     function render() {
       document.getElementById("examDate").value = state.examDate || "";
       document.getElementById("slotLabel").value = state.slotLabel || "";
-      state.dailyHours.forEach((h, i) => {
-        document.getElementById("h" + i).value = h;
-      });
+      state.dailyHours.forEach((h, i) => { document.getElementById("h" + i).value = h; });
 
       const cd = document.getElementById("countdown");
       if (state.examDate) {
-        const diff = Math.ceil(
-          (new Date(state.examDate + "T00:00:00") - new Date(getToday() + "T00:00:00")) / 86400000
-        );
-        cd.textContent =
-          diff >= 0
-            ? `${diff} day${diff === 1 ? "" : "s"} left for exam (${formatDate(state.examDate)})`
-            : "This exam date has passed";
+        const diff = Math.ceil((new Date(state.examDate + "T00:00:00") - new Date(getToday() + "T00:00:00")) / 86400000);
+        cd.textContent = diff >= 0 ? `${diff} day${diff === 1 ? "" : "s"} left for exam (${formatDate(state.examDate)})` : "This exam date has passed";
       } else {
         cd.textContent = "Set your exam date";
       }
@@ -1292,27 +1278,23 @@
         topicList.innerHTML = `<div class="empty" style="padding:12px;">No topics added yet.</div>`;
       } else {
         const sortedTopics = state.topics.slice().sort((a, b) => naturalCompareTitles(a.title, b.title));
-        topicList.innerHTML = sortedTopics
-          .map((t) => {
-            const subj = extractSubject(t.title);
-            const dayLabel = t.preferredDay === "any" ? "Auto Day" : DAY_NAMES[parseInt(t.preferredDay, 10)];
-            const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
-            const linkHtml = t.link
-              ? ` <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>`
-              : "";
-            return `
-              <div class="topic-chip">
-                <div>
-                  <strong>${t.title}</strong>
-                  <span class="badge Subj">${subj}</span>
-                  <span class="badge Day">${dayLabel}</span>
-                  <span class="badge ${t.priority}">${prioLabel}</span>
-                  <span style="color:var(--muted); margin-left:6px;">${t.hours} hrs</span>${linkHtml}
-                </div>
-                <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
-              </div>`;
-          })
-          .join("");
+        topicList.innerHTML = sortedTopics.map((t) => {
+          const subj = extractSubject(t.title);
+          const dayLabel = t.preferredDay === "any" ? "Auto Day" : DAY_NAMES[parseInt(t.preferredDay, 10)];
+          const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
+          const linkHtml = t.link ? ` <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>` : "";
+          return `
+            <div class="topic-chip">
+              <div>
+                <strong>${t.title}</strong>
+                <span class="badge Subj">${subj}</span>
+                <span class="badge Day">${dayLabel}</span>
+                <span class="badge ${t.priority}">${prioLabel}</span>
+                <span style="color:var(--muted); margin-left:6px;">${t.hours} hrs</span>${linkHtml}
+              </div>
+              <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
+            </div>`;
+        }).join("");
       }
 
       const total = state.schedule.length;
@@ -1334,53 +1316,45 @@
 
         const dates = Object.keys(grouped).sort();
         container.className = "";
-        container.innerHTML = dates
-          .map((date) => {
-            const sortedDayItems = grouped[date].slice().sort((a, b) => naturalCompareTitles(a.title, b.title));
-            const dayHrs = sortedDayItems.reduce((sum, x) => sum + x.hours, 0);
-            const cap = state.dailyHours[getDayIndex(date)];
-            const itemsHtml = sortedDayItems
-              .map((t) => {
-                const doneCls = t.done ? " completed" : "";
-                const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
-                const linkPart = t.link
-                  ? ` | <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>`
-                  : "";
-                const shiftBtn = !t.done
-                  ? `<button type="button" class="btn-miss" onclick="autoShiftMissed(${t.id})">Move to Next Day</button>`
-                  : "";
-                return `
-                  <div class="task-item${doneCls}">
-                    <div>
-                      <strong>${t.title}</strong>
-                      <span class="badge ${t.priority}">${prioLabel}</span>
-                      <div class="task-meta">Time: ${t.hours} hrs | Slot: ${state.slotLabel}${linkPart}</div>
-                    </div>
-                    <div class="actions no-print">
-                      <button type="button" class="btn-done" onclick="toggleDone(${t.id})">${t.done ? "Undo" : "Done"}</button>
-                      ${shiftBtn}
-                    </div>
-                  </div>`;
-              })
-              .join("");
-
+        container.innerHTML = dates.map((date) => {
+          const sortedDayItems = grouped[date].slice().sort((a, b) => naturalCompareTitles(a.title, b.title));
+          const dayHrs = sortedDayItems.reduce((sum, x) => sum + x.hours, 0);
+          const cap = state.dailyHours[getDayIndex(date)];
+          const lockTag = dayHrs > cap ? `<span class="badge Lock">🔒 Carryover</span>` : `<span class="badge Lock">🔒 Locked</span>`;
+          const itemsHtml = sortedDayItems.map((t) => {
+            const doneCls = t.done ? " completed" : "";
+            const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
+            const linkPart = t.link ? ` | <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>` : "";
+            const shiftBtn = !t.done ? `<button type="button" class="btn-miss" onclick="autoShiftMissed(${t.id})">Move to Next Day</button>` : "";
             return `
-              <div class="day-group">
-                <div class="day-title">
-                  <span>${formatDate(date)}</span>
-                  <span style="font-size:0.82rem; color:var(--muted);">Study: ${dayHrs}/${cap} hrs</span>
+              <div class="task-item${doneCls}">
+                <div>
+                  <strong>${t.title}</strong>
+                  <span class="badge ${t.priority}">${prioLabel}</span>
+                  <div class="task-meta">Time: ${t.hours} hrs | Slot: ${state.slotLabel}${linkPart}</div>
                 </div>
-                ${itemsHtml}
+                <div class="actions no-print">
+                  <button type="button" class="btn-done" onclick="toggleDone(${t.id})">${t.done ? "Undo" : "Done"}</button>
+                  ${shiftBtn}
+                </div>
               </div>`;
-          })
-          .join("");
+          }).join("");
+
+          return `
+            <div class="day-group">
+              <div class="day-title">
+                <span>${formatDate(date)} ${lockTag}</span>
+                <span style="font-size:0.82rem; color:var(--muted);">Study: ${dayHrs}/${cap} hrs</span>
+              </div>
+              ${itemsHtml}
+            </div>`;
+        }).join("");
       }
 
       renderCard4();
     }
   </script>
 
-  <!-- ===== 60FPS INTERACTIVE CANVAS ENGINE ===== -->
   <script>
   (function () {
     const canvas = document.getElementById("proBgCanvas");
@@ -1392,159 +1366,81 @@
     const shockwaves = [];
 
     window.addEventListener("pointermove", (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      if (cursorGlow) {
-        cursorGlow.style.left = e.clientX + "px";
-        cursorGlow.style.top = e.clientY + "px";
-        cursorGlow.style.opacity = "1";
-      }
+      mouse.x = e.clientX; mouse.y = e.clientY;
+      if (cursorGlow) { cursorGlow.style.left = e.clientX + "px"; cursorGlow.style.top = e.clientY + "px"; cursorGlow.style.opacity = "1"; }
     });
-    window.addEventListener("pointerleave", () => {
-      mouse.x = null;
-      mouse.y = null;
-      if (cursorGlow) cursorGlow.style.opacity = "0";
-    });
-    window.addEventListener("pointerdown", (e) => {
-      shockwaves.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 190, alpha: 0.7 });
-    });
+    window.addEventListener("pointerleave", () => { mouse.x = null; mouse.y = null; if (cursorGlow) cursorGlow.style.opacity = "0"; });
+    window.addEventListener("pointerdown", (e) => { shockwaves.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 190, alpha: 0.7 }); });
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     window.addEventListener("resize", resize);
 
-    const stars = Array.from({ length: 120 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 0.6 + Math.random() * 1.4,
-      a: Math.random(),
-      da: (Math.random() - 0.5) * 0.025
-    }));
-
+    const stars = Array.from({ length: 120 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.4, a: Math.random(), da: (Math.random() - 0.5) * 0.025 }));
     const colors = ["#38bdf8", "#f472b6", "#fde047", "#a78bfa", "#34d399"];
     const nodes = Array.from({ length: Math.min(90, Math.floor((w * h) / 13000) + 40) }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.7,
-      vy: (Math.random() - 0.5) * 0.7,
-      r: 1.5 + Math.random() * 2.4,
-      c: colors[Math.floor(Math.random() * colors.length)]
+      x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.7, vy: (Math.random() - 0.5) * 0.7,
+      r: 1.5 + Math.random() * 2.4, c: colors[Math.floor(Math.random() * colors.length)]
     }));
-
     const meteors = [];
-    function spawnMeteor() {
-      meteors.push({
-        x: Math.random() * w * 0.85,
-        y: Math.random() * h * 0.35,
-        len: 100 + Math.random() * 130,
-        speed: 10 + Math.random() * 7,
-        alpha: 1
-      });
-    }
-    setInterval(spawnMeteor, 2200);
+    setInterval(() => meteors.push({ x: Math.random() * w * 0.85, y: Math.random() * h * 0.35, len: 100 + Math.random() * 130, speed: 10 + Math.random() * 7, alpha: 1 }), 2200);
 
     function draw() {
       ctx.clearRect(0, 0, w, h);
-
-      for (let i = 0; i < stars.length; i++) {
-        const st = stars[i];
+      for (const st of stars) {
         st.a += st.da;
         if (st.a <= 0.1 || st.a >= 1) st.da *= -1;
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${st.a * 0.75})`;
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${st.a * 0.75})`; ctx.fill();
       }
-
       for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.r += 4.5;
-        sw.alpha -= 0.018;
-        ctx.beginPath();
-        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, sw.alpha)})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        const sw = shockwaves[i]; sw.r += 4.5; sw.alpha -= 0.018;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, sw.alpha)})`; ctx.lineWidth = 2; ctx.stroke();
         if (sw.alpha <= 0 || sw.r >= sw.maxR) shockwaves.splice(i, 1);
       }
-
       for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        a.x += a.vx;
-        a.y += a.vy;
-        if (a.x < 0 || a.x > w) a.vx *= -1;
-        if (a.y < 0 || a.y > h) a.vy *= -1;
-
+        const a = nodes[i]; a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1; if (a.y < 0 || a.y > h) a.vy *= -1;
         if (mouse.x !== null) {
-          const dx = mouse.x - a.x;
-          const dy = mouse.y - a.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 160 && dist > 1) {
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - dist / 160) * 0.55})`;
-            ctx.lineWidth = 1.1;
-            ctx.stroke();
+          const d = Math.hypot(mouse.x - a.x, mouse.y - a.y);
+          if (d < 160 && d > 1) {
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - d / 160) * 0.55})`; ctx.lineWidth = 1.1; ctx.stroke();
           }
         }
-
         for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          const b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < 130) {
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(196, 181, 253, ${(1 - d / 130) * 0.28})`;
-            ctx.lineWidth = 0.9;
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(196, 181, 253, ${(1 - d / 130) * 0.28})`; ctx.lineWidth = 0.9; ctx.stroke();
           }
         }
-
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-        ctx.fillStyle = a.c;
-        ctx.shadowBlur = 14;
-        ctx.shadowColor = a.c;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = a.c; ctx.shadowBlur = 14; ctx.shadowColor = a.c; ctx.fill(); ctx.shadowBlur = 0;
       }
-
       for (let m = meteors.length - 1; m >= 0; m--) {
         const s = meteors[m];
         const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.42);
         grad.addColorStop(0, `rgba(255, 255, 255, ${s.alpha})`);
         grad.addColorStop(0.35, `rgba(253, 224, 71, ${s.alpha * 0.8})`);
         grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.y);
-        ctx.lineTo(s.x - s.len, s.y - s.len * 0.42);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        s.x += s.speed;
-        s.y += s.speed * 0.42;
-        s.alpha -= 0.015;
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.len, s.y - s.len * 0.42);
+        ctx.strokeStyle = grad; ctx.lineWidth = 2.4; ctx.stroke();
+        s.x += s.speed; s.y += s.speed * 0.42; s.alpha -= 0.015;
         if (s.alpha <= 0 || s.x > w + 220) meteors.splice(m, 1);
       }
-
       requestAnimationFrame(draw);
     }
     draw();
   })();
   </script>
 
-  <!-- ===== UI ENHANCEMENTS ===== -->
   <script>
   (function () {
     const curtain = document.getElementById("curtain");
@@ -1558,74 +1454,50 @@
     const words = heading.textContent.trim().split(/\s+/);
     heading.textContent = "";
     words.forEach((word) => {
-      const w = document.createElement("span");
-      w.className = "pu-word";
+      const w = document.createElement("span"); w.className = "pu-word";
       [...word].forEach((c) => {
-        const l = document.createElement("span");
-        l.className = "pu-letter";
-        l.textContent = c;
-        l.style.animationDelay = count++ * 0.05 + "s";
-        w.appendChild(l);
+        const l = document.createElement("span"); l.className = "pu-letter"; l.textContent = c;
+        l.style.animationDelay = count++ * 0.05 + "s"; w.appendChild(l);
       });
       heading.append(w, " ");
     });
 
     ["📚", "✏️", "🎯", "⏰", "🏆", "💡"].forEach((icon, n) => {
-      const s = document.createElement("span");
-      s.className = "pu-fly";
-      s.textContent = icon;
-      s.style.left = [8, 82, 12, 80, 45, 48][n] + "%";
-      s.style.top = [12, 16, 76, 72, 6, 88][n] + "%";
-      s.style.animationDelay = -n * 0.7 + "s";
-      curtain.appendChild(s);
+      const s = document.createElement("span"); s.className = "pu-fly"; s.textContent = icon;
+      s.style.left = [8, 82, 12, 80, 45, 48][n] + "%"; s.style.top = [12, 16, 76, 72, 6, 88][n] + "%";
+      s.style.animationDelay = -n * 0.7 + "s"; curtain.appendChild(s);
     });
 
     document.addEventListener("click", (e) => {
       const b = e.target.closest(".btn-done");
       if (!b || b.textContent.trim() !== "Done" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       for (let n = 0; n < 24; n++) {
-        const p = document.createElement("i");
-        p.className = "pu-pop";
-        p.style.left = e.clientX + "px";
-        p.style.top = e.clientY + "px";
+        const p = document.createElement("i"); p.className = "pu-pop";
+        p.style.left = e.clientX + "px"; p.style.top = e.clientY + "px";
         p.style.background = ["#fde047", "#34d399", "#f472b6", "#38bdf8"][n % 4];
         document.body.appendChild(p);
-        p.animate(
-          [
-            { transform: "none", opacity: 1 },
-            { transform: `translate(${Math.random() * 220 - 110}px, ${Math.random() * 220 - 140}px) rotate(540deg)`, opacity: 0 }
-          ],
-          { duration: 900, easing: "ease-out" }
-        ).onfinish = () => p.remove();
+        p.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.random() * 220 - 110}px, ${Math.random() * 220 - 140}px) rotate(540deg)`, opacity: 0 }], { duration: 900, easing: "ease-out" }).onfinish = () => p.remove();
       }
     }, true);
 
     document.addEventListener("pointerdown", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      const r = b.getBoundingClientRect(), w = document.createElement("span");
-      w.className = "pu-ripple";
-      w.style.left = e.clientX - r.left + "px";
-      w.style.top = e.clientY - r.top + "px";
+      const b = e.target.closest("button"); if (!b) return;
+      const r = b.getBoundingClientRect(), w = document.createElement("span"); w.className = "pu-ripple";
+      w.style.left = e.clientX - r.left + "px"; w.style.top = e.clientY - r.top + "px";
       b.appendChild(w);
       w.animate([{ transform: "scale(0)", opacity: 1 }, { transform: "scale(12)", opacity: 0 }], 600).onfinish = () => w.remove();
     });
 
     const title = document.getElementById("tTitle");
-    const quick = document.createElement("div");
-    quick.className = "pu-quick";
+    const quick = document.createElement("div"); quick.className = "pu-quick";
     ["AI", "Biology", "Chemistry", "English", "Hindi", "Maths", "Physics", "Science", "Social Science"].forEach((name) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn-outline";
-      b.textContent = name;
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn-outline"; b.textContent = name;
       b.onclick = () => { title.value = name + " - "; title.focus(); };
       quick.appendChild(b);
     });
     document.querySelector(".topic-form").before(quick);
     title.addEventListener("keydown", (e) => { if (e.key === "Enter") window.addTopic(); });
 
-    // ===== GOJO SIMPLE MOTIVATION QUOTES (EASY ENGLISH) =====
     const GOJO_QUOTES = [
       "You can do it! Read a little every day and you will win!",
       "Keep going! Small steps every day make you very smart.",
@@ -1636,102 +1508,48 @@
 
     window.openGojoBoost = (e) => {
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const cx = e ? e.clientX : window.innerWidth - 60;
-        const cy = e ? e.clientY : window.innerHeight - 60;
+        const cx = e ? e.clientX : window.innerWidth - 60, cy = e ? e.clientY : window.innerHeight - 60;
         for (let n = 0; n < 22; n++) {
-          const p = document.createElement("i");
-          p.className = "pu-pop";
-          p.style.left = cx + "px";
-          p.style.top = cy + "px";
+          const p = document.createElement("i"); p.className = "pu-pop";
+          p.style.left = cx + "px"; p.style.top = cy + "px";
           p.style.background = ["#38bdf8", "#818cf8", "#f472b6", "#fde047"][n % 4];
           document.body.appendChild(p);
-          p.animate(
-            [
-              { transform: "none", opacity: 1 },
-              { transform: `translate(${Math.random() * 220 - 110}px, ${Math.random() * 220 - 140}px) rotate(540deg)`, opacity: 0 }
-            ],
-            { duration: 900, easing: "ease-out" }
-          ).onfinish = () => p.remove();
+          p.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.random() * 220 - 110}px, ${Math.random() * 220 - 140}px) rotate(540deg)`, opacity: 0 }], { duration: 900, easing: "ease-out" }).onfinish = () => p.remove();
         }
       }
-      const quote = GOJO_QUOTES[gojoIdx % GOJO_QUOTES.length];
-      gojoIdx++;
-      window.alert(quote);
+      window.alert(GOJO_QUOTES[gojoIdx++ % GOJO_QUOTES.length]);
     };
 
-    // ===== POPUP ALERT WITH GOJO CHARACTER =====
     window.alert = (text) => {
-      const m = document.createElement("div");
-      m.className = "pu-modal";
-      m.innerHTML =
-        '<div class="pu-box" role="alertdialog">' +
-        '<div class="pu-gojo-icon">' +
-        '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs>' +
-        '<radialGradient id="gojoPopBg" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#1e293b"/><stop offset="70%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient>' +
-        '<linearGradient id="gojoPopHair" x1="20" y1="10" x2="80" y2="55"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>' +
-        '<linearGradient id="gojoPopAura" x1="0" y1="0" x2="100" y2="100"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>' +
-        '</defs>' +
-        '<circle class="gojo-aura-ring" cx="50" cy="50" r="46" stroke="url(#gojoPopAura)" stroke-width="2" stroke-dasharray="10 6" opacity="0.9"/>' +
-        '<circle cx="50" cy="50" r="41" fill="url(#gojoPopBg)" stroke="#38bdf8" stroke-width="2"/>' +
-        '<path d="M24 83 C26 70, 36 65, 50 65 C64 65, 74 70, 76 83 A41 41 0 0 1 24 83 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>' +
-        '<path d="M35 66 L50 74 L65 66 L63 80 C55 83, 45 83, 37 80 Z" fill="#1e293b"/>' +
-        '<rect x="44" y="60" width="12" height="10" rx="4" fill="#fde6d2"/>' +
-        '<path d="M33 43 C33 56, 39 65, 50 66 C61 65, 67 56, 67 43 C67 34, 60 28, 50 28 C40 28, 33 34, 33 43 Z" fill="#ffedd5"/>' +
-        '<path d="M31 40 Q50 37 69 40 L68 51 Q50 53 32 51 Z" fill="#0b0f19" stroke="#1e293b" stroke-width="1"/>' +
-        '<g class="gojo-six-eyes"><ellipse cx="42" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/><ellipse cx="58" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/><circle cx="42" cy="45.5" r="0.9" fill="#e0f2fe"/><circle cx="58" cy="45.5" r="0.9" fill="#e0f2fe"/></g>' +
-        '<path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
-        '<path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoPopHair)"/>' +
-        '<path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/>' +
-        '</svg>' +
-        '</div>' +
-        '<p></p><button type="button">OK</button></div>';
+      const m = document.createElement("div"); m.className = "pu-modal";
+      m.innerHTML = '<div class="pu-box" role="alertdialog"><div class="pu-gojo-icon"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="gojoPopBg" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#1e293b"/><stop offset="70%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient><linearGradient id="gojoPopHair" x1="20" y1="10" x2="80" y2="55"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient><linearGradient id="gojoPopAura" x1="0" y1="0" x2="100" y2="100"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><circle class="gojo-aura-ring" cx="50" cy="50" r="46" stroke="url(#gojoPopAura)" stroke-width="2" stroke-dasharray="10 6" opacity="0.9"/><circle cx="50" cy="50" r="41" fill="url(#gojoPopBg)" stroke="#38bdf8" stroke-width="2"/><path d="M24 83 C26 70, 36 65, 50 65 C64 65, 74 70, 76 83 A41 41 0 0 1 24 83 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/><path d="M35 66 L50 74 L65 66 L63 80 C55 83, 45 83, 37 80 Z" fill="#1e293b"/><rect x="44" y="60" width="12" height="10" rx="4" fill="#fde6d2"/><path d="M33 43 C33 56, 39 65, 50 66 C61 65, 67 56, 67 43 C67 34, 60 28, 50 28 C40 28, 33 34, 33 43 Z" fill="#ffedd5"/><path d="M31 40 Q50 37 69 40 L68 51 Q50 53 32 51 Z" fill="#0b0f19" stroke="#1e293b" stroke-width="1"/><g class="gojo-six-eyes"><ellipse cx="42" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/><ellipse cx="58" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/><circle cx="42" cy="45.5" r="0.9" fill="#e0f2fe"/><circle cx="58" cy="45.5" r="0.9" fill="#e0f2fe"/></g><path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoPopHair)"/><path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/></svg></div><p></p><button type="button">OK</button></div>';
       m.querySelector("p").textContent = text;
       m.querySelector("button").onclick = () => m.remove();
       document.body.appendChild(m);
     };
 
     const date = document.getElementById("examDate");
-    const hero = document.createElement("div");
-    hero.className = "pu-hero";
+    const hero = document.createElement("div"); hero.className = "pu-hero";
     hero.innerHTML = '<div>🎯 Board Exam Countdown</div><big></big><div class="pu-say"></div><div class="pu-week"></div><div class="pu-quick"></div>';
     date.closest(".grid-2").before(hero);
     function refresh() {
       const big = hero.querySelector("big"), say = hero.querySelector(".pu-say");
       const days = date.value ? Math.round((new Date(date.value + "T00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
       big.textContent = days === null ? "⏳" : days < 0 ? "⌛" : days;
-      say.textContent = days === null
-        ? "Pick your exam date to start!"
-        : days < 0
-          ? "This date has passed. Pick a new date."
-          : days <= 30
-            ? "days left — stay focused!"
-            : days <= 90
-              ? "days left — study a little every day!"
-              : "days left — great time to start early!";
+      say.textContent = days === null ? "Pick your exam date to start!" : days < 0 ? "This date has passed. Pick a new date." : days <= 30 ? "days left — stay focused!" : days <= 90 ? "days left — study a little every day!" : "days left — great time to start early!";
       let total = 0;
       for (let i = 0; i < 7; i++) total += parseFloat(document.getElementById("h" + i).value) || 0;
       hero.querySelector(".pu-week").textContent = "⏱️ Total study time per week: " + total + " hours";
     }
     [30, 60, 90].forEach((n) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = "+" + n + " days";
-      b.onclick = () => {
-        const d = new Date();
-        d.setDate(d.getDate() + n);
-        date.value = d.toLocaleDateString("en-CA");
-        refresh();
-      };
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "+" + n + " days";
+      b.onclick = () => { const d = new Date(); d.setDate(d.getDate() + n); date.value = d.toLocaleDateString("en-CA"); refresh(); };
       hero.querySelector(".pu-quick").appendChild(b);
     });
     document.querySelectorAll(".day-box").forEach((box) => {
-      const input = box.querySelector("input"), row = document.createElement("div");
-      row.className = "pu-step";
+      const input = box.querySelector("input"), row = document.createElement("div"); row.className = "pu-step";
       [["−", -0.5], ["+", 0.5]].forEach(([label, diff]) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = label;
+        const b = document.createElement("button"); b.type = "button"; b.textContent = label;
         b.onclick = () => { input.value = Math.min(16, Math.max(0, (parseFloat(input.value) || 0) + diff)); refresh(); };
         row.appendChild(b);
       });
