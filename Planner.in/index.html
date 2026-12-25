@@ -170,45 +170,54 @@
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    .anime-character {
+    /* ===== RIGHT-SIDE ANIMATED ANIME HERO (BLUE-GLOW ENERGY) ===== */
+    .anime-hero-right {
       position: absolute;
-      right: clamp(4px, 3.5vw, 42px);
+      right: clamp(6px, 3vw, 38px);
       bottom: 0;
-      width: clamp(185px, 26vw, 300px);
+      width: clamp(200px, 27vw, 310px);
       height: auto;
       z-index: 1;
       filter: drop-shadow(0 0 32px rgba(56, 189, 248, 0.45));
-      animation: charBreathe 4.2s ease-in-out infinite;
+      animation: heroBreathe 4.2s ease-in-out infinite;
     }
-    @keyframes charBreathe {
+    @keyframes heroBreathe {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-7px); }
     }
-    .scarf-wave {
-      transform-origin: 128px 168px;
-      animation: scarfFlutter 2.4s ease-in-out infinite alternate;
+    .energy-orb-right {
+      transform-origin: 78px 186px;
+      animation: orbPulse 2s ease-in-out infinite alternate;
     }
-    @keyframes scarfFlutter {
-      0% { transform: rotate(-5deg) skewX(-3deg); }
-      100% { transform: rotate(8deg) skewX(7deg); }
+    @keyframes orbPulse {
+      0% { transform: scale(0.92); opacity: 0.8; }
+      100% { transform: scale(1.18); opacity: 1; }
     }
-    .hair-wave {
-      transform-origin: 145px 115px;
+    .energy-ring-right {
+      transform-origin: 78px 186px;
+      animation: ringRotate 4s linear infinite;
+    }
+    @keyframes ringRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hero-hair {
+      transform-origin: 165px 100px;
       animation: hairFlutter 3s ease-in-out infinite alternate;
     }
     @keyframes hairFlutter {
       0% { transform: rotate(0deg); }
-      100% { transform: rotate(-4.5deg); }
+      100% { transform: rotate(-3deg); }
     }
-    .eye-glow {
-      animation: eyeBlink 4.8s infinite;
+    .gojo-six-eyes {
+      animation: sixEyesPulse 2.2s ease-in-out infinite alternate;
     }
-    @keyframes eyeBlink {
-      0%, 92%, 100% { opacity: 0.95; }
-      95% { opacity: 0.1; }
+    @keyframes sixEyesPulse {
+      0% { opacity: 0.72; }
+      100% { opacity: 1; }
     }
 
-    /* ===== GOJO SATORU ANIMATED MASCOT (BOTTOM-LEFT) ===== */
+    /* ===== BOTTOM-LEFT ANIMATED GOJO MASCOT ===== */
     .study-buddy.gojo-buddy {
       position: fixed;
       left: 16px;
@@ -236,13 +245,6 @@
     @keyframes gojoAuraSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
-    }
-    .gojo-six-eyes {
-      animation: sixEyesPulse 2.2s ease-in-out infinite alternate;
-    }
-    @keyframes sixEyesPulse {
-      0% { opacity: 0.72; }
-      100% { opacity: 1; }
     }
 
     /* ===== CIRCLE REVEAL OVERLAY ===== */
@@ -726,36 +728,73 @@
     <div class="cyber-grid"></div>
     <canvas id="proBgCanvas"></canvas>
 
-    <svg class="anime-character" viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path class="scarf-wave" d="M128 166 C92 170, 56 156, 26 174 C12 182, 4 198, 22 200 C54 202, 86 184, 124 182 Z" fill="url(#scarfGrad)" />
-      <path class="scarf-wave" d="M126 172 C88 186, 54 198, 34 224 C46 226, 62 216, 78 202 C98 186, 114 184, 130 180 Z" fill="#ec4899" opacity="0.85" />
+    <!-- ===== RIGHT-SIDE ANIMATED ANIME CHARACTER (BLUE ENERGY AURA) ===== -->
+    <svg class="anime-hero-right" viewBox="0 0 300 360" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="scarfGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#f472b6" />
-          <stop offset="100%" stop-color="#fde047" />
+        <linearGradient id="heroHairGrad" x1="120" y1="40" x2="210" y2="140">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="60%" stop-color="#e2e8f0"/>
+          <stop offset="100%" stop-color="#94a3b8"/>
         </linearGradient>
-        <linearGradient id="coatGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1e153f" />
-          <stop offset="100%" stop-color="#0b071d" />
+        <linearGradient id="heroSuitGrad" x1="100" y1="160" x2="220" y2="360">
+          <stop offset="0%" stop-color="#1e293b"/>
+          <stop offset="100%" stop-color="#090d16"/>
         </linearGradient>
+        <radialGradient id="blueOrb" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="35%" stop-color="#38bdf8"/>
+          <stop offset="75%" stop-color="#6366f1" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <path d="M108 172 C108 172, 140 162, 178 172 L202 340 L84 340 Z" fill="url(#coatGrad)" />
-      <rect x="132" y="148" width="22" height="24" rx="8" fill="#1e153f" />
-      <path d="M118 162 Q144 156 170 164 Q168 182 144 184 Q118 182 118 162 Z" fill="#f472b6" />
-      <ellipse cx="144" cy="118" rx="33" ry="37" fill="#191136" />
-      <path d="M112 114 C112 88, 138 76, 162 88" stroke="#ffd6e7" stroke-width="2" stroke-linecap="round" opacity="0.65" />
-      <g class="hair-wave">
-        <path d="M110 118 C100 92, 118 68, 148 70 C178 72, 188 98, 180 124 C174 104, 160 94, 142 96 C128 98, 118 106, 110 118 Z" fill="#120b2a" />
-        <path d="M112 108 L94 128 L114 122 Z" fill="#120b2a" />
-        <path d="M126 78 L112 60 L136 72 Z" fill="#120b2a" />
-        <path d="M148 72 L156 54 L164 74 Z" fill="#120b2a" />
+
+      <!-- Glowing Energy Orb (Left Hand) -->
+      <g class="energy-orb-right">
+        <circle cx="78" cy="186" r="38" fill="url(#blueOrb)"/>
+        <circle cx="78" cy="186" r="14" fill="#e0f2fe"/>
       </g>
-      <ellipse class="eye-glow" cx="129" cy="120" rx="5" ry="3" fill="#7dd3fc" />
+      <g class="energy-ring-right">
+        <circle cx="78" cy="186" r="32" stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="10 8" opacity="0.85"/>
+        <circle cx="78" cy="186" r="44" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="6 10" opacity="0.65"/>
+      </g>
+
+      <!-- Uniform Shoulders & Body -->
+      <path d="M110 185 C120 165, 200 165, 224 188 L244 360 L96 360 Z" fill="url(#heroSuitGrad)" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.4"/>
+      <!-- High Collar -->
+      <path d="M138 156 L194 156 L202 184 Q166 196 130 184 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+      <!-- Left Arm Raised Toward Energy Orb -->
+      <path d="M122 192 L82 206 L74 224 L132 216 Z" fill="#1e293b"/>
+
+      <!-- Neck -->
+      <rect x="155" y="138" width="22" height="24" rx="8" fill="#fde6d2"/>
+
+      <!-- Face -->
+      <path d="M138 106 C138 130, 148 146, 166 148 C184 146, 194 130, 194 106 C194 90, 182 78, 166 78 C150 78, 138 90, 138 106 Z" fill="#ffedd5"/>
+
+      <!-- Black Blindfold -->
+      <path d="M134 100 Q166 95 198 100 L196 118 Q166 122 136 118 Z" fill="#0b0f19" stroke="#334155" stroke-width="1"/>
+
+      <!-- Glowing Six Eyes -->
+      <g class="gojo-six-eyes">
+        <ellipse cx="154" cy="109" rx="5.5" ry="2.2" fill="#38bdf8"/>
+        <ellipse cx="178" cy="109" rx="5.5" ry="2.2" fill="#38bdf8"/>
+        <circle cx="154" cy="109" r="1.4" fill="#e0f2fe"/>
+        <circle cx="178" cy="109" r="1.4" fill="#e0f2fe"/>
+      </g>
+
+      <!-- Confident Smile -->
+      <path d="M158 133 Q167 137 175 132" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+      <!-- Spiky White Anime Hair -->
+      <g class="hero-hair">
+        <path d="M128 102 L114 88 L134 86 L124 64 L148 74 L146 50 L164 68 L174 44 L182 68 L202 52 L196 76 L218 68 L206 88 L224 94 L204 104 Q166 86 128 102 Z" fill="url(#heroHairGrad)"/>
+        <path d="M138 96 L146 104 L156 93 L166 102 L176 93 L186 104 L194 96 Q166 88 138 96 Z" fill="#cbd5e1" opacity="0.65"/>
+      </g>
     </svg>
   </div>
 
-  <!-- ===== GOJO SATORU STYLE ANIMATED MASCOT ===== -->
-  <div class="study-buddy gojo-buddy no-print" title="Satoru Gojo — Nah, I'd study." onclick="alert('Nah, you\'d win! Stay focused and clear those exams with Limitless energy. ⚡')">
+  <!-- ===== GOJO SATORU STYLE ANIMATED MASCOT (BOTTOM-LEFT) ===== -->
+  <div class="study-buddy gojo-buddy no-print" title="Study Helper" onclick="alert('You can do it! Study a little every day and you will get great marks!')">
     <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="gojoBg" cx="50%" cy="45%" r="55%">
@@ -774,37 +813,20 @@
           <stop offset="100%" stop-color="#f472b6"/>
         </linearGradient>
       </defs>
-
-      <!-- Rotating Limitless Aura Ring -->
       <circle class="gojo-aura-ring" cx="50" cy="50" r="46" stroke="url(#limitlessAura)" stroke-width="2" stroke-dasharray="10 6" opacity="0.9"/>
-      <!-- Main Circle Badge -->
       <circle cx="50" cy="50" r="41" fill="url(#gojoBg)" stroke="#38bdf8" stroke-width="2"/>
-
-      <!-- Dark Jujutsu High Collar / Shoulders -->
       <path d="M24 83 C26 70, 36 65, 50 65 C64 65, 74 70, 76 83 A41 41 0 0 1 24 83 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>
       <path d="M35 66 L50 74 L65 66 L63 80 C55 83, 45 83, 37 80 Z" fill="#1e293b"/>
-
-      <!-- Neck -->
       <rect x="44" y="60" width="12" height="10" rx="4" fill="#fde6d2"/>
-
-      <!-- Face Shape -->
       <path d="M33 43 C33 56, 39 65, 50 66 C61 65, 67 56, 67 43 C67 34, 60 28, 50 28 C40 28, 33 34, 33 43 Z" fill="#ffedd5"/>
-
-      <!-- Iconic Black Blindfold -->
       <path d="M31 40 Q50 37 69 40 L68 51 Q50 53 32 51 Z" fill="#0b0f19" stroke="#1e293b" stroke-width="1"/>
-
-      <!-- Glowing Six Eyes peeking faintly through the blindfold -->
       <g class="gojo-six-eyes">
         <ellipse cx="42" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/>
         <ellipse cx="58" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/>
         <circle cx="42" cy="45.5" r="0.9" fill="#e0f2fe"/>
         <circle cx="58" cy="45.5" r="0.9" fill="#e0f2fe"/>
       </g>
-
-      <!-- Confident Gojo Smirk -->
       <path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-
-      <!-- Spiky White/Silver Hair -->
       <path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoHair)"/>
       <path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/>
     </svg>
@@ -822,7 +844,7 @@
   <div class="container">
     <!-- ===== GOOGLE SIGN-IN GATE ===== -->
     <div class="card" id="authCard" style="text-align:center; max-width:460px; margin:48px auto;">
-      <div class="chip">SECURE STUDENT LOGIN</div>
+      <div class="chip">STUDENT LOGIN</div>
       <h2 style="margin:12px 0 6px;">Sign in to Study Planner</h2>
       <button class="google-btn" type="button" onclick="signInWithGoogle()">
         <span>G</span><span>Continue with Google</span>
@@ -836,7 +858,7 @@
         <div>
           <div class="chip">CLASS 10 &amp; 12 &bull; SMART TIMETABLE</div>
           <h1>Pro Smart Study Planner</h1>
-          <div class="stats" id="countdown">Set your exam countdown</div>
+          <div class="stats" id="countdown">Set your exam date</div>
         </div>
         <div style="min-width:240px; flex:1; max-width:340px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
@@ -851,8 +873,8 @@
       <div class="stepper no-print">
         <div class="step-tab active" id="tab1" onclick="goToStep(1)">1. Exam Date &amp; Hours</div>
         <div class="step-tab" id="tab2" onclick="goToStep(2)">2. Topics (A&ndash;Z)</div>
-        <div class="step-tab" id="tab3" onclick="goToStep(3)">3. Smart Timetable</div>
-        <div class="step-tab" id="tab4" onclick="goToStep(4)">4. Subject Split</div>
+        <div class="step-tab" id="tab3" onclick="goToStep(3)">3. My Timetable</div>
+        <div class="step-tab" id="tab4" onclick="goToStep(4)">4. Time Split</div>
       </div>
 
       <!-- CARD 1 -->
@@ -864,11 +886,11 @@
             <input type="date" id="examDate" />
           </div>
           <div>
-            <label for="slotLabel">Preferred Study Slot Label</label>
-            <input type="text" id="slotLabel" placeholder="Study Block" />
+            <label for="slotLabel">Study Time Name</label>
+            <input type="text" id="slotLabel" placeholder="Morning / Evening" />
           </div>
         </div>
-        <label style="margin-top:16px;">Daily Study Capacity (Hours)</label>
+        <label style="margin-top:16px;">How many hours can you study each day?</label>
         <div class="days-grid">
           <div class="day-box"><label for="h0">Sunday</label><input type="number" id="h0" min="0" max="16" step="0.5" value="5" /></div>
           <div class="day-box"><label for="h1">Monday</label><input type="number" id="h1" min="0" max="16" step="0.5" value="2" /></div>
@@ -879,23 +901,23 @@
           <div class="day-box"><label for="h6">Saturday</label><input type="number" id="h6" min="0" max="16" step="0.5" value="4" /></div>
         </div>
         <div class="nav-row">
-          <button type="button" class="btn-secondary" onclick="clearAll()">Reset All Data</button>
-          <button type="button" onclick="saveStep1AndNext()">Next Step: Topics &amp; Links &rarr;</button>
+          <button type="button" class="btn-secondary" onclick="clearAll()">Clear All</button>
+          <button type="button" onclick="saveStep1AndNext()">Next: Add Topics &rarr;</button>
         </div>
       </div>
 
       <!-- CARD 2 -->
       <div class="card step-card no-print" id="step2">
-        <h2>Card 2: Day-Wise Topics &amp; Study Links</h2>
+        <h2>Card 2: Add Your Chapters &amp; Links</h2>
         <div class="topic-form">
           <div>
-            <label for="tTitle">Chapter / Topic Name</label>
-            <input type="text" id="tTitle" placeholder="Subject - Topic" />
+            <label for="tTitle">Subject &amp; Chapter Name</label>
+            <input type="text" id="tTitle" placeholder="Subject - Chapter" />
           </div>
           <div>
-            <label for="tDay">Preferred Day</label>
+            <label for="tDay">Best Day</label>
             <select id="tDay">
-              <option value="any">Auto (Any Day)</option>
+              <option value="any">Any Day (Auto)</option>
               <option value="0">Sunday</option>
               <option value="1">Monday</option>
               <option value="2">Tuesday</option>
@@ -906,11 +928,11 @@
             </select>
           </div>
           <div>
-            <label for="tPriority">Priority</label>
+            <label for="tPriority">Need Level</label>
             <select id="tPriority">
-              <option value="Weak">High Priority</option>
-              <option value="Medium" selected>Medium Priority</option>
-              <option value="Strong">Low Priority</option>
+              <option value="Weak">Weak (Need More Time)</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Strong">Strong (Easy)</option>
             </select>
           </div>
           <div>
@@ -918,44 +940,44 @@
             <input type="number" id="tHours" min="0.5" max="10" step="0.5" value="1.5" />
           </div>
           <div>
-            <label for="tLink">Reference Link</label>
+            <label for="tLink">Study Link (Optional)</label>
             <input type="url" id="tLink" placeholder="https://..." />
           </div>
           <button type="button" onclick="addTopic()">+ Add</button>
         </div>
         <div class="topic-list" id="topicList"></div>
         <div class="nav-row">
-          <button type="button" class="btn-outline" onclick="goToStep(1)">&larr; Back to Card 1</button>
-          <button type="button" onclick="generateAndShowStep3()">Generate Smart Timetable &rarr;</button>
+          <button type="button" class="btn-outline" onclick="goToStep(1)">&larr; Back</button>
+          <button type="button" onclick="generateAndShowStep3()">Make My Timetable &rarr;</button>
         </div>
       </div>
 
       <!-- CARD 3 -->
       <div class="card step-card" id="step3">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h2 style="margin:0;">Card 3: Smart Auto-Adjusting Timetable</h2>
+          <h2 style="margin:0;">Card 3: My Smart Timetable</h2>
           <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
-            <button type="button" class="btn-outline" onclick="goToStep(4)">View Card 4 (Subject Split) &rarr;</button>
+            <button type="button" class="btn-outline" onclick="goToStep(4)">See Time Split &rarr;</button>
           </div>
         </div>
-        <div id="planContainer" class="empty">No timetable generated yet.</div>
+        <div id="planContainer" class="empty">No timetable yet.</div>
         <div class="nav-row no-print">
           <button type="button" class="btn-outline" onclick="goToStep(2)">&larr; Edit Topics</button>
-          <button type="button" class="btn-secondary" onclick="clearAll()">Reset All Data</button>
+          <button type="button" class="btn-secondary" onclick="clearAll()">Clear All</button>
         </div>
       </div>
 
       <!-- CARD 4 -->
       <div class="card step-card" id="step4">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h2 style="margin:0;">Card 4: Subject-Wise &amp; Day-Wise Time Allocation</h2>
+          <h2 style="margin:0;">Card 4: Daily Subject Time Split</h2>
           <button type="button" class="btn-print no-print" onclick="window.print()">Print / Save PDF</button>
         </div>
         <div id="splitContainer" class="split-grid"></div>
         <div class="nav-row no-print">
-          <button type="button" class="btn-outline" onclick="goToStep(3)">&larr; Back to Card 3</button>
-          <button type="button" onclick="goToStep(1)">&larr; Edit Daily Hours</button>
+          <button type="button" class="btn-outline" onclick="goToStep(3)">&larr; Back to Timetable</button>
+          <button type="button" onclick="goToStep(1)">&larr; Change Hours</button>
         </div>
       </div>
     </div>
@@ -1029,8 +1051,8 @@
       } catch (e) {
         document.getElementById("authErr").textContent =
           (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/popup-blocked")
-            ? "The Google sign-in window was closed or blocked. Please open this page in Chrome and try again."
-            : (e?.message || "Sign-in failed. Please try again.");
+            ? "Login window was closed. Please open in Chrome and try again."
+            : (e?.message || "Could not sign in. Please try again.");
       }
     };
 
@@ -1060,12 +1082,12 @@
     };
 
     const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
-    const PRIORITY_LABEL = { Weak: "High", Medium: "Medium", Strong: "Low" };
+    const PRIORITY_LABEL = { Weak: "Weak", Medium: "Medium", Strong: "Strong" };
     const PRIORITY_WEIGHT = { Weak: 1.5, Medium: 1.0, Strong: 0.7 };
     const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const defaultState = {
       examDate: "",
-      slotLabel: "Flexible Slot",
+      slotLabel: "Study Time",
       dailyHours: [5, 2, 2, 3, 2, 2, 4],
       topics: [],
       schedule: []
@@ -1119,7 +1141,7 @@
 
     function readStep1Inputs() {
       state.examDate = document.getElementById("examDate").value;
-      state.slotLabel = document.getElementById("slotLabel").value.trim() || "Flexible Slot";
+      state.slotLabel = document.getElementById("slotLabel").value.trim() || "Study Time";
       state.dailyHours = [0, 1, 2, 3, 4, 5, 6].map((i) =>
         Math.max(0, parseFloat(document.getElementById("h" + i).value) || 0)
       );
@@ -1128,11 +1150,11 @@
     window.saveStep1AndNext = () => {
       readStep1Inputs();
       if (!state.examDate) {
-        alert("Please select an exam date before proceeding.");
+        alert("Please pick your exam date first.");
         return;
       }
       if (state.dailyHours.every((h) => h === 0)) {
-        alert("Please allocate study hours greater than zero for at least one day.");
+        alert("Please add study hours for at least one day.");
         return;
       }
       save();
@@ -1148,7 +1170,7 @@
       const link = safeUrl(document.getElementById("tLink").value);
 
       if (!title) {
-        alert("Please enter a chapter or topic name.");
+        alert("Please type a chapter or topic name.");
         return;
       }
 
@@ -1225,7 +1247,7 @@
         return;
       }
       if (state.topics.length === 0) {
-        alert("Please add at least one chapter or topic before generating.");
+        alert("Please add at least one topic first.");
         return;
       }
       const kept = state.schedule.filter((t) => t.done && state.topics.some((x) => x.id === t.id));
@@ -1234,7 +1256,7 @@
         .sort((a, b) => a.date.localeCompare(b.date) || naturalCompareTitles(a.title, b.title));
       const late = state.schedule.filter((t) => !t.done && t.date >= state.examDate).length;
       if (late) {
-        alert(`${late} topic(s) cannot fit before the selected exam date. Please increase daily study hours or reduce the topic list.`);
+        alert(`${late} topic(s) need more time before your exam. Try adding more daily hours.`);
       }
       save();
       logEvent("TIMETABLE_GENERATED", `${state.topics.length} topics`);
@@ -1269,11 +1291,11 @@
     };
 
     window.clearAll = () => {
-      if (confirm("Are you sure you want to delete all saved chapters and timetables?")) {
+      if (confirm("Do you want to delete all saved topics and your timetable?")) {
         try { localStorage.removeItem("proSmartStudyV4"); } catch {}
         state = {
           examDate: "",
-          slotLabel: "Flexible Slot",
+          slotLabel: "Study Time",
           dailyHours: [5, 2, 2, 3, 2, 2, 4],
           topics: [],
           schedule: []
@@ -1352,10 +1374,10 @@
         );
         cd.textContent =
           diff >= 0
-            ? `${diff} day${diff === 1 ? "" : "s"} remaining until exam (${formatDate(state.examDate)})`
-            : "The selected exam date has passed";
+            ? `${diff} day${diff === 1 ? "" : "s"} left for exam (${formatDate(state.examDate)})`
+            : "This exam date has passed";
       } else {
-        cd.textContent = "Set your exam countdown";
+        cd.textContent = "Set your exam date";
       }
 
       const topicList = document.getElementById("topicList");
@@ -1395,7 +1417,7 @@
       const container = document.getElementById("planContainer");
       if (total === 0) {
         container.className = "empty";
-        container.textContent = "No timetable generated yet.";
+        container.textContent = "No timetable yet.";
       } else {
         const grouped = {};
         state.schedule.forEach((t) => {
@@ -1418,14 +1440,14 @@
                   ? ` | <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>`
                   : "";
                 const shiftBtn = !t.done
-                  ? `<button type="button" class="btn-miss" onclick="autoShiftMissed(${t.id})">Reschedule</button>`
+                  ? `<button type="button" class="btn-miss" onclick="autoShiftMissed(${t.id})">Move to Next Day</button>`
                   : "";
                 return `
                   <div class="task-item${doneCls}">
                     <div>
                       <strong>${t.title}</strong>
                       <span class="badge ${t.priority}">${prioLabel}</span>
-                      <div class="task-meta">Duration: ${t.hours} hrs | Slot: ${state.slotLabel}${linkPart}</div>
+                      <div class="task-meta">Time: ${t.hours} hrs | Slot: ${state.slotLabel}${linkPart}</div>
                     </div>
                     <div class="actions no-print">
                       <button type="button" class="btn-done" onclick="toggleDone(${t.id})">${t.done ? "Undo" : "Done"}</button>
@@ -1439,7 +1461,7 @@
               <div class="day-group">
                 <div class="day-title">
                   <span>${formatDate(date)}</span>
-                  <span style="font-size:0.82rem; color:var(--muted);">Load: ${dayHrs}/${cap} hrs</span>
+                  <span style="font-size:0.82rem; color:var(--muted);">Study: ${dayHrs}/${cap} hrs</span>
                 </div>
                 ${itemsHtml}
               </div>`;
@@ -1715,17 +1737,17 @@
       const days = date.value ? Math.round((new Date(date.value + "T00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
       big.textContent = days === null ? "⏳" : days < 0 ? "⌛" : days;
       say.textContent = days === null
-        ? "Select your exam date to start the countdown."
+        ? "Pick your exam date to start!"
         : days < 0
-          ? "The selected date has passed. Please choose a new date."
+          ? "This date has passed. Pick a new date."
           : days <= 30
-            ? "days remaining — stay focused and consistent."
+            ? "days left — stay focused!"
             : days <= 90
-              ? "days remaining — steady daily progress delivers results."
-              : "days remaining — build strong momentum early.";
+              ? "days left — study a little every day!"
+              : "days left — great time to start early!";
       let total = 0;
       for (let i = 0; i < 7; i++) total += parseFloat(document.getElementById("h" + i).value) || 0;
-      hero.querySelector(".pu-week").textContent = "⏱️ Total weekly study time: " + total + " hours";
+      hero.querySelector(".pu-week").textContent = "⏱️ Total study time per week: " + total + " hours";
     }
     [30, 60, 90].forEach((n) => {
       const b = document.createElement("button");
@@ -1764,7 +1786,7 @@
       return found ? found[1] : 2;
     };
     const level = document.createElement("div");
-    level.innerHTML = '<label for="tLevel">Difficulty Level</label><select id="tLevel"><option value="">Auto</option><option value="1">Easy</option><option value="2">Moderate</option><option value="3">Hard</option></select>';
+    level.innerHTML = '<label for="tLevel">Level</label><select id="tLevel"><option value="">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select>';
     document.getElementById("tPriority").parentElement.after(level);
   })();
   </script>
