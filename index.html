@@ -174,6 +174,146 @@
       font-weight: 900;
       animation: rgbFlowSlow 7.5s linear infinite;
     }
+
+    /* ===== BOTTOM-RIGHT SPIDER-MAN MASCOT ===== */
+    .spidey-buddy {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 900;
+      width: 84px;
+      height: 84px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.72));
+      animation: spideyFloat 3s ease-in-out infinite;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .spidey-buddy:hover {
+      transform: scale(1.16) rotate(-5deg);
+      filter: drop-shadow(0 0 28px rgba(248, 113, 113, 0.95)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.85));
+    }
+    @keyframes spideyFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .spidey-aura-ring {
+      transform-origin: 50px 50px;
+      animation: siSpinCCW 5.5s linear infinite;
+    }
+    .spidey-eye-glow {
+      animation: spideyEyePulse 2s ease-in-out infinite alternate;
+    }
+    @keyframes spideyEyePulse {
+      0% { opacity: 0.75; }
+      100% { opacity: 1; }
+    }
+
+    /* ===== ANIMATED WELCOME BANNER MODAL ===== */
+    .spidey-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100001;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(4, 8, 22, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .spidey-banner-card {
+      position: relative;
+      overflow: hidden;
+      width: min(460px, 100%);
+      padding: 32px 24px 26px;
+      text-align: center;
+      border-radius: 26px;
+      background: linear-gradient(150deg, #7f1d1d 0%, #1e1b4b 55%, #091124 100%);
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 50px rgba(239, 68, 68, 0.5), 0 0 30px rgba(56, 189, 248, 0.35);
+      animation: bannerPop 0.5s cubic-bezier(.2, 1.5, .4, 1), rgbBorderGlowSlow 6s linear infinite;
+    }
+    .spidey-banner-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 60px;
+      left: -80px;
+      background: rgba(255, 255, 255, 0.14);
+      transform: skewX(-20deg);
+      animation: suShine 3.2s infinite;
+      pointer-events: none;
+    }
+    .spidey-banner-icon {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 12px;
+      animation: spideyFloat 2.4s ease-in-out infinite;
+    }
+    .spidey-banner-badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .spidey-banner-title {
+      margin: 0 0 10px;
+      font-size: clamp(20px, 5vw, 27px);
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #fde047, #ff6b81, #38bdf8, #a78bfa, #fde047);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 4.5s linear infinite;
+    }
+    .spidey-banner-sub {
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    .spidey-banner-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444, #7c3aed, #38bdf8);
+      background-size: 200% auto;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.4);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      animation: rgbFlowSlow 5s linear infinite;
+    }
+    .spidey-banner-btn:hover { filter: brightness(1.12); transform: translateY(-2px); }
+    .spidey-banner-btn:active { transform: scale(0.96); }
+    .spidey-pop {
+      position: fixed;
+      z-index: 100002;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    @keyframes bannerPop {
+      from { opacity: 0; transform: scale(0.45) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
     @keyframes rgbFlowSlow {
       0% { background-position: 0% center; }
       100% { background-position: 240% center; }
@@ -409,6 +549,41 @@
     </div>
   </div>
 
+  <!-- ===== BOTTOM-RIGHT SPIDER-MAN MASCOT ===== -->
+  <div class="spidey-buddy" title="Spider-Man — Click for Welcome Banner" onclick="openSpideyWelcome(event)">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="spideyBg" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#dc2626"/>
+          <stop offset="68%" stop-color="#991b1b"/>
+          <stop offset="100%" stop-color="#450a0a"/>
+        </radialGradient>
+        <linearGradient id="spideyRing" x1="0" y1="0" x2="100" y2="100">
+          <stop offset="0%" stop-color="#ef4444"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#f43f5e"/>
+        </linearGradient>
+      </defs>
+      <circle class="spidey-aura-ring" cx="50" cy="50" r="46" stroke="url(#spideyRing)" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.95"/>
+      <circle cx="50" cy="50" r="41" fill="url(#spideyBg)" stroke="#38bdf8" stroke-width="2"/>
+      <g stroke="#1f0505" stroke-width="1.2" opacity="0.55">
+        <line x1="50" y1="10" x2="50" y2="90"/>
+        <line x1="12" y1="50" x2="88" y2="50"/>
+        <line x1="22" y1="22" x2="78" y2="78"/>
+        <line x1="78" y1="22" x2="22" y2="78"/>
+        <ellipse cx="50" cy="50" rx="18" ry="18"/>
+        <ellipse cx="50" cy="50" rx="31" ry="31"/>
+      </g>
+      <path d="M22 80 Q50 68 78 80 A41 41 0 0 1 22 80 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.4"/>
+      <g class="spidey-eye-glow">
+        <path d="M25 46 C27 33, 39 32, 46 43 C42 52, 31 53, 25 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M75 46 C73 33, 61 32, 54 43 C58 52, 69 53, 75 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/>
+      </g>
+      <circle cx="34" cy="40" r="2.2" fill="#e0f2fe" opacity="0.8"/>
+      <circle cx="66" cy="40" r="2.2" fill="#e0f2fe" opacity="0.8"/>
+    </svg>
+  </div>
+
   <footer>
     <div class="creator-pill">
       <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
@@ -458,6 +633,52 @@
       d.style.animationDelay = -Math.random() * 12 + "s";
       document.body.appendChild(d);
     }
+
+    // ===== SPIDER-MAN WELCOME BANNER POPUP =====
+    window.openSpideyWelcome = (e) => {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const cx = e ? e.clientX : window.innerWidth - 60;
+        const cy = e ? e.clientY : window.innerHeight - 60;
+        for (let n = 0; n < 26; n++) {
+          const p = document.createElement("i");
+          p.className = "spidey-pop";
+          p.style.left = cx + "px";
+          p.style.top = cy + "px";
+          p.style.background = ["#ef4444", "#38bdf8", "#fde047", "#ffffff"][n % 4];
+          document.body.appendChild(p);
+          p.animate(
+            [
+              { transform: "none", opacity: 1 },
+              { transform: `translate(${Math.random() * 240 - 120}px, ${Math.random() * 240 - 160}px) rotate(540deg)`, opacity: 0 }
+            ],
+            { duration: 950, easing: "ease-out" }
+          ).onfinish = () => p.remove();
+        }
+      }
+
+      const m = document.createElement("div");
+      m.className = "spidey-modal";
+      m.innerHTML =
+        '<div class="spidey-banner-card" role="dialog" aria-modal="true">' +
+          '<div class="spidey-banner-icon">' +
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+              '<defs><radialGradient id="spideyPopBg" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#dc2626"/><stop offset="68%" stop-color="#991b1b"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs>' +
+              '<circle class="spidey-aura-ring" cx="50" cy="50" r="46" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.95"/>' +
+              '<circle cx="50" cy="50" r="41" fill="url(#spideyPopBg)" stroke="#ef4444" stroke-width="2"/>' +
+              '<g stroke="#1f0505" stroke-width="1.2" opacity="0.55"><line x1="50" y1="10" x2="50" y2="90"/><line x1="12" y1="50" x2="88" y2="50"/><line x1="22" y1="22" x2="78" y2="78"/><line x1="78" y1="22" x2="22" y2="78"/><ellipse cx="50" cy="50" rx="18" ry="18"/><ellipse cx="50" cy="50" rx="31" ry="31"/></g>' +
+              '<path d="M22 80 Q50 68 78 80 A41 41 0 0 1 22 80 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.4"/>' +
+              '<g class="spidey-eye-glow"><path d="M25 46 C27 33, 39 32, 46 43 C42 52, 31 53, 25 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/><path d="M75 46 C73 33, 61 32, 54 43 C58 52, 69 53, 75 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/></g>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="spidey-banner-badge">ADMIN_KING PORTAL</div>' +
+          '<h3 class="spidey-banner-title">Welcome to Admin Control, All of You!</h3>' +
+          '<p class="spidey-banner-sub">Manage all tools, track progress, and stay consistent with @SHIVANAND ARYAN.</p>' +
+          '<button type="button" class="spidey-banner-btn">Let\'s Go →</button>' +
+        '</div>';
+      m.querySelector(".spidey-banner-btn").onclick = () => m.remove();
+      m.addEventListener("click", (ev) => { if (ev.target === m) m.remove(); });
+      document.body.appendChild(m);
+    };
   </script>
 </body>
 </html>
