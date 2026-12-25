@@ -13,10 +13,10 @@
       padding: clamp(18px, 4vw, 40px) clamp(12px, 3vw, 20px) clamp(14px, 3vw, 24px);
       font-family: "Segoe UI", Arial, sans-serif;
       background:
-        radial-gradient(circle at 12% 14%, rgba(34, 197, 94, 0.22), transparent 40%),
-        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.22), transparent 44%),
-        radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.2), transparent 50%),
-        linear-gradient(150deg, #060c1d 0%, #101130 52%, #050a17 100%);
+        radial-gradient(circle at 15% 15%, rgba(34, 197, 94, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.26), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(236, 72, 153, 0.22), transparent 52%),
+        linear-gradient(155deg, #040714 0%, #111338 50%, #050919 100%);
       color: #ffffff;
       min-height: 100vh;
       min-height: 100dvh;
@@ -26,15 +26,50 @@
       align-items: center;
       text-align: center;
       overflow-x: hidden;
+      position: relative;
     }
 
-    /* ===== ANIMATED TEXT INTRO CURTAIN ===== */
+    /* ===== ATTRACTIVE ANIMATED BACKGROUND ===== */
+    .t50-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .t50-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: t50OrbFloat 15s ease-in-out infinite alternate;
+    }
+    .t50-orb.o1 { width: 42vw; height: 42vw; top: -12vw; left: -10vw; background: #22c55e; }
+    .t50-orb.o2 { width: 38vw; height: 38vw; bottom: -12vw; right: -10vw; background: #38bdf8; animation-delay: -5s; }
+    .t50-orb.o3 { width: 28vw; height: 28vw; top: 38vh; left: 36vw; background: #a855f7; opacity: 0.28; animation-delay: -9s; }
+    .t50-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(74, 222, 128, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 45%, #000 25%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 25%, transparent 82%);
+    }
+    @keyframes t50OrbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(5vw, 4vh) scale(1.12); }
+    }
+
+    /* ===== PHONE-FLIP INTRO CURTAIN ===== */
     .t50-curtain {
       position: fixed;
       inset: 0;
       z-index: 99999;
       display: grid;
       place-items: center;
+      perspective: 1200px;
       background: radial-gradient(circle at 50% 35%, #052e16 0%, #0f172a 55%, #030712 100%);
       clip-path: circle(150% at 50% 50%);
       -webkit-clip-path: circle(150% at 50% 50%);
@@ -48,20 +83,40 @@
       opacity: 0;
       pointer-events: none;
     }
+    .phone-flip-shell {
+      width: min(360px, calc(100% - 32px));
+      padding: 18px;
+      border-radius: 36px;
+      background: linear-gradient(155deg, #1e293b, #090d1e);
+      border: 3px solid #4ade80;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 42px rgba(34, 197, 94, 0.35);
+      transform-style: preserve-3d;
+      animation: phoneFlipIn 1.05s cubic-bezier(.2, 1.35, .35, 1) both;
+    }
+    @keyframes phoneFlipIn {
+      0% { opacity: 0; transform: rotateY(-145deg) scale(0.75); }
+      65% { opacity: 1; transform: rotateY(12deg) scale(1.03); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+    .phone-notch {
+      width: 96px;
+      height: 16px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
     .t50-curtain-box {
-      width: min(470px, calc(100% - 28px));
-      padding: 34px 22px;
-      border-radius: 26px;
-      background: rgba(9, 17, 36, 0.9);
-      border: 1.5px solid rgba(74, 222, 128, 0.72);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 38px rgba(34, 197, 94, 0.3);
-      backdrop-filter: blur(14px);
+      padding: 24px 18px 20px;
+      border-radius: 24px;
+      background: rgba(9, 17, 36, 0.92);
+      border: 1.5px solid rgba(74, 222, 128, 0.45);
     }
     .t50-curtain-tag {
       display: inline-block;
       padding: 5px 14px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 1.6px;
       text-transform: uppercase;
@@ -70,8 +125,8 @@
       border: 1px solid rgba(74, 222, 128, 0.45);
     }
     .t50-curtain-title {
-      margin: 16px 0 10px;
-      font-size: clamp(24px, 6vw, 36px);
+      margin: 14px 0 8px;
+      font-size: clamp(23px, 6vw, 33px);
       font-weight: 900;
       line-height: 1.15;
     }
@@ -79,7 +134,7 @@
     .t50-letter {
       display: inline-block;
       opacity: 0;
-      transform: translateY(-22px) scale(0.8);
+      transform: translateY(-20px) scale(0.8);
       animation: t50LetterIn 0.55s cubic-bezier(.2, 1.5, .4, 1) forwards, t50LetterGlow 3.2s ease-in-out infinite;
     }
     @keyframes t50LetterIn {
@@ -90,17 +145,17 @@
       50% { color: #7dd3fc; text-shadow: 0 0 16px rgba(56, 189, 248, 0.75); }
     }
     .t50-curtain-sub {
-      margin: 0 0 22px;
-      font-size: 14px;
+      margin: 0 0 20px;
+      font-size: 13.5px;
       color: #cbd5e1;
       font-weight: 600;
     }
     .t50-curtain-btn {
-      padding: 12px 30px;
+      padding: 12px 28px;
       border-radius: 999px;
       border: none;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       color: #052e16;
       background: linear-gradient(135deg, #4ade80, #22c55e, #38bdf8);
@@ -344,13 +399,23 @@
   </style>
 </head>
 <body>
-  <!-- ===== ANIMATED TEXT INTRO CURTAIN ===== -->
+  <div class="t50-bg" aria-hidden="true">
+    <div class="t50-orb o1"></div>
+    <div class="t50-orb o2"></div>
+    <div class="t50-orb o3"></div>
+    <div class="t50-grid"></div>
+  </div>
+
+  <!-- ===== PHONE-FLIP INTRO CURTAIN ===== -->
   <div class="t50-curtain" id="t50Curtain">
-    <div class="t50-curtain-box">
-      <div class="t50-curtain-tag">OMNITRIX VAULT ENTRY</div>
-      <h1 class="t50-curtain-title" id="t50IntroTitle">Welcome to Test 50</h1>
-      <p class="t50-curtain-sub">Hero mode on. Pick a subject and crush all 50 questions.</p>
-      <button type="button" class="t50-curtain-btn" onclick="openTest50Curtain()">It's Hero Time →</button>
+    <div class="phone-flip-shell">
+      <div class="phone-notch"></div>
+      <div class="t50-curtain-box">
+        <div class="t50-curtain-tag">OMNITRIX VAULT ENTRY</div>
+        <h1 class="t50-curtain-title" id="t50IntroTitle">Welcome to Test 50</h1>
+        <p class="t50-curtain-sub">Hero mode on. Pick a subject and crush all 50 questions.</p>
+        <button type="button" class="t50-curtain-btn" onclick="openTest50Curtain()">It's Hero Time →</button>
+      </div>
     </div>
   </div>
 
@@ -400,9 +465,7 @@
       </defs>
       <circle class="ben10-ring" cx="50" cy="50" r="46" stroke="#4ade80" stroke-width="2.4" stroke-dasharray="10 6"/>
       <circle cx="50" cy="50" r="41" fill="#0f172a" stroke="#22c55e" stroke-width="2.2"/>
-      <!-- Omnitrix Outer Band -->
       <circle cx="50" cy="50" r="31" fill="url(#ben10Bg)" stroke="#0f172a" stroke-width="2.5"/>
-      <!-- Hourglass Symbol -->
       <polygon points="24,25 50,50 24,75" fill="#0f172a"/>
       <polygon points="76,25 50,50 76,75" fill="#0f172a"/>
       <circle cx="50" cy="50" r="10" fill="#86efac"/>
@@ -486,7 +549,7 @@
             '</svg>' +
           '</div>' +
           '<h3>Welcome to Test 50</h3>' +
-          '<p>Omnitrix charged! Pick a subject and lock in all 50 questions.</p>' +
+          '<p>Hero mode activated! Pick a subject and lock in all 50 questions.</p>' +
           '<button type="button">Let\'s Go Green ⚡</button>' +
         '</div>';
       modal.querySelector("button").onclick = () => modal.remove();
