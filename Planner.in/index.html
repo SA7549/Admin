@@ -452,6 +452,14 @@
     .btn-del { background: #334155; color: var(--ink); padding: 5px 10px; font-size: 0.76rem; }
     .btn-secondary { background: #261b47; color: var(--ink); border: 1px solid var(--border); }
     .btn-print { background: #38bdf8; color: #061021; }
+    .btn-rgb-blue {
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #818cf8, #ec4899, #0284c7);
+      background-size: 260% auto;
+      color: #ffffff;
+      border: 1.5px solid #bae6fd;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
+      animation: puFlow 4s linear infinite;
+    }
     .btn-outline { background: transparent; color: #ffd6e7; border: 1px solid #ff8fab; }
     .nav-row {
       margin-top: 20px;
@@ -878,14 +886,11 @@
       <div class="card step-card" id="step3">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h2 style="margin:0;">Card 3: My Smart Timetable</h2>
-          <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
-            <button type="button" class="btn-outline" onclick="goToStep(4)">See AI Time Split &rarr;</button>
-          </div>
         </div>
         <div id="planContainer" class="empty">No timetable yet.</div>
         <div class="nav-row no-print">
           <button type="button" class="btn-outline" onclick="goToStep(2)">&larr; Edit Topics</button>
+          <button type="button" class="btn-rgb-blue" onclick="goToStep(4)">See AI Time Split &rarr;</button>
           <button type="button" class="btn-secondary" onclick="clearAll()">Clear All</button>
         </div>
       </div>
@@ -893,11 +898,11 @@
       <div class="card step-card" id="step4">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h2 style="margin:0;">Card 4: AI Priority Time Split &amp; Auto-Shift</h2>
-          <button type="button" class="btn-print no-print" onclick="window.print()">Print / Save PDF</button>
         </div>
         <div id="splitContainer" class="split-grid"></div>
         <div class="nav-row no-print">
           <button type="button" class="btn-outline" onclick="goToStep(3)">&larr; Back to Timetable</button>
+          <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
           <button type="button" onclick="goToStep(1)">&larr; Change Hours</button>
         </div>
       </div>
@@ -1013,20 +1018,34 @@
       state = { ...defaultState };
     }
 
-    const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
-    function normalizeSortKey(str) {
+    const collator = new Intl.Collator("en", { sensitivity: "base" });
+    function tokenizeLectureTitle(str) {
       return String(str || "")
         .trim()
+        .toLowerCase()
+        .replace(/\b(lecture|lec|l)[\s_-]*(\d+)\b/gi, "lecture $2")
         .replace(/[_-]+/g, " ")
-        .replace(/\s+/g, " ")
-        .replace(/\bL(\d+)\b/gi, (_, n) => `Lecture ${n}`)
-        .toLowerCase();
+        .split(/(\d+)/)
+        .filter((part) => part.trim() !== "");
     }
+    // Priority 1: Lecture/number order (1, 2, 3, 4...), Priority 2: Alphabetical (NT before PW)
     function naturalCompareTitles(a, b) {
-      const ka = normalizeSortKey(a);
-      const kb = normalizeSortKey(b);
-      const cmp = collator.compare(ka, kb);
-      return cmp !== 0 ? cmp : String(a || "").localeCompare(String(b || ""));
+      const ta = tokenizeLectureTitle(a);
+      const tb = tokenizeLectureTitle(b);
+      const len = Math.max(ta.length, tb.length);
+      for (let i = 0; i < len; i++) {
+        const pa = ta[i] ?? "";
+        const pb = tb[i] ?? "";
+        const na = /^\d+$/.test(pa) ? Number(pa) : null;
+        const nb = /^\d+$/.test(pb) ? Number(pb) : null;
+        if (na !== null && nb !== null) {
+          if (na !== nb) return na - nb;
+        } else {
+          const cmp = collator.compare(pa, pb);
+          if (cmp !== 0) return cmp;
+        }
+      }
+      return String(a || "").localeCompare(String(b || ""));
     }
     function extractSubject(title) {
       const parts = String(title || "").split(/\s*[-—:]\s*/);
