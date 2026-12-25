@@ -1681,5 +1681,84 @@
     document.getElementById("tPriority").parentElement.after(level);
   })();
   </script>
+<!-- Scene theme: </body> se theek pehle paste karein -->
+<style>
+  #animeSceneBg{transition:background .8s}
+  body[data-scene] .aurora-band,body[data-scene] .pro-orb,body[data-scene] .horizon-ring,body[data-scene] .cyber-grid{display:none}
+  body[data-scene="login"] #animeSceneBg{background:radial-gradient(circle at 50% 30%,#7c3aed,#2e1065 45%,#0b0320)}
+  body[data-scene="1"] #animeSceneBg{background:linear-gradient(#0ea5e9,#075985 45%,#020c24)}
+  body[data-scene="2"] #animeSceneBg{background:linear-gradient(#022c22,#065f46 60%,#14532d)}
+  body[data-scene="3"] #animeSceneBg{background:linear-gradient(#3b0764,#be185d 55%,#f97316)}
+  body[data-scene="4"] #animeSceneBg{background:radial-gradient(circle at 20% 20%,#0e7490,transparent 45%),radial-gradient(circle at 80% 70%,#a21caf,transparent 45%),#030014}
+  body[data-scene="4"] .cyber-grid{display:block}
+  .sc-bit{position:absolute;bottom:-30px;animation:scRise linear infinite}
+  body[data-scene="login"] .sc-bit{width:8px;height:8px;rotate:45deg;background:#e9d5ff;box-shadow:0 0 14px #c084fc}
+  body[data-scene="1"] .sc-bit{width:18px;height:18px;border-radius:50%;border:2px solid #bae6fdaa}
+  body[data-scene="2"] .sc-bit{width:7px;height:7px;border-radius:50%;background:#fef08a;box-shadow:0 0 16px 5px #facc15aa}
+  body[data-scene="3"] .sc-bit{width:18px;height:24px;border-radius:40%;background:#fde68a;box-shadow:0 0 22px 8px #fb923caa}
+  body[data-scene="4"] .sc-bit{width:3px;height:26px;border-radius:9px;background:linear-gradient(#67e8f9,transparent)}
+  @keyframes scRise{to{translate:40px -115vh}}
+  #scMenuBtn{position:fixed;left:16px;bottom:16px;z-index:60;width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;box-shadow:0 0 22px #f472b6}
+  #scMenu{position:fixed;left:16px;bottom:86px;z-index:60;width:min(260px,calc(100vw - 32px));display:none;gap:8px;padding:12px;border-radius:20px;background:#0f0a2af2;border:2px solid #f9a8d4}
+  #scMenu.open{display:grid;animation:scPop .4s cubic-bezier(.2,1.5,.4,1)}
+  #scMenu button{text-align:left;padding:13px;font-size:15px}
+  @keyframes scPop{from{scale:.4;opacity:0}}
+  #scIntro{position:fixed;inset:0;z-index:10002;display:grid;place-content:center;text-align:center;padding:20px;background:radial-gradient(circle,#4c1d95,#030014 70%);transition:clip-path .9s,opacity .9s;clip-path:circle(150%)}
+  #scIntro.open{clip-path:circle(0%);opacity:0;pointer-events:none}
+  #scIntro span{display:inline-block;white-space:pre;font-size:clamp(20px,6.5vw,44px);font-weight:900;color:#fff;text-shadow:0 0 18px #f472b6;animation:scDrop .6s both}
+  #scIntro p{color:#7dd3fc;font-weight:800;animation:scDrop .6s 1.5s both}
+  @keyframes scDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
+  @media print{#scMenuBtn,#scMenu,#scIntro,.sc-bit{display:none!important}}
+</style>
+<script>
+(function () {
+  const bg = document.getElementById("animeSceneBg");
+  const app = document.getElementById("appWrap");
+  for (let n = 0; n < 22; n++) {
+    const bit = document.createElement("span");
+    bit.className = "sc-bit";
+    bit.style.left = Math.random() * 96 + "%";
+    bit.style.animationDuration = 7 + Math.random() * 10 + "s";
+    bit.style.animationDelay = -Math.random() * 16 + "s";
+    bg.appendChild(bit);
+  }
+  const menu = document.createElement("div");
+  menu.id = "scMenu";
+  const btn = document.createElement("button");
+  btn.id = "scMenuBtn";
+  btn.type = "button";
+  btn.textContent = "☰";
+  btn.setAttribute("aria-label", "Menu");
+  btn.onclick = () => menu.classList.toggle("open");
+  ["📅 Exam Date & Hours", "📚 Topics", "🗓️ My Timetable", "🤖 AI Time Split"].forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = () => { window.goToStep(i + 1); menu.classList.remove("open"); };
+    menu.appendChild(b);
+  });
+  document.body.append(menu, btn);
+  function update() {
+    const inside = app.style.display === "block";
+    const card = document.querySelector(".step-card.active");
+    document.body.dataset.scene = inside && card ? card.id.replace("step", "") : "login";
+    btn.style.display = inside ? "" : "none";
+    if (!inside) menu.classList.remove("open");
+  }
+  const watch = new MutationObserver(update);
+  watch.observe(app, { attributes: true });
+  document.querySelectorAll(".step-card").forEach((c) => watch.observe(c, { attributes: true, attributeFilter: ["class"] }));
+  update();
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const intro = document.createElement("div");
+  intro.id = "scIntro";
+  intro.innerHTML = "<div>" + [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.08 + 's">' + c + "</span>").join("") + "</div><p>📖 Study Planner ✨</p>";
+  document.body.appendChild(intro);
+  setTimeout(() => intro.classList.add("open"), 2600);
+  setTimeout(() => intro.remove(), 3600);
+})();
+</script>
+
 </body>
 </html>
