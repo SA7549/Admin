@@ -408,6 +408,23 @@
       gap: 8px;
       align-items: end;
     }
+    .arrange-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(24, 18, 58, 0.65);
+      border: 1px dashed var(--border);
+    }
+    .arrange-bar select {
+      width: auto;
+      min-width: 195px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
     @media (max-width: 860px) {
       .grid-2, .topic-form, .stepper { grid-template-columns: 1fr; }
     }
@@ -450,6 +467,7 @@
     .btn-done { background: var(--done); color: #052e16; padding: 6px 12px; font-size: 0.8rem; }
     .btn-miss { background: var(--miss); color: #450a0a; padding: 6px 12px; font-size: 0.8rem; }
     .btn-del { background: #334155; color: var(--ink); padding: 5px 10px; font-size: 0.76rem; }
+    .btn-move { background: #1e3a8a; color: #e0f2fe; padding: 5px 8px; font-size: 0.74rem; border: 1px solid rgba(125, 211, 252, 0.4); }
     .btn-secondary { background: #261b47; color: var(--ink); border: 1px solid var(--border); }
     .btn-print { background: #38bdf8; color: #061021; }
     .btn-rgb-blue {
@@ -876,6 +894,18 @@
           </div>
           <button type="button" onclick="addTopic()">+ Add</button>
         </div>
+
+        <div class="arrange-bar">
+          <label for="arrangeMode" style="margin:0;">Auto Arrange:</label>
+          <select id="arrangeMode" onchange="setArrangeMode(this.value)">
+            <option value="alpha">Alphabet First (PW → NT)</option>
+            <option value="nt_first">Next Topper First → PW</option>
+            <option value="pw_first">PW First → Next Topper</option>
+            <option value="custom">Custom Manual Order</option>
+          </select>
+          <button type="button" class="btn-rgb-blue" onclick="autoArrangeNow()">Auto Arrange</button>
+        </div>
+
         <div class="topic-list" id="topicList"></div>
         <div class="nav-row">
           <button type="button" class="btn-outline" onclick="goToStep(1)">&larr; Back</button>
@@ -1007,46 +1037,47 @@
       examDate: "",
       slotLabel: "Study Time",
       dailyHours: [5, 2, 2, 3, 2, 2, 4],
+      arrangeMode: "alpha",
       topics: [],
       schedule: []
     };
 
     let state;
     try {
-      state = JSON.parse(localStorage.getItem("proSmartStudyV4")) || { ...defaultState };
+      state = { ...defaultState, ...(JSON.parse(localStorage.getItem("proSmartStudyV4")) || {}) };
     } catch {
       state = { ...defaultState };
     }
 
-    const collator = new Intl.Collator("en", { sensitivity: "base" });
-    function tokenizeLectureTitle(str) {
-      return String(str || "")
-        .trim()
-        .toLowerCase()
-        .replace(/\b(lecture|lec|l)[\s_-]*(\d+)\b/gi, "lecture $2")
-        .replace(/[_-]+/g, " ")
-        .split(/(\d+)/)
-        .filter((part) => part.trim() !== "");
-    }
-    // Priority 1: Lecture/number order (1, 2, 3, 4...), Priority 2: Alphabetical (NT before PW)
-    function naturalCompareTitles(a, b) {
-      const ta = tokenizeLectureTitle(a);
-      const tb = tokenizeLectureTitle(b);
-      const len = Math.max(ta.length, tb.length);
-      for (let i = 0; i < len; i++) {
-        const pa = ta[i] ?? "";
-        const pb = tb[i] ?? "";
-        const na = /^\d+$/.test(pa) ? Number(pa) : null;
-        const nb = /^\d+$/.test(pb) ? Number(pb) : null;
-        if (na !== null && nb !== null) {
-          if (na !== nb) return na - nb;
-        } else {
-          const cmp = collator.compare(pa, pb);
-          if (cmp !== 0) return cmp;
-        }
+    const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+    function detectBatchRank(title) {
+      const s = String(title || "").toLowerCase();
+      const isNT = /\b(nt|next\s*topper)\b/.test(s);
+      const isPW = /\b(pw|physics\s*wallah)\b/.test(s);
+      if (state.arrangeMode === "nt_first") {
+        if (isNT && !isPW) return 0;
+        if (isPW && !isNT) return 1;
+        return 2;
       }
-      return String(a || "").localeCompare(String(b || ""));
+      if (state.arrangeMode === "pw_first") {
+        if (isPW && !isNT) return 0;
+        if (isNT && !isPW) return 1;
+        return 2;
+      }
+      return 0;
     }
+
+    // Alphabet-first natural comparison (PW comes before Next Topper by default)
+    function naturalCompareTitles(a, b, idxA = 0, idxB = 0) {
+      if (state.arrangeMode === "custom") {
+        return idxA - idxB;
+      }
+      const brA = detectBatchRank(a);
+      const brB = detectBatchRank(b);
+      if (brA !== brB) return brA - brB;
+      return collator.compare(String(a || "").trim(), String(b || "").trim());
+    }
+
     function extractSubject(title) {
       const parts = String(title || "").split(/\s*[-—:]\s*/);
       return parts.length > 1 ? parts[0].trim() : "General";
@@ -1055,6 +1086,43 @@
       if (hrs >= 1) return `${Number(hrs.toFixed(2))} hrs`;
       return `${Math.max(1, Math.round(hrs * 60))} min`;
     }
+
+    window.setArrangeMode = (mode) => {
+      state.arrangeMode = mode || "alpha";
+      save();
+    };
+
+    window.moveTopic = (id, dir) => {
+      state.arrangeMode = "custom";
+      const modeSel = document.getElementById("arrangeMode");
+      if (modeSel) modeSel.value = "custom";
+      const idx = state.topics.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= state.topics.length) return;
+      const [item] = state.topics.splice(idx, 1);
+      state.topics.splice(targetIdx, 0, item);
+      save();
+    };
+
+    window.autoArrangeNow = () => {
+      const modeSel = document.getElementById("arrangeMode");
+      state.arrangeMode = modeSel ? modeSel.value : "alpha";
+      if (state.arrangeMode !== "custom") {
+        state.topics = state.topics
+          .map((t, i) => ({ t, i }))
+          .sort((a, b) => naturalCompareTitles(a.t.title, b.t.title, a.i, b.i))
+          .map((x) => x.t);
+      }
+      if (state.schedule.length > 0) {
+        state.schedule = state.schedule
+          .map((t, i) => ({ t, i }))
+          .sort((a, b) => a.t.date.localeCompare(b.t.date) || naturalCompareTitles(a.t.title, b.t.title, a.i, b.i))
+          .map((x) => x.t);
+      }
+      save();
+      logEvent("TOPICS_AUTO_ARRANGED", state.arrangeMode);
+    };
 
     window.goToStep = (stepNum) => {
       [1, 2, 3, 4].forEach((n) => {
@@ -1215,7 +1283,7 @@
     window.clearAll = () => {
       if (confirm("Do you want to delete all saved topics and your timetable?")) {
         try { localStorage.removeItem("proSmartStudyV4"); } catch {}
-        state = { examDate: "", slotLabel: "Study Time", dailyHours: [5, 2, 2, 3, 2, 2, 4], topics: [], schedule: [] };
+        state = { examDate: "", slotLabel: "Study Time", dailyHours: [5, 2, 2, 3, 2, 2, 4], arrangeMode: "alpha", topics: [], schedule: [] };
         render();
         goToStep(1);
         logEvent("PLANNER_RESET", "Cleared all data");
@@ -1239,7 +1307,7 @@
         }
       });
 
-      const subjects = Object.keys(subjProfile).sort(naturalCompareTitles);
+      const subjects = Object.keys(subjProfile).sort((a, b) => naturalCompareTitles(a, b));
       const totalWeight = subjects.reduce((sum, s) => sum + subjProfile[s].weight, 0) || 1;
 
       const carryoverPool = {};
@@ -1292,6 +1360,8 @@
     function render() {
       document.getElementById("examDate").value = state.examDate || "";
       document.getElementById("slotLabel").value = state.slotLabel || "";
+      const modeSel = document.getElementById("arrangeMode");
+      if (modeSel) modeSel.value = state.arrangeMode || "alpha";
       state.dailyHours.forEach((h, i) => { document.getElementById("h" + i).value = h; });
 
       const cd = document.getElementById("countdown");
@@ -1306,8 +1376,11 @@
       if (state.topics.length === 0) {
         topicList.innerHTML = `<div class="empty" style="padding:12px;">No topics added yet.</div>`;
       } else {
-        const sortedTopics = state.topics.slice().sort((a, b) => naturalCompareTitles(a.title, b.title));
-        topicList.innerHTML = sortedTopics.map((t) => {
+        const sortedTopics = state.topics
+          .map((t, i) => ({ t, i }))
+          .sort((a, b) => naturalCompareTitles(a.t.title, b.t.title, a.i, b.i))
+          .map((x) => x.t);
+        topicList.innerHTML = sortedTopics.map((t, idx) => {
           const subj = extractSubject(t.title);
           const dayLabel = t.preferredDay === "any" ? "Auto Day" : DAY_NAMES[parseInt(t.preferredDay, 10)];
           const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
@@ -1321,7 +1394,11 @@
                 <span class="badge ${t.priority}">${prioLabel}</span>
                 <span style="color:var(--muted); margin-left:6px;">${t.hours} hrs</span>${linkHtml}
               </div>
-              <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
+              <div class="actions">
+                <button type="button" class="btn-move" title="Move Up" onclick="moveTopic(${t.id}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" class="btn-move" title="Move Down" onclick="moveTopic(${t.id}, 1)" ${idx === sortedTopics.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
+              </div>
             </div>`;
         }).join("");
       }
@@ -1346,7 +1423,10 @@
         const dates = Object.keys(grouped).sort();
         container.className = "";
         container.innerHTML = dates.map((date) => {
-          const sortedDayItems = grouped[date].slice().sort((a, b) => naturalCompareTitles(a.title, b.title));
+          const sortedDayItems = grouped[date]
+            .map((t, i) => ({ t, i }))
+            .sort((a, b) => naturalCompareTitles(a.t.title, b.t.title, a.i, b.i))
+            .map((x) => x.t);
           const dayHrs = sortedDayItems.reduce((sum, x) => sum + x.hours, 0);
           const cap = state.dailyHours[getDayIndex(date)];
           const shiftTag = dayHrs > cap ? `<span class="badge Shift">Auto-Shift Ready</span>` : "";
