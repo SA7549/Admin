@@ -1067,7 +1067,6 @@
       return 0;
     }
 
-    // Alphabet-first natural comparison (PW comes before Next Topper by default)
     function naturalCompareTitles(a, b, idxA = 0, idxB = 0) {
       if (state.arrangeMode === "custom") {
         return idxA - idxB;
@@ -1682,140 +1681,162 @@
   })();
   </script>
 
+  <!-- Scene theme -->
+  <style>
+    #animeSceneBg{transition:background .8s}
+    body[data-scene] .aurora-band,body[data-scene] .pro-orb,body[data-scene] .horizon-ring,body[data-scene] .cyber-grid{display:none}
+    body[data-scene="login"] #animeSceneBg{background:radial-gradient(circle at 50% 30%,#7c3aed,#2e1065 45%,#0b0320)}
+    body[data-scene="1"] #animeSceneBg{background:linear-gradient(#0ea5e9,#075985 45%,#020c24)}
+    body[data-scene="2"] #animeSceneBg{background:linear-gradient(#022c22,#065f46 60%,#14532d)}
+    body[data-scene="3"] #animeSceneBg{background:linear-gradient(#3b0764,#be185d 55%,#f97316)}
+    body[data-scene="4"] #animeSceneBg{background:radial-gradient(circle at 20% 20%,#0e7490,transparent 45%),radial-gradient(circle at 80% 70%,#a21caf,transparent 45%),#030014}
+    body[data-scene="4"] .cyber-grid{display:block}
+    .sc-bit{position:absolute;bottom:-30px;animation:scRise linear infinite}
+    body[data-scene="login"] .sc-bit{width:8px;height:8px;rotate:45deg;background:#e9d5ff;box-shadow:0 0 14px #c084fc}
+    body[data-scene="1"] .sc-bit{width:18px;height:18px;border-radius:50%;border:2px solid #bae6fdaa}
+    body[data-scene="2"] .sc-bit{width:7px;height:7px;border-radius:50%;background:#fef08a;box-shadow:0 0 16px 5px #facc15aa}
+    body[data-scene="3"] .sc-bit{width:18px;height:24px;border-radius:40%;background:#fde68a;box-shadow:0 0 22px 8px #fb923caa}
+    body[data-scene="4"] .sc-bit{width:3px;height:26px;border-radius:9px;background:linear-gradient(#67e8f9,transparent)}
+    @keyframes scRise{to{translate:40px -115vh}}
+    #scMenuBtn{position:fixed;left:16px;bottom:16px;z-index:60;width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;box-shadow:0 0 22px #f472b6}
+    #scMenu{position:fixed;left:16px;bottom:86px;z-index:60;width:min(260px,calc(100vw - 32px));display:none;gap:8px;padding:12px;border-radius:20px;background:#0f0a2af2;border:2px solid #f9a8d4}
+    #scMenu.open{display:grid;animation:scPop .4s cubic-bezier(.2,1.5,.4,1)}
+    #scMenu button{text-align:left;padding:13px;font-size:15px}
+    @keyframes scPop{from{scale:.4;opacity:0}}
+    #scIntro{position:fixed;inset:0;z-index:10002;display:grid;place-content:center;text-align:center;padding:20px;background:radial-gradient(circle,#4c1d95,#030014 70%);transition:clip-path .9s,opacity .9s;clip-path:circle(150%)}
+    #scIntro.open{clip-path:circle(0%);opacity:0;pointer-events:none}
+    #scIntro span{display:inline-block;white-space:pre;font-size:clamp(20px,6.5vw,44px);font-weight:900;color:#fff;text-shadow:0 0 18px #f472b6;animation:scDrop .6s both}
+    #scIntro p{color:#7dd3fc;font-weight:800;animation:scDrop .6s 1.5s both}
+    #scCal{width:170px;margin:0 auto 22px;border-radius:18px;background:#fff;box-shadow:0 0 40px #f472b6;perspective:600px}
+    #scCal .top{padding:8px;border-radius:18px 18px 0 0;background:#e11d48;color:#fff;font-weight:900;letter-spacing:3px}
+    #scCal .day{font-size:76px;font-weight:900;line-height:1.5;color:#1e1b4b;transform-origin:top}
+    #scIntro .pct{font-size:26px;font-weight:900;color:#fde047;margin-top:8px}
+    #scIntro .bar{width:min(260px,70vw);height:9px;margin:12px auto 0;border-radius:9px;background:#fff2;overflow:hidden}
+    #scIntro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#38bdf8,#f472b6,#fde047)}
+    @keyframes scFlip{from{transform:rotateX(-90deg);opacity:.2}}
+    @keyframes scDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
+    @media print{
+      #scMenuBtn,#scMenu,#scIntro,.sc-bit,.pu-modal,.study-buddy.gojo-buddy,#appWrap header,.creator-wrap{display:none!important}
+      *,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important}
+      html,body{overflow:visible!important;height:auto!important;min-height:0!important}
+      body #appWrap{display:block!important}
+      body .step-card{display:block!important;opacity:1!important;transform:none!important;margin:0!important;break-inside:auto!important;page-break-inside:auto!important;break-before:page;page-break-before:always}
+      body #step1{break-before:auto;page-break-before:auto}
+      body .step-card h2{background:none!important;color:#fde047!important}
+      body .day-group,body .task-item,body .topic-chip,body .split-day-card,body .day-box{opacity:1!important;transform:none!important;break-inside:avoid;page-break-inside:avoid}
+    }
+  </style>
 
+  <script>
+  (function () {
+    const bg = document.getElementById("animeSceneBg");
+    const app = document.getElementById("appWrap");
+    if (bg) {
+      for (let n = 0; n < 22; n++) {
+        const bit = document.createElement("span");
+        bit.className = "sc-bit";
+        bit.style.left = Math.random() * 96 + "%";
+        bit.style.animationDuration = 7 + Math.random() * 10 + "s";
+        bit.style.animationDelay = -Math.random() * 16 + "s";
+        bg.appendChild(bit);
+      }
+    }
 
-<!-- Scene theme: </body> se theek pehle paste karein -->
-<style>
-  #animeSceneBg{transition:background .8s}
-  body[data-scene] .aurora-band,body[data-scene] .pro-orb,body[data-scene] .horizon-ring,body[data-scene] .cyber-grid{display:none}
-  body[data-scene="login"] #animeSceneBg{background:radial-gradient(circle at 50% 30%,#7c3aed,#2e1065 45%,#0b0320)}
-  body[data-scene="1"] #animeSceneBg{background:linear-gradient(#0ea5e9,#075985 45%,#020c24)}
-  body[data-scene="2"] #animeSceneBg{background:linear-gradient(#022c22,#065f46 60%,#14532d)}
-  body[data-scene="3"] #animeSceneBg{background:linear-gradient(#3b0764,#be185d 55%,#f97316)}
-  body[data-scene="4"] #animeSceneBg{background:radial-gradient(circle at 20% 20%,#0e7490,transparent 45%),radial-gradient(circle at 80% 70%,#a21caf,transparent 45%),#030014}
-  body[data-scene="4"] .cyber-grid{display:block}
-  .sc-bit{position:absolute;bottom:-30px;animation:scRise linear infinite}
-  body[data-scene="login"] .sc-bit{width:8px;height:8px;rotate:45deg;background:#e9d5ff;box-shadow:0 0 14px #c084fc}
-  body[data-scene="1"] .sc-bit{width:18px;height:18px;border-radius:50%;border:2px solid #bae6fdaa}
-  body[data-scene="2"] .sc-bit{width:7px;height:7px;border-radius:50%;background:#fef08a;box-shadow:0 0 16px 5px #facc15aa}
-  body[data-scene="3"] .sc-bit{width:18px;height:24px;border-radius:40%;background:#fde68a;box-shadow:0 0 22px 8px #fb923caa}
-  body[data-scene="4"] .sc-bit{width:3px;height:26px;border-radius:9px;background:linear-gradient(#67e8f9,transparent)}
-  @keyframes scRise{to{translate:40px -115vh}}
-  #scMenuBtn{position:fixed;left:16px;bottom:16px;z-index:60;width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;box-shadow:0 0 22px #f472b6}
-  #scMenu{position:fixed;left:16px;bottom:86px;z-index:60;width:min(260px,calc(100vw - 32px));display:none;gap:8px;padding:12px;border-radius:20px;background:#0f0a2af2;border:2px solid #f9a8d4}
-  #scMenu.open{display:grid;animation:scPop .4s cubic-bezier(.2,1.5,.4,1)}
-  #scMenu button{text-align:left;padding:13px;font-size:15px}
-  @keyframes scPop{from{scale:.4;opacity:0}}
-  #scIntro{position:fixed;inset:0;z-index:10002;display:grid;place-content:center;text-align:center;padding:20px;background:radial-gradient(circle,#4c1d95,#030014 70%);transition:clip-path .9s,opacity .9s;clip-path:circle(150%)}
-  #scIntro.open{clip-path:circle(0%);opacity:0;pointer-events:none}
-  #scIntro span{display:inline-block;white-space:pre;font-size:clamp(20px,6.5vw,44px);font-weight:900;color:#fff;text-shadow:0 0 18px #f472b6;animation:scDrop .6s both}
-  #scIntro p{color:#7dd3fc;font-weight:800;animation:scDrop .6s 1.5s both}
-  #scCal{width:170px;margin:0 auto 22px;border-radius:18px;background:#fff;box-shadow:0 0 40px #f472b6;perspective:600px}
-  #scCal .top{padding:8px;border-radius:18px 18px 0 0;background:#e11d48;color:#fff;font-weight:900;letter-spacing:3px}
-  #scCal .day{font-size:76px;font-weight:900;line-height:1.5;color:#1e1b4b;transform-origin:top}
-  #scIntro .pct{font-size:26px;font-weight:900;color:#fde047;margin-top:8px}
-  #scIntro .bar{width:min(260px,70vw);height:9px;margin:12px auto 0;border-radius:9px;background:#fff2;overflow:hidden}
-  #scIntro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#38bdf8,#f472b6,#fde047)}
-  @keyframes scFlip{from{transform:rotateX(-90deg);opacity:.2}}
-  @keyframes scDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
-  @media print{
-    #scMenuBtn,#scMenu,#scIntro,.sc-bit,.pu-modal,.study-buddy.gojo-buddy,#appWrap header,.creator-wrap{display:none!important}
-    *,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important}
-    html,body{overflow:visible!important;height:auto!important;min-height:0!important}
-    body #appWrap{display:block!important}
-    body .step-card{display:block!important;opacity:1!important;transform:none!important;margin:0!important;break-inside:auto!important;page-break-inside:auto!important;break-before:page;page-break-before:always}
-    body #step1{break-before:auto;page-break-before:auto}
-    body .step-card h2{background:none!important;color:#fde047!important}
-    body .day-group,body .task-item,body .topic-chip,body .split-day-card,body .day-box{opacity:1!important;transform:none!important;break-inside:avoid;page-break-inside:avoid}
-  }
-</style>
-<script>
-(function () {
-  const bg = document.getElementById("animeSceneBg");
-  const app = document.getElementById("appWrap");
-  for (let n = 0; n < 22; n++) {
-    const bit = document.createElement("span");
-    bit.className = "sc-bit";
-    bit.style.left = Math.random() * 96 + "%";
-    bit.style.animationDuration = 7 + Math.random() * 10 + "s";
-    bit.style.animationDelay = -Math.random() * 16 + "s";
-    bg.appendChild(bit);
-  }
-  const menu = document.createElement("div");
-  menu.id = "scMenu";
-  const btn = document.createElement("button");
-  btn.id = "scMenuBtn";
-  btn.type = "button";
-  btn.textContent = "☰";
-  btn.setAttribute("aria-label", "Menu");
-  btn.onclick = () => menu.classList.toggle("open");
-  ["📅 Exam Date & Hours", "📚 Topics", "🗓️ My Timetable", "🤖 AI Time Split"].forEach((label, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = label;
-    b.onclick = () => { window.goToStep(i + 1); menu.classList.remove("open"); };
-    menu.appendChild(b);
-  });
-  document.body.append(menu, btn);
-  // Gojo logo par click karne se menu khule
-  const buddy = document.querySelector(".study-buddy");
-  if (buddy) {
-    btn.remove();
-    menu.style.cssText = "left:auto;right:16px;bottom:112px";
-    const boost = window.openGojoBoost;
-    if (boost) {
+    const menu = document.createElement("div");
+    menu.id = "scMenu";
+    const btn = document.createElement("button");
+    btn.id = "scMenuBtn";
+    btn.type = "button";
+    btn.textContent = "☰";
+    btn.setAttribute("aria-label", "Menu");
+    btn.onclick = () => menu.classList.toggle("open");
+
+    ["📅 Exam Date & Hours", "📚 Topics", "🗓️ My Timetable", "🤖 AI Time Split"].forEach((label, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = "💪 Motivation";
-      b.onclick = (e) => { menu.classList.remove("open"); boost(e); };
+      b.textContent = label;
+      b.onclick = () => { window.goToStep(i + 1); menu.classList.remove("open"); };
       menu.appendChild(b);
-    }
-    window.openGojoBoost = (e) => {
-      if (app.style.display !== "block") { if (boost) boost(e); return; }
-      menu.classList.toggle("open");
-    };
-  }
-  function update() {
-    const inside = app.style.display === "block";
-    const card = document.querySelector(".step-card.active");
-    document.body.dataset.scene = inside && card ? card.id.replace("step", "") : "login";
-    btn.style.display = inside ? "" : "none";
-    if (!inside) menu.classList.remove("open");
-  }
-  const watch = new MutationObserver(update);
-  watch.observe(app, { attributes: true });
-  document.querySelectorAll(".step-card").forEach((c) => watch.observe(c, { attributes: true, attributeFilter: ["class"] }));
-  update();
+    });
+    document.body.append(menu, btn);
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const intro = document.createElement("div");
-  intro.id = "scIntro";
-  intro.innerHTML = '<div id="scCal"><div class="top"></div><div class="day">1</div></div><div>' +
-    [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.12 + 's">' + c + "</span>").join("") +
-    '</div><div class="pct">0%</div><div class="bar"><i></i></div>';
-  document.body.appendChild(intro);
-  intro.querySelector(".top").textContent = new Date().toLocaleDateString("en-IN", { month: "long" }).toUpperCase();
-  const day = intro.querySelector(".day"), pct = intro.querySelector(".pct"), t0 = Date.now();
-  let shown = 0;
-  const tick = setInterval(() => {
-    const v = Math.min(100, Math.round((Date.now() - t0) / 55));
-    pct.textContent = v + "%";
-    intro.querySelector(".bar i").style.width = v + "%";
-    const d = Math.max(1, Math.round(v * 0.31));
-    if (d !== shown) {
-      shown = d;
-      day.textContent = d;
-      day.animate([{ transform: "rotateX(-90deg)", opacity: 0.2 }, { transform: "none", opacity: 1 }], 90);
+    // Gojo logo par click karne se menu khule
+    const buddy = document.querySelector(".study-buddy");
+    if (buddy) {
+      btn.remove();
+      menu.style.cssText = "left:auto;right:16px;bottom:112px";
+      const boost = window.openGojoBoost;
+      if (boost) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "💪 Motivation";
+        b.onclick = (e) => { menu.classList.remove("open"); boost(e); };
+        menu.appendChild(b);
+      }
+      window.openGojoBoost = (e) => {
+        if (!app || app.style.display !== "block") { if (boost) boost(e); return; }
+        menu.classList.toggle("open");
+      };
     }
-    if (v === 100) {
-      clearInterval(tick);
-      day.textContent = "✅";
-      setTimeout(() => intro.classList.add("open"), 500);
-      setTimeout(() => intro.remove(), 1500);
-    }
-  }, 50);
-})();
-</script>
 
+    function update() {
+      const inside = app && app.style.display === "block";
+      const card = document.querySelector(".step-card.active");
+      document.body.dataset.scene = inside && card ? card.id.replace("step", "") : "login";
+      btn.style.display = inside ? "" : "none";
+      if (!inside) menu.classList.remove("open");
+    }
+
+    if (app) {
+      const watch = new MutationObserver(update);
+      watch.observe(app, { attributes: true });
+      document.querySelectorAll(".step-card").forEach((c) => watch.observe(c, { attributes: true, attributeFilter: ["class"] }));
+    }
+    update();
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const intro = document.createElement("div");
+    intro.id = "scIntro";
+    intro.innerHTML =
+      '<div id="scCal"><div class="top"></div><div class="day">1</div></div><div>' +
+      [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.14 + 's">' + c + "</span>").join("") +
+      '</div><div class="pct">0%</div><div class="bar"><i></i></div>';
+    document.body.appendChild(intro);
+    intro.querySelector(".top").textContent = new Date().toLocaleDateString("en-IN", { month: "long" }).toUpperCase();
+
+    const day = intro.querySelector(".day");
+    const pct = intro.querySelector(".pct");
+    const bar = intro.querySelector(".bar i");
+    const t0 = Date.now();
+    const duration = 7600; // ~7.6 sec smooth intro
+    let shown = 0;
+
+    const tick = setInterval(() => {
+      const elapsed = Date.now() - t0;
+      const v = Math.min(100, Math.round((elapsed / duration) * 100));
+      pct.textContent = v + "%";
+      bar.style.width = v + "%";
+
+      // 1 se 31 tak calendar day steps
+      const d = Math.min(31, Math.max(1, Math.floor((elapsed / duration) * 31) + 1));
+      if (d !== shown && elapsed < duration) {
+        shown = d;
+        day.textContent = d;
+        day.animate([{ transform: "rotateX(-90deg)", opacity: 0.25 }, { transform: "none", opacity: 1 }], 140);
+      }
+
+      if (elapsed >= duration) {
+        clearInterval(tick);
+        day.textContent = "31";
+        pct.textContent = "100%";
+        bar.style.width = "100%";
+        setTimeout(() => { day.textContent = "✅"; }, 350);
+        setTimeout(() => intro.classList.add("open"), 900);
+        setTimeout(() => intro.remove(), 1900);
+      }
+    }, 80);
+  })();
+  </script>
 </body>
 </html>
