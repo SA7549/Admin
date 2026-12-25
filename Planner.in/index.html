@@ -6,17 +6,17 @@
   <title>Pro Smart Study Planner | @SHIVANAND ARYAN</title>
   <style>
     :root {
-      --bg: #050a14;
-      --panel: rgba(11, 20, 40, 0.86);
-      --panel-2: rgba(18, 32, 62, 0.88);
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #0b0820;
+      --panel: rgba(18, 15, 42, 0.80);
+      --panel-2: rgba(28, 22, 62, 0.84);
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
       --accent: #38bdf8;
-      --accent-2: #818cf8;
+      --accent-2: #f472b6;
       --done: #34d399;
       --miss: #f87171;
       --warn: #fbbf24;
-      --border: rgba(148, 163, 184, 0.24);
+      --border: rgba(255, 198, 217, 0.28);
     }
 
     * {
@@ -33,104 +33,151 @@
     body {
       margin: 0;
       padding: clamp(12px, 3vw, 24px);
-      background: #040812;
+      background: #0d0824;
       color: var(--ink);
       min-height: 100dvh;
       position: relative;
     }
 
-    /* ===== NAYA ANIMATED BACKGROUND: CYBER AURORA + 3D GRID ===== */
-    .cyber-bg {
+    /* ===== NAYA ANIME CHARACTER & TWILIGHT SKY BACKGROUND ===== */
+    .anime-scene-bg {
       position: fixed;
       inset: 0;
       z-index: -1;
       overflow: hidden;
       pointer-events: none;
-      background: linear-gradient(160deg, #030712 0%, #091326 48%, #0d0f2a 100%);
+      background: linear-gradient(180deg,
+        #0b102e 0%,
+        #22184c 26%,
+        #592569 52%,
+        #b84473 72%,
+        #f28479 88%,
+        #ffd096 100%
+      );
     }
 
-    .aurora-wave {
+    .anime-moon {
       position: absolute;
-      width: 140vw;
-      height: 140vw;
-      max-width: 1200px;
-      max-height: 1200px;
-      border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%;
-      filter: blur(70px);
-      opacity: 0.3;
-      mix-blend-mode: screen;
-      animation: auroraFloat 18s ease-in-out infinite alternate;
+      top: 10%;
+      left: 14%;
+      width: clamp(78px, 13vw, 135px);
+      height: clamp(78px, 13vw, 135px);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffdf0 0%, #fde68a 42%, rgba(253, 230, 138, 0.18) 70%, transparent 100%);
+      box-shadow: 0 0 60px rgba(253, 230, 138, 0.45);
+      animation: moonGlow 6s ease-in-out infinite alternate;
     }
-    .aurora-1 {
-      top: -35%;
-      left: -25%;
-      background: conic-gradient(from 90deg, #0ea5e9, #6366f1, #06b6d4, #0ea5e9);
-      animation-duration: 16s;
-    }
-    .aurora-2 {
-      bottom: -40%;
-      right: -25%;
-      background: conic-gradient(from 220deg, #10b981, #3b82f6, #8b5cf6, #10b981);
-      animation-duration: 21s;
-      animation-direction: alternate-reverse;
-    }
-    .aurora-3 {
-      top: 25%;
-      left: 30%;
-      width: 80vw;
-      height: 80vw;
-      background: radial-gradient(circle, rgba(236, 72, 153, 0.38), rgba(99, 102, 241, 0.16) 55%, transparent 72%);
-      animation: auroraPulse 11s ease-in-out infinite alternate;
+    @keyframes moonGlow {
+      from { transform: scale(1); opacity: 0.9; }
+      to { transform: scale(1.06); opacity: 1; }
     }
 
-    @keyframes auroraFloat {
-      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
-      100% { transform: translate(8vw, 6vh) rotate(24deg) scale(1.12); }
-    }
-    @keyframes auroraPulse {
-      0% { transform: scale(0.9) translate(-4vw, -3vh); opacity: 0.2; }
-      100% { transform: scale(1.18) translate(5vw, 4vh); opacity: 0.36; }
-    }
-
-    .cyber-grid-wrap {
+    .anime-cloud {
       position: absolute;
-      inset: 0;
-      perspective: 520px;
-      overflow: hidden;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 235, 228, 0.55), rgba(244, 114, 182, 0.18));
+      filter: blur(1px);
+      animation: cloudMove linear infinite;
     }
-    .cyber-grid {
-      position: absolute;
-      left: -50%;
-      bottom: -22%;
-      width: 200%;
-      height: 75%;
-      background-image:
-        linear-gradient(to right, rgba(56, 189, 248, 0.16) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(129, 140, 248, 0.16) 1px, transparent 1px);
-      background-size: 56px 56px;
-      transform: rotateX(68deg);
-      transform-origin: center bottom;
-      animation: gridMove 8s linear infinite;
-      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 10%, transparent 90%);
-      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 10%, transparent 90%);
-    }
-    @keyframes gridMove {
-      from { background-position: 0 0; }
-      to { background-position: 0 56px; }
-    }
-
-    .energy-ring {
+    .anime-cloud::before,
+    .anime-cloud::after {
+      content: "";
       position: absolute;
       border-radius: 50%;
-      border: 1.5px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.12), inset 0 0 18px rgba(129, 140, 248, 0.1);
-      animation: ringDrift linear infinite;
+      background: rgba(255, 232, 225, 0.48);
     }
-    @keyframes ringDrift {
-      0% { transform: translateY(110vh) scale(0.7) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.65; }
-      85% { opacity: 0.5; }
-      100% { transform: translateY(-20vh) scale(1.15) rotate(180deg); opacity: 0; }
+    .anime-cloud::before { width: 54px; height: 54px; top: -24px; left: 16%; }
+    .anime-cloud::after { width: 38px; height: 38px; top: -15px; right: 18%; }
+    .ac-1 { width: 180px; top: 18%; left: -220px; animation-duration: 42s; }
+    .ac-2 { width: 230px; top: 34%; left: -260px; animation-duration: 58s; animation-delay: -20s; opacity: 0.7; }
+    @keyframes cloudMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 320px)); }
+    }
+
+    .anime-shooting-star {
+      position: absolute;
+      top: 12%;
+      left: -120px;
+      width: 110px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #fff, #fde68a);
+      transform: rotate(22deg);
+      opacity: 0;
+      animation: shootAcross 9s ease-in infinite;
+    }
+    @keyframes shootAcross {
+      0%, 72% { transform: translate(0, 0) rotate(22deg); opacity: 0; }
+      76% { opacity: 1; }
+      88%, 100% { transform: translate(115vw, 42vh) rotate(22deg); opacity: 0; }
+    }
+
+    .anime-hill-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 36vh;
+      min-height: 210px;
+    }
+
+    /* Animated Anime Character Silhouette (Right Side) */
+    .anime-character {
+      position: absolute;
+      right: clamp(4px, 4vw, 48px);
+      bottom: 0;
+      width: clamp(190px, 28vw, 310px);
+      height: auto;
+      z-index: 0;
+      filter: drop-shadow(0 0 22px rgba(244, 114, 182, 0.35));
+      animation: charBreathe 4.5s ease-in-out infinite;
+    }
+    @keyframes charBreathe {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .scarf-wave {
+      transform-origin: 128px 168px;
+      animation: scarfFlutter 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes scarfFlutter {
+      0% { transform: rotate(-4deg) skewX(-2deg); }
+      100% { transform: rotate(7deg) skewX(6deg); }
+    }
+    .hair-wave {
+      transform-origin: 145px 115px;
+      animation: hairFlutter 3.4s ease-in-out infinite alternate;
+    }
+    @keyframes hairFlutter {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-4deg); }
+    }
+    .eye-glow {
+      animation: eyeBlink 5s infinite;
+    }
+    @keyframes eyeBlink {
+      0%, 92%, 100% { opacity: 0.95; }
+      95% { opacity: 0.15; }
+    }
+
+    /* Floating Golden Fireflies */
+    .firefly {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 14px 4px rgba(254, 240, 138, 0.75);
+      opacity: 0;
+      animation: flyFloat linear infinite;
+    }
+    @keyframes flyFloat {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+      25% { opacity: 0.9; }
+      50% { transform: translate(28px, -48px) scale(1.1); opacity: 0.7; }
+      75% { opacity: 0.95; }
+      100% { transform: translate(-18px, -110px) scale(0.4); opacity: 0; }
     }
 
     /* ===== CIRCLE REVEAL OVERLAY ===== */
@@ -138,7 +185,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: linear-gradient(160deg, #060d20 0%, #0e1c3f 50%, #1d1b4b 100%);
+      background: linear-gradient(160deg, #0b102e 0%, #3b1d5e 52%, #9d2f6a 100%);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -164,28 +211,29 @@
       max-width: 520px;
       padding: 28px 18px;
       border-radius: 26px;
-      background: rgba(6, 12, 30, 0.82);
-      border: 1.5px solid rgba(56, 189, 248, 0.48);
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.18);
+      background: rgba(16, 12, 38, 0.78);
+      border: 1.5px solid rgba(255, 198, 217, 0.55);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 36px rgba(244, 114, 182, 0.25);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
     .curtain-overlay.open .curtain-center { opacity: 0; transform: scale(0.85); }
     .curtain-center h1 { margin: 12px 0 10px; font-size: clamp(1.8rem, 4vw, 2.3rem); text-shadow: 0 2px 10px #000; }
-    .curtain-center p { margin: 0 0 24px; font-size: 1rem; color: #e2e8f0; line-height: 1.5; }
+    .curtain-center p { margin: 0 0 24px; font-size: 1rem; color: #f1f5f9; line-height: 1.5; }
     .curtain-btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061021;
+      background: linear-gradient(135deg, #fde047, #f472b6, #38bdf8);
+      background-size: 200% auto;
+      color: #160c30;
       border: none;
       padding: 13px 34px;
       font-size: 1rem;
       font-weight: 800;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 28px rgba(244, 114, 182, 0.4);
       transition: transform 0.2s, box-shadow 0.2s;
-      animation: puIn 0.8s 0.4s both, puPulse 1.8s 1.2s infinite;
+      animation: puIn 0.8s 0.4s both, puPulse 1.8s 1.2s infinite, puFlow 4s linear infinite;
     }
     .curtain-btn:hover { transform: translateY(-2px) scale(1.03); }
 
@@ -198,19 +246,19 @@
       border: 1.5px solid var(--border);
       border-radius: 18px;
       padding: clamp(16px, 3vw, 24px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 20px 50px rgba(10, 6, 28, 0.52);
       margin-bottom: 16px;
-      animation: puHueBox 6s linear infinite;
+      animation: puHueBox 7s linear infinite;
     }
     .chip {
       display: inline-block;
       padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
+      background: rgba(244, 114, 182, 0.16);
+      color: #ffd6e7;
       font-size: 12px;
       font-weight: 700;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(255, 198, 217, 0.35);
     }
     .google-btn {
       width: 100%;
@@ -230,34 +278,34 @@
       cursor: pointer;
     }
     header {
-      background: linear-gradient(135deg, rgba(11, 20, 40, 0.9), rgba(22, 34, 70, 0.9));
+      background: linear-gradient(135deg, rgba(18, 15, 42, 0.84), rgba(45, 22, 72, 0.82));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(124, 58, 237, 0.55);
+      border: 1.5px solid rgba(255, 182, 193, 0.45);
       padding: 20px 22px;
       border-radius: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 18px 40px rgba(10, 6, 28, 0.45);
       margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      animation: puIn 0.6s both, puHueBox 6s linear infinite;
+      animation: puIn 0.6s both, puHueBox 7s linear infinite;
     }
     header h1 { margin: 6px 0 2px; font-size: clamp(1.25rem, 3vw, 1.6rem); }
     .stats { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
     .progress-bar {
       width: 100%;
       height: 10px;
-      background: rgba(148, 163, 184, 0.2);
+      background: rgba(255, 255, 255, 0.16);
       border-radius: 99px;
       overflow: hidden;
       margin-top: 6px;
     }
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24, #38bdf8);
+      background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8, #fde047);
       background-size: 200% auto;
       width: 0%;
       transition: width 0.35s ease;
@@ -286,23 +334,23 @@
     }
     .step-tab:hover { transform: translateY(-2px); }
     .step-tab.active {
-      border-color: var(--accent);
-      background: linear-gradient(90deg, #0284c7, #7c3aed, #db2777, #0284c7);
+      border-color: #ffd6e7;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6, #38bdf8, #ec4899);
       background-size: 250% auto;
       color: #fff;
-      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.4);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.38);
       animation: puFlow 3.5s linear infinite;
     }
 
     .step-card { display: none; }
     .step-card.active {
       display: block;
-      animation: puSide 0.5s both, puHueBox 6s linear infinite;
+      animation: puSide 0.5s both, puHueBox 7s linear infinite;
     }
     h2 {
       margin: 0 0 6px;
       font-size: 1.15rem;
-      background: linear-gradient(90deg, #38bdf8, #f472b6, #fbbf24, #38bdf8);
+      background: linear-gradient(90deg, #fde047, #ff8fab, #7dd3fc, #fde047);
       background-size: 250% auto;
       -webkit-background-clip: text;
       background-clip: text;
@@ -324,9 +372,9 @@
       border-radius: 12px;
       text-align: center;
       transition: transform 0.2s, box-shadow 0.2s;
-      animation: puHueBox 5s linear infinite;
+      animation: puHueBox 6s linear infinite;
     }
-    .day-box:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(56, 189, 248, 0.22); }
+    .day-box:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(244, 114, 182, 0.22); }
     .day-box label::before { content: "⏳ "; }
     .topic-form {
       display: grid;
@@ -339,7 +387,7 @@
     }
     label {
       font-size: 0.76rem;
-      color: var(--muted);
+      color: #ffd6e7;
       display: block;
       margin-bottom: 5px;
       font-weight: 700;
@@ -355,14 +403,14 @@
       outline: none;
     }
     input:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+      border-color: #ff8fab;
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.28);
     }
     button {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061021;
+      background: linear-gradient(135deg, #fde047, #f472b6);
+      color: #1a0f33;
       border: none;
       padding: 10px 15px;
       border-radius: 10px;
@@ -376,9 +424,9 @@
     .btn-done { background: var(--done); color: #052e16; padding: 6px 12px; font-size: 0.8rem; }
     .btn-miss { background: var(--miss); color: #450a0a; padding: 6px 12px; font-size: 0.8rem; }
     .btn-del { background: #334155; color: var(--ink); padding: 5px 10px; font-size: 0.76rem; }
-    .btn-secondary { background: #1e293b; color: var(--ink); border: 1px solid var(--border); }
-    .btn-print { background: #0ea5e9; color: #061021; }
-    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-secondary { background: #261b47; color: var(--ink); border: 1px solid var(--border); }
+    .btn-print { background: #38bdf8; color: #061021; }
+    .btn-outline { background: transparent; color: #ffd6e7; border: 1px solid #ff8fab; }
     .nav-row {
       margin-top: 20px;
       display: flex;
@@ -414,11 +462,11 @@
     .badge.Weak { background: rgba(248, 113, 113, 0.2); color: var(--miss); }
     .badge.Medium { background: rgba(251, 191, 36, 0.2); color: var(--warn); }
     .badge.Strong { background: rgba(52, 211, 153, 0.2); color: var(--done); }
-    .badge.Day { background: rgba(129, 140, 248, 0.22); color: #c7d2fe; }
+    .badge.Day { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
 
     .day-group {
-      border-left: 4px solid var(--accent);
-      background: rgba(18, 32, 62, 0.65);
+      border-left: 4px solid #f472b6;
+      background: rgba(28, 22, 62, 0.65);
       padding: 12px 14px;
       border-radius: 0 12px 12px 0;
       margin-bottom: 14px;
@@ -447,14 +495,14 @@
       flex-wrap: wrap;
       transition: transform 0.2s, box-shadow 0.2s;
     }
-    .task-item:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(56, 189, 248, 0.18); }
+    .task-item:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(244, 114, 182, 0.2); }
     .task-item.completed {
       opacity: 0.6;
       text-decoration: line-through;
       border-color: rgba(52, 211, 153, 0.45);
     }
     .task-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-    .task-link { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.8rem; }
+    .task-link { color: #7dd3fc; text-decoration: none; font-weight: 700; font-size: 0.8rem; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 0.92rem; }
     .empty::before { content: "🗓️"; display: block; font-size: 42px; margin-bottom: 6px; animation: puFloat 2.5s ease-in-out infinite; }
@@ -463,7 +511,7 @@
     #authCard {
       max-width: 520px !important;
       padding: 40px 22px;
-      animation: puFlip 0.9s cubic-bezier(.2, 1.3, .4, 1) both, puHueBox 6s linear infinite;
+      animation: puFlip 0.9s cubic-bezier(.2, 1.3, .4, 1) both, puHueBox 7s linear infinite;
     }
     #authCard::before {
       content: "🎓";
@@ -482,29 +530,29 @@
       border-radius: 20px;
       padding: 20px;
       margin-bottom: 16px;
-      background: linear-gradient(120deg, #4f46e5, #0ea5e9, #7c3aed, #4f46e5);
+      background: linear-gradient(120deg, #8b5cf6, #ec4899, #f59e0b, #8b5cf6);
       background-size: 300% auto;
       animation: puFlow 6s linear infinite;
-      box-shadow: 0 12px 30px rgba(14, 165, 233, 0.25);
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.25);
     }
     .pu-hero big { display: block; font-size: 60px; font-weight: 900; line-height: 1.05; }
     .pu-hero div { font-weight: 800; }
     .pu-hero .pu-quick { justify-content: center; margin: 14px 0 0; }
-    .pu-hero .pu-quick button { background: #fff; color: #1e1b4b; }
+    .pu-hero .pu-quick button { background: #fff; color: #3b0764; }
     #examDate { min-height: 52px; font-size: 17px; color-scheme: dark; }
     .pu-step { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
     .pu-step button { flex: 1; font-size: 18px; padding: 6px; }
     .pu-pop { position: fixed; z-index: 10000; width: 9px; height: 9px; pointer-events: none; border-radius: 2px; }
     .pu-ripple { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); pointer-events: none; }
-    .pu-modal { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; padding: 16px; background: rgba(2, 6, 23, 0.8); }
+    .pu-modal { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; padding: 16px; background: rgba(11, 8, 32, 0.82); }
     .pu-box {
       width: min(440px, 100%);
       padding: 32px 22px;
       text-align: center;
       border-radius: 26px;
-      background: linear-gradient(150deg, #1e1b4b, #0c4a6e);
-      border: 2.5px solid #38bdf8;
-      box-shadow: 0 0 46px rgba(56, 189, 248, 0.4);
+      background: linear-gradient(150deg, #2e1065, #701a75);
+      border: 2.5px solid #ffd6e7;
+      box-shadow: 0 0 46px rgba(244, 114, 182, 0.45);
       animation: puBoing 0.55s cubic-bezier(.2, 1.6, .4, 1);
     }
     .pu-box b { display: block; font-size: 74px; animation: puFloat 1.5s ease-in-out infinite; }
@@ -523,32 +571,32 @@
       gap: 8px;
       padding: 10px 26px;
       border-radius: 999px;
-      background: rgba(11, 20, 40, 0.9);
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+      background: rgba(18, 15, 42, 0.88);
+      border: 1.5px solid rgba(255, 182, 193, 0.65);
+      box-shadow: 0 0 22px rgba(244, 114, 182, 0.25);
       font-size: 0.78rem;
       font-weight: 900;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #f97316;
+      color: #fde047;
       text-decoration: none;
-      animation: puHueBox 3.5s linear infinite;
+      animation: puHueBox 4s linear infinite;
     }
-    .creator-pill span { color: var(--accent); }
+    .creator-pill span { color: #ff8fab; }
 
     @keyframes puFlow { to { background-position: 250% center; } }
     @keyframes puIn { from { opacity: 0; transform: translateY(24px); } }
     @keyframes puSide { from { opacity: 0; transform: translateX(40px); } }
     @keyframes puFlip { from { opacity: 0; transform: perspective(900px) rotateY(50deg); } }
-    @keyframes puPulse { 50% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0.18); } }
+    @keyframes puPulse { 50% { box-shadow: 0 0 0 12px rgba(244, 114, 182, 0.18); } }
     @keyframes puFloat { 50% { transform: translateY(-14px) rotate(6deg); } }
     @keyframes puDrop { from { opacity: 0; transform: translateY(-34px) rotate(-18deg); } }
-    @keyframes puColor { 0%, 100% { color: #7dd3fc; } 33% { color: #f9a8d4; } 66% { color: #fde047; } }
-    @keyframes puHueBox { 0%, 100% { border-color: rgba(56, 189, 248, 0.65); } 33% { border-color: rgba(168, 85, 247, 0.65); } 66% { border-color: rgba(52, 211, 153, 0.65); } }
+    @keyframes puColor { 0%, 100% { color: #ffd6e7; } 33% { color: #fde047; } 66% { color: #7dd3fc; } }
+    @keyframes puHueBox { 0%, 100% { border-color: rgba(255, 182, 193, 0.55); } 33% { border-color: rgba(192, 132, 252, 0.55); } 66% { border-color: rgba(253, 224, 71, 0.55); } }
     @keyframes puBoing { from { scale: 0.35; opacity: 0; } }
 
     @media print {
-      .no-print, .curtain-overlay, .stepper, #authCard, .creator-wrap, .cyber-bg { display: none !important; }
+      .no-print, .curtain-overlay, .stepper, #authCard, .creator-wrap, .anime-scene-bg { display: none !important; }
       .step-card { display: block !important; box-shadow: none; border: 1px solid #cbd5e1; }
       body { background: #fff; color: #000; padding: 0; }
       .card, .task-item, .day-group { background: #fff !important; color: #000 !important; box-shadow: none; }
@@ -556,19 +604,60 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .cyber-grid, .energy-ring { display: none; }
+      .firefly, .anime-cloud, .anime-shooting-star { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- ===== NAYA ANIMATED BACKGROUND ===== -->
-  <div class="cyber-bg" aria-hidden="true" id="cyberBg">
-    <div class="aurora-wave aurora-1"></div>
-    <div class="aurora-wave aurora-2"></div>
-    <div class="aurora-wave aurora-3"></div>
-    <div class="cyber-grid-wrap">
-      <div class="cyber-grid"></div>
-    </div>
+  <!-- ===== NAYA ANIME CHARACTER & TWILIGHT SKY BACKGROUND ===== -->
+  <div class="anime-scene-bg" aria-hidden="true" id="animeSceneBg">
+    <div class="anime-moon"></div>
+    <div class="anime-cloud ac-1"></div>
+    <div class="anime-cloud ac-2"></div>
+    <div class="anime-shooting-star"></div>
+
+    <!-- Layered Anime Hills -->
+    <svg class="anime-hill-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#4c1d57" fill-opacity="0.6" d="M0,180L140,145C280,115,480,175,720,150C960,125,1180,95,1440,165L1440,320L0,320Z"></path>
+      <path fill="#2a1040" fill-opacity="0.86" d="M0,225L180,200C380,175,620,240,900,210C1140,185,1300,195,1440,220L1440,320L0,320Z"></path>
+      <path fill="#120926" d="M0,268L220,250C480,232,760,280,1080,252C1260,236,1360,245,1440,255L1440,320L0,320Z"></path>
+    </svg>
+
+    <!-- Animated Anime Student Character Silhouette -->
+    <svg class="anime-character" viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Fluttering Anime Scarf -->
+      <path class="scarf-wave" d="M128 166 C92 170, 56 156, 26 174 C12 182, 4 198, 22 200 C54 202, 86 184, 124 182 Z" fill="url(#scarfGrad)" />
+      <path class="scarf-wave" d="M126 172 C88 186, 54 198, 34 224 C46 226, 62 216, 78 202 C98 186, 114 184, 130 180 Z" fill="#ec4899" opacity="0.85" />
+      <defs>
+        <linearGradient id="scarfGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#f472b6" />
+          <stop offset="100%" stop-color="#fde047" />
+        </linearGradient>
+        <linearGradient id="coatGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e153f" />
+          <stop offset="100%" stop-color="#0b071d" />
+        </linearGradient>
+      </defs>
+      <!-- Body / Coat -->
+      <path d="M108 172 C108 172, 140 162, 178 172 L202 340 L84 340 Z" fill="url(#coatGrad)" />
+      <!-- Neck -->
+      <rect x="132" y="148" width="22" height="24" rx="8" fill="#1e153f" />
+      <!-- Scarf Collar -->
+      <path d="M118 162 Q144 156 170 164 Q168 182 144 184 Q118 182 118 162 Z" fill="#f472b6" />
+      <!-- Head -->
+      <ellipse cx="144" cy="118" rx="33" ry="37" fill="#191136" />
+      <!-- Glowing Rim Outline (Anime Sunset Backlight) -->
+      <path d="M112 114 C112 88, 138 76, 162 88" stroke="#ffd6e7" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+      <!-- Animated Anime Hair -->
+      <g class="hair-wave">
+        <path d="M110 118 C100 92, 118 68, 148 70 C178 72, 188 98, 180 124 C174 104, 160 94, 142 96 C128 98, 118 106, 110 118 Z" fill="#120b2a" />
+        <path d="M112 108 L94 128 L114 122 Z" fill="#120b2a" />
+        <path d="M126 78 L112 60 L136 72 Z" fill="#120b2a" />
+        <path d="M148 72 L156 54 L164 74 Z" fill="#120b2a" />
+      </g>
+      <!-- Subtle Glowing Anime Eye (Looking Toward Horizon) -->
+      <ellipse class="eye-glow" cx="129" cy="120" rx="5" ry="3" fill="#7dd3fc" />
+    </svg>
   </div>
 
   <!-- ===== CIRCLE REVEAL OVERLAY ===== -->
@@ -1141,22 +1230,21 @@
     }
   </script>
 
-  <!-- ===== UI ENHANCEMENTS & NAYE ENERGY RINGS ===== -->
+  <!-- ===== UI ENHANCEMENTS & FIREFLIES ===== -->
   <script>
   (function () {
-    const cyberBg = document.getElementById("cyberBg");
-    for (let i = 0; i < 9; i++) {
-      const ring = document.createElement("span");
-      ring.className = "energy-ring";
-      const size = 34 + Math.random() * 88;
-      ring.style.width = size + "px";
-      ring.style.height = size + "px";
-      ring.style.left = Math.random() * 94 + "%";
-      ring.style.animationDuration = 12 + Math.random() * 14 + "s";
-      ring.style.animationDelay = -Math.random() * 18 + "s";
-      if (i % 3 === 1) ring.style.borderColor = "rgba(168, 85, 247, 0.28)";
-      if (i % 3 === 2) ring.style.borderColor = "rgba(52, 211, 153, 0.24)";
-      cyberBg.appendChild(ring);
+    const sceneBg = document.getElementById("animeSceneBg");
+    for (let i = 0; i < 16; i++) {
+      const f = document.createElement("span");
+      f.className = "firefly";
+      f.style.left = (8 + Math.random() * 86) + "%";
+      f.style.top = (35 + Math.random() * 58) + "%";
+      const sz = 4 + Math.random() * 4;
+      f.style.width = sz + "px";
+      f.style.height = sz + "px";
+      f.style.animationDuration = (4 + Math.random() * 5) + "s";
+      f.style.animationDelay = (-Math.random() * 8) + "s";
+      sceneBg.appendChild(f);
     }
 
     const curtain = document.getElementById("curtain");
@@ -1200,7 +1288,7 @@
         p.className = "pu-pop";
         p.style.left = e.clientX + "px";
         p.style.top = e.clientY + "px";
-        p.style.background = ["#38bdf8", "#34d399", "#fbbf24", "#f472b6"][n % 4];
+        p.style.background = ["#fde047", "#34d399", "#f472b6", "#38bdf8"][n % 4];
         document.body.appendChild(p);
         p.animate(
           [
