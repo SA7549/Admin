@@ -558,16 +558,6 @@
       font-size: 0.95rem;
       color: #fde047;
     }
-    .split-note {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
     .subj-bar-row { margin-bottom: 9px; }
     .subj-bar-top {
       display: flex;
@@ -686,17 +676,33 @@
     @keyframes puHueBox { 0%, 100% { border-color: rgba(255, 182, 193, 0.55); } 33% { border-color: rgba(192, 132, 252, 0.55); } 66% { border-color: rgba(253, 224, 71, 0.55); } }
     @keyframes puBoing { from { scale: 0.35; opacity: 0; } }
 
+    @page {
+      margin: 0;
+      size: auto;
+    }
+
     @media print {
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
       }
-      body { background: #03020c !important; color: #f8fafc !important; padding: 12px !important; }
+      html, body {
+        margin: 0 !important;
+        padding: 16px !important;
+        background: #03020c !important;
+        color: #f8fafc !important;
+        border: none !important;
+      }
       .anime-scene-bg, .study-buddy.gojo-buddy { display: block !important; position: fixed !important; opacity: 1 !important; }
       #proBgCanvas, .cursor-glow, .curtain-overlay, .stepper, #authCard, .no-print { display: none !important; }
       .step-card { display: block !important; page-break-inside: avoid; }
-      .card, .task-item, .day-group, .split-day-card { background: rgba(18, 14, 48, 0.92) !important; color: #f8fafc !important; border: 1px solid rgba(196, 181, 253, 0.45) !important; box-shadow: none !important; }
+      .card, .task-item, .day-group, .split-day-card {
+        background: rgba(18, 14, 48, 0.94) !important;
+        color: #f8fafc !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -988,7 +994,6 @@
       }
     };
 
-    // AI Priority weights: Weak gets more time, Medium balanced, Strong gets less time
     const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
     const PRIORITY_LABEL = { Weak: "Weak", Medium: "Medium", Strong: "Strong" };
     const PRIORITY_WEIGHT = { Weak: 1.6, Medium: 1.0, Strong: 0.6 };
@@ -1187,12 +1192,10 @@
       }
     };
 
-    // ===== CARD 4: AI PRIORITY-BASED TIME MANAGEMENT + AUTO-SHIFT =====
     function renderCard4() {
       const box = document.getElementById("splitContainer");
       const pendingTasks = state.schedule.filter((t) => !t.done);
 
-      // Build subject priority profile across added/scheduled topics
       const subjProfile = {};
       const source = pendingTasks.length ? pendingTasks : state.topics;
       source.forEach((t) => {
@@ -1209,7 +1212,6 @@
       const subjects = Object.keys(subjProfile).sort(naturalCompareTitles);
       const totalWeight = subjects.reduce((sum, s) => sum + subjProfile[s].weight, 0) || 1;
 
-      // Track carryover hours per subject as days progress (Sunday -> Saturday)
       const carryoverPool = {};
       subjects.forEach((s) => { carryoverPool[s] = 0; });
 
@@ -1220,13 +1222,10 @@
         }
 
         if (!subjects.length) {
-          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>${cap} hrs</span></div><div class="split-note">Add topics in Card 2 for AI priority split.</div></div>`;
+          return `<div class="split-day-card"><div class="split-day-head"><span>${dayName}</span><span>${cap} hrs</span></div></div>`;
         }
 
         const dayScheduled = pendingTasks.filter((t) => getDayIndex(t.date) === idx);
-        const dayScheduledHrs = dayScheduled.reduce((sum, t) => sum + (parseFloat(t.hours) || 0), 0);
-
-        let shiftedOutTotal = 0;
         const rows = subjects.map((subj) => {
           const share = subjProfile[subj].weight / totalWeight;
           const aiBudgetHrs = cap * share;
@@ -1238,35 +1237,24 @@
           const todayStudyHrs = availableDemand > 0 ? Math.min(aiBudgetHrs, availableDemand) : aiBudgetHrs;
           const nextShift = Math.max(0, availableDemand - todayStudyHrs);
           carryoverPool[subj] = nextShift;
-          shiftedOutTotal += nextShift;
 
           const pct = Math.round(share * 100);
-          const prio = subjProfile[subj].priority;
           const shiftNote = nextShift > 0.01 ? ` · Shift ${formatHoursMins(nextShift)}` : "";
 
           return `
             <div class="subj-bar-row">
               <div class="subj-bar-top">
-                <span>${subj} <span class="badge ${prio}">${prio}</span></span>
+                <span>${subj}</span>
                 <span>${formatHoursMins(todayStudyHrs)} (${pct}%)${shiftNote}</span>
               </div>
               <div class="subj-bar-track"><div class="subj-bar-fill" style="width:${Math.max(5, pct)}%"></div></div>
             </div>`;
         }).join("");
 
-        const slotStatus = dayScheduledHrs > 0
-          ? `Slot ${formatHoursMins(dayScheduledHrs)} / ${cap} hrs`
-          : `Open slot ${cap} hrs`;
-
-        const noteHtml = shiftedOutTotal > 0.01
-          ? `<div class="split-note">AI auto-shifted ${formatHoursMins(shiftedOutTotal)} to the next available day based on Weak/Medium/Strong priority.</div>`
-          : `<div class="split-note">AI split: Weak (1.6x) &gt; Medium (1.0x) &gt; Strong (0.6x) · ${slotStatus}.</div>`;
-
         return `
           <div class="split-day-card">
             <div class="split-day-head"><span>${dayName}</span><span>${cap} hrs</span></div>
             ${rows}
-            ${noteHtml}
           </div>`;
       }).join("");
     }
