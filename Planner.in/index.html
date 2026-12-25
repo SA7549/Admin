@@ -6,9 +6,9 @@
   <title>Pro Smart Study Planner | @SHIVANAND ARYAN</title>
   <style>
     :root {
-      --bg: #07051a;
-      --panel: rgba(16, 13, 40, 0.78);
-      --panel-2: rgba(26, 20, 62, 0.86);
+      --bg: #03020c;
+      --panel: rgba(14, 11, 36, 0.72);
+      --panel-2: rgba(24, 18, 58, 0.80);
       --ink: #f8fafc;
       --muted: #cbd5e1;
       --accent: #38bdf8;
@@ -33,143 +33,151 @@
     body {
       margin: 0;
       padding: clamp(12px, 3vw, 24px);
-      background: #07051a;
+      background: #03020c;
       color: var(--ink);
       min-height: 100dvh;
       position: relative;
     }
 
-    /* ===== FULL ANIMATED AURORA + ANIME SKY BACKGROUND ===== */
+    /* ===== INTERACTIVE ANIMATED BACKGROUND ===== */
     .anime-scene-bg {
       position: fixed;
       inset: 0;
       z-index: -1;
       overflow: hidden;
       pointer-events: none;
-      background: linear-gradient(160deg,
-        #05081f 0%,
-        #181144 28%,
-        #3f185e 54%,
-        #8a2a6b 76%,
-        #c8506e 92%,
-        #f29c79 100%
-      );
-      background-size: 200% 200%;
-      animation: skyShift 18s ease-in-out infinite alternate;
-    }
-    @keyframes skyShift {
-      0% { background-position: 0% 0%; }
-      50% { background-position: 100% 60%; }
-      100% { background-position: 20% 100%; }
+      background: radial-gradient(circle at 50% 10%, #1f1147 0%, #0a0621 48%, #03020c 100%);
     }
 
-    /* Moving Aurora Waves */
-    .aurora {
+    .aurora-band {
       position: absolute;
-      width: 140vw;
-      height: 45vh;
-      left: -20vw;
-      top: 4vh;
+      inset: -25%;
+      background:
+        conic-gradient(from 120deg at 30% 40%, rgba(56, 189, 248, 0.22), transparent 28%, rgba(244, 114, 182, 0.22), transparent 58%, rgba(253, 224, 71, 0.14), transparent 85%),
+        conic-gradient(from 300deg at 75% 65%, rgba(168, 85, 247, 0.24), transparent 35%, rgba(52, 211, 153, 0.16), transparent 70%);
+      filter: blur(85px);
+      animation: auroraSpin 28s linear infinite;
+    }
+    @keyframes auroraSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .cursor-glow {
+      position: absolute;
+      width: 420px;
+      height: 420px;
       border-radius: 50%;
-      filter: blur(55px);
-      opacity: 0.42;
-      animation: auroraDrift 14s ease-in-out infinite alternate;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(244, 114, 182, 0.08) 40%, transparent 70%);
+      filter: blur(20px);
+      opacity: 0;
+      transition: opacity 0.4s ease;
     }
-    .aurora-1 {
-      background: radial-gradient(ellipse at center, #38bdf8 0%, #8b5cf6 45%, transparent 75%);
+
+    #proBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
     }
-    .aurora-2 {
-      top: 18vh;
-      background: radial-gradient(ellipse at center, #f472b6 0%, #fde047 38%, transparent 72%);
-      opacity: 0.28;
-      animation-duration: 19s;
+
+    .cyber-grid {
+      position: absolute;
+      left: -35%;
+      right: -35%;
+      bottom: -20%;
+      height: 56vh;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.24) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(244, 114, 182, 0.20) 1px, transparent 1px);
+      background-size: 52px 52px;
+      transform: perspective(480px) rotateX(68deg);
+      animation: gridScroll 10s linear infinite;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 88%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 88%);
+    }
+    @keyframes gridScroll {
+      from { background-position: 0 0; }
+      to { background-position: 0 52px; }
+    }
+
+    .pro-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.45;
+      mix-blend-mode: screen;
+      animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 44vw; height: 44vw;
+      top: -14vw; left: -12vw;
+      background: radial-gradient(circle, #38bdf8, #6366f1 55%, transparent 75%);
+    }
+    .orb-2 {
+      width: 40vw; height: 40vw;
+      bottom: -12vw; right: -10vw;
+      background: radial-gradient(circle, #f472b6, #a855f7 55%, transparent 75%);
+      animation-duration: 20s;
       animation-direction: alternate-reverse;
     }
-    @keyframes auroraDrift {
-      0% { transform: translate(-6vw, 0) scale(1) rotate(-3deg); }
-      100% { transform: translate(6vw, 3vh) scale(1.12) rotate(4deg); }
+    .orb-3 {
+      width: 28vw; height: 28vw;
+      top: 30vh; left: 38vw;
+      background: radial-gradient(circle, #fde047, #ec4899 55%, transparent 75%);
+      opacity: 0.24;
+      animation-duration: 13s;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(7vw, 5vh) scale(1.15); }
+      100% { transform: translate(-5vw, 8vh) scale(0.92); }
     }
 
-    .anime-moon {
+    .horizon-ring {
       position: absolute;
-      top: 9%;
-      left: 11%;
-      width: clamp(78px, 12vw, 130px);
-      height: clamp(78px, 12vw, 130px);
+      top: 50%;
+      left: 50%;
+      width: min(78vw, 760px);
+      height: min(78vw, 760px);
       border-radius: 50%;
-      background: radial-gradient(circle, #fffdf2 0%, #fde68a 42%, rgba(253, 230, 138, 0.2) 70%, transparent 100%);
-      box-shadow: 0 0 70px rgba(253, 230, 138, 0.52);
-      animation: moonGlow 5s ease-in-out infinite alternate;
+      border: 1.5px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.08), inset 0 0 40px rgba(244, 114, 182, 0.08);
+      transform: translate(-50%, -50%);
+      animation: ringSpin 36s linear infinite;
     }
-    @keyframes moonGlow {
-      from { transform: scale(1); opacity: 0.9; }
-      to { transform: scale(1.07); opacity: 1; }
-    }
-
-    .anime-cloud {
-      position: absolute;
-      height: 24px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 235, 228, 0.45), rgba(244, 114, 182, 0.14));
-      filter: blur(1.5px);
-      animation: cloudMove linear infinite;
-    }
-    .anime-cloud::before, .anime-cloud::after {
+    .horizon-ring::before {
       content: "";
       position: absolute;
+      inset: 30px;
       border-radius: 50%;
-      background: rgba(255, 232, 225, 0.38);
+      border: 1.5px dashed rgba(244, 114, 182, 0.24);
+      animation: ringSpin 24s linear infinite reverse;
     }
-    .anime-cloud::before { width: 52px; height: 52px; top: -24px; left: 16%; }
-    .anime-cloud::after { width: 38px; height: 38px; top: -15px; right: 18%; }
-    .ac-1 { width: 180px; top: 18%; left: -220px; animation-duration: 38s; }
-    .ac-2 { width: 240px; top: 34%; left: -280px; animation-duration: 54s; animation-delay: -18s; opacity: 0.65; }
-    @keyframes cloudMove {
-      from { transform: translateX(0); }
-      to { transform: translateX(calc(100vw + 340px)); }
-    }
-
-    .anime-shooting-star {
+    .horizon-ring::after {
+      content: "";
       position: absolute;
-      top: 12%;
-      left: -140px;
-      width: 120px;
-      height: 2.5px;
-      background: linear-gradient(90deg, transparent, #fff, #fde047);
-      border-radius: 99px;
-      transform: rotate(21deg);
-      opacity: 0;
-      animation: shootAcross 8s ease-in infinite;
+      inset: 72px;
+      border-radius: 50%;
+      border: 1px dotted rgba(253, 224, 71, 0.22);
+      animation: ringSpin 18s linear infinite;
     }
-    .ss-2 {
-      top: 26%;
-      animation-delay: 4s;
-      animation-duration: 10s;
-    }
-    @keyframes shootAcross {
-      0%, 70% { transform: translate(0, 0) rotate(21deg); opacity: 0; }
-      74% { opacity: 1; }
-      88%, 100% { transform: translate(118vw, 44vh) rotate(21deg); opacity: 0; }
+    @keyframes ringSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    .anime-hill-svg {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 36vh;
-      min-height: 210px;
-    }
-
-    /* Animated Anime Student Character (Right Side) */
     .anime-character {
       position: absolute;
       right: clamp(4px, 3.5vw, 42px);
       bottom: 0;
-      width: clamp(190px, 27vw, 310px);
+      width: clamp(185px, 26vw, 300px);
       height: auto;
-      z-index: 0;
-      filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.35));
+      z-index: 1;
+      filter: drop-shadow(0 0 32px rgba(56, 189, 248, 0.45));
       animation: charBreathe 4.2s ease-in-out infinite;
     }
     @keyframes charBreathe {
@@ -200,14 +208,13 @@
       95% { opacity: 0.1; }
     }
 
-    /* Floating Animated Study Buddy Mascot (Bottom-Left) */
     .study-buddy {
       position: fixed;
       left: 14px;
       bottom: 14px;
       z-index: 50;
-      width: 74px;
-      height: 74px;
+      width: 72px;
+      height: 72px;
       cursor: pointer;
       filter: drop-shadow(0 8px 18px rgba(244, 114, 182, 0.45));
       animation: buddyFloat 3s ease-in-out infinite;
@@ -227,31 +234,12 @@
       100% { transform: rotate(22deg); }
     }
 
-    /* Floating Fireflies & Stars */
-    .firefly {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #fef08a;
-      box-shadow: 0 0 14px 4px rgba(254, 240, 138, 0.78);
-      opacity: 0;
-      animation: flyFloat linear infinite;
-    }
-    @keyframes flyFloat {
-      0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
-      25% { opacity: 0.95; }
-      50% { transform: translate(28px, -50px) scale(1.15); opacity: 0.75; }
-      75% { opacity: 0.95; }
-      100% { transform: translate(-18px, -115px) scale(0.4); opacity: 0; }
-    }
-
     /* ===== CIRCLE REVEAL OVERLAY ===== */
     .curtain-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: linear-gradient(160deg, #07051a 0%, #3b1d5e 52%, #9d2f6a 100%);
+      background: linear-gradient(160deg, #050317 0%, #3b1d5e 52%, #9d2f6a 100%);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -277,7 +265,7 @@
       max-width: 520px;
       padding: 28px 18px;
       border-radius: 26px;
-      background: rgba(16, 12, 38, 0.8);
+      background: rgba(14, 11, 36, 0.84);
       border: 1.5px solid rgba(255, 198, 217, 0.55);
       box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 36px rgba(244, 114, 182, 0.25);
       backdrop-filter: blur(14px);
@@ -285,8 +273,7 @@
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
     .curtain-overlay.open .curtain-center { opacity: 0; transform: scale(0.85); }
-    .curtain-center h1 { margin: 12px 0 10px; font-size: clamp(1.8rem, 4vw, 2.3rem); text-shadow: 0 2px 10px #000; }
-    .curtain-center p { margin: 0 0 24px; font-size: 1rem; color: #f1f5f9; line-height: 1.5; }
+    .curtain-center h1 { margin: 12px 0 18px; font-size: clamp(1.8rem, 4vw, 2.3rem); text-shadow: 0 2px 10px #000; }
     .curtain-btn {
       background: linear-gradient(135deg, #fde047, #f472b6, #38bdf8);
       background-size: 200% auto;
@@ -344,7 +331,7 @@
       cursor: pointer;
     }
     header {
-      background: linear-gradient(135deg, rgba(18, 15, 42, 0.86), rgba(45, 22, 72, 0.84));
+      background: linear-gradient(135deg, rgba(16, 13, 40, 0.84), rgba(45, 22, 72, 0.80));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1.5px solid rgba(255, 182, 193, 0.45);
@@ -378,7 +365,7 @@
       animation: puFlow 3s linear infinite;
     }
 
-    /* ===== STEPPER (NOW 4 CARDS) ===== */
+    /* ===== STEPPER (4 CARDS) ===== */
     .stepper {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -414,7 +401,7 @@
       animation: puSide 0.45s both, puHueBox 7s linear infinite;
     }
     h2 {
-      margin: 0 0 6px;
+      margin: 0 0 14px;
       font-size: 1.15rem;
       background: linear-gradient(90deg, #fde047, #ff8fab, #7dd3fc, #fde047);
       background-size: 250% auto;
@@ -423,7 +410,6 @@
       color: transparent;
       animation: puFlow 4s linear infinite;
     }
-    .subtext { font-size: 0.86rem; color: var(--muted); margin: 0 0 16px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .days-grid {
       display: grid;
@@ -574,7 +560,7 @@
     .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 0.92rem; }
     .empty::before { content: "🗓️"; display: block; font-size: 42px; margin-bottom: 6px; animation: puFloat 2.5s ease-in-out infinite; }
 
-    /* ===== CARD 4: SUBJECT-WISE TIME CLASSIFICATION ===== */
+    /* ===== CARD 4: SUBJECT-WISE TIME ALLOCATION ===== */
     .split-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -597,9 +583,7 @@
       font-size: 0.95rem;
       color: #fde047;
     }
-    .subj-bar-row {
-      margin-bottom: 9px;
-    }
+    .subj-bar-row { margin-bottom: 9px; }
     .subj-bar-top {
       display: flex;
       justify-content: space-between;
@@ -674,7 +658,7 @@
     .pu-box p { font-size: 18px; font-weight: 800; line-height: 1.5; }
     .pu-box button { width: 100%; padding: 14px; font-size: 16px; }
 
-    /* ===== CREATOR LOGO FOOTER ===== */
+    /* ===== CREATOR FOOTER ===== */
     .creator-wrap { display: flex; justify-content: center; margin: 24px 0 8px; }
     .creator-pill {
       display: inline-flex;
@@ -715,29 +699,22 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .firefly, .anime-cloud, .anime-shooting-star, .aurora { display: none; }
+      .aurora-band, .pro-orb, .cyber-grid, .horizon-ring, .cursor-glow, #proBgCanvas { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- ===== FULL ANIMATED AURORA & ANIME CHARACTER BACKGROUND ===== -->
+  <!-- ===== INTERACTIVE ANIMATED BACKGROUND ===== -->
   <div class="anime-scene-bg" aria-hidden="true" id="animeSceneBg">
-    <div class="aurora aurora-1"></div>
-    <div class="aurora aurora-2"></div>
-    <div class="anime-moon"></div>
-    <div class="anime-cloud ac-1"></div>
-    <div class="anime-cloud ac-2"></div>
-    <div class="anime-shooting-star"></div>
-    <div class="anime-shooting-star ss-2"></div>
+    <div class="aurora-band"></div>
+    <div class="pro-orb orb-1"></div>
+    <div class="pro-orb orb-2"></div>
+    <div class="pro-orb orb-3"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <div class="horizon-ring"></div>
+    <div class="cyber-grid"></div>
+    <canvas id="proBgCanvas"></canvas>
 
-    <!-- Layered Hills -->
-    <svg class="anime-hill-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
-      <path fill="#4c1d57" fill-opacity="0.55" d="M0,180L140,145C280,115,480,175,720,150C960,125,1180,95,1440,165L1440,320L0,320Z"></path>
-      <path fill="#2a1040" fill-opacity="0.86" d="M0,225L180,200C380,175,620,240,900,210C1140,185,1300,195,1440,220L1440,320L0,320Z"></path>
-      <path fill="#0d0720" d="M0,268L220,250C480,232,760,280,1080,252C1260,236,1360,245,1440,255L1440,320L0,320Z"></path>
-    </svg>
-
-    <!-- Animated Anime Student Character (Right Side) -->
     <svg class="anime-character" viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path class="scarf-wave" d="M128 166 C92 170, 56 156, 26 174 C12 182, 4 198, 22 200 C54 202, 86 184, 124 182 Z" fill="url(#scarfGrad)" />
       <path class="scarf-wave" d="M126 172 C88 186, 54 198, 34 224 C46 226, 62 216, 78 202 C98 186, 114 184, 130 180 Z" fill="#ec4899" opacity="0.85" />
@@ -766,8 +743,7 @@
     </svg>
   </div>
 
-  <!-- Floating Animated Study Buddy Mascot -->
-  <div class="study-buddy no-print" title="Study Buddy! Click for motivation" onclick="alert('Shaabash! Roz thoda padho aur board exam phod do! 💪')">
+  <div class="study-buddy no-print" title="Study Buddy" onclick="alert('Stay consistent and keep moving forward. Every focused session brings you closer to your goal.')">
     <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="40" cy="40" r="34" fill="url(#buddyBg)" stroke="#ffd6e7" stroke-width="2.5"/>
       <defs>
@@ -791,7 +767,6 @@
     <div class="curtain-center">
       <div class="chip">PRO SMART STUDY PLANNER</div>
       <h1>Board Exam Vault Planner</h1>
-      <p>Auto-adjusting schedules, alphabetical sorting, day-wise subject split &amp; progress tracking.</p>
       <button type="button" class="curtain-btn" onclick="openPlanner()">Start Now &rarr;</button>
     </div>
   </div>
@@ -801,14 +776,13 @@
     <div class="card" id="authCard" style="text-align:center; max-width:460px; margin:48px auto;">
       <div class="chip">SECURE STUDENT LOGIN</div>
       <h2 style="margin:12px 0 6px;">Sign in to Study Planner</h2>
-      <p class="subtext" style="margin-bottom:0;">Authenticate with your Google account to access your timetable and activity tracker.</p>
       <button class="google-btn" type="button" onclick="signInWithGoogle()">
         <span>G</span><span>Continue with Google</span>
       </button>
       <div id="authErr" style="color:var(--miss); font-size:13px; margin-top:10px;"></div>
     </div>
 
-    <!-- ===== MAIN APP ===== -->
+    <!-- ===== MAIN APPLICATION ===== -->
     <div id="appWrap" style="display:none;">
       <header>
         <div>
@@ -828,7 +802,7 @@
 
       <div class="stepper no-print">
         <div class="step-tab active" id="tab1" onclick="goToStep(1)">1. Exam Date &amp; Hours</div>
-        <div class="step-tab" id="tab2" onclick="goToStep(2)">2. Topics (A-Z)</div>
+        <div class="step-tab" id="tab2" onclick="goToStep(2)">2. Topics (A&ndash;Z)</div>
         <div class="step-tab" id="tab3" onclick="goToStep(3)">3. Smart Timetable</div>
         <div class="step-tab" id="tab4" onclick="goToStep(4)">4. Subject Split</div>
       </div>
@@ -836,15 +810,14 @@
       <!-- CARD 1 -->
       <div class="card step-card active no-print" id="step1">
         <h2>Card 1: Exam Date &amp; Daily Study Hours</h2>
-        <p class="subtext">Configure your exam date and available study capacity for each day (0 = Rest Day).</p>
         <div class="grid-2">
           <div>
             <label for="examDate">Exam Date</label>
             <input type="date" id="examDate" />
           </div>
           <div>
-            <label for="slotLabel">Preferred Study Slot Label (Optional)</label>
-            <input type="text" id="slotLabel" placeholder="e.g., Morning Block / Evening Revision" />
+            <label for="slotLabel">Preferred Study Slot Label</label>
+            <input type="text" id="slotLabel" placeholder="Study Block" />
           </div>
         </div>
         <label style="margin-top:16px;">Daily Study Capacity (Hours)</label>
@@ -865,12 +838,11 @@
 
       <!-- CARD 2 -->
       <div class="card step-card no-print" id="step2">
-        <h2>Card 2: Day-Wise Topics &amp; Study Links (Auto A&ndash;Z &amp; 1&ndash;9 Sorted)</h2>
-        <p class="subtext">Topics apne aap alphabetical + natural number order mein lag jayenge (jaise <em>Carbon</em> pehle, <em>Chemical</em> baad mein; <em>Lecture 1</em> pehle, <em>Lecture 2</em> baad mein).</p>
+        <h2>Card 2: Day-Wise Topics &amp; Study Links</h2>
         <div class="topic-form">
           <div>
             <label for="tTitle">Chapter / Topic Name</label>
-            <input type="text" id="tTitle" placeholder="e.g., Science - Carbon and its Compounds" />
+            <input type="text" id="tTitle" placeholder="Subject - Topic" />
           </div>
           <div>
             <label for="tDay">Preferred Day</label>
@@ -888,9 +860,9 @@
           <div>
             <label for="tPriority">Priority</label>
             <select id="tPriority">
-              <option value="Weak">Weak (High)</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="Strong">Strong (Low)</option>
+              <option value="Weak">High Priority</option>
+              <option value="Medium" selected>Medium Priority</option>
+              <option value="Strong">Low Priority</option>
             </select>
           </div>
           <div>
@@ -898,7 +870,7 @@
             <input type="number" id="tHours" min="0.5" max="10" step="0.5" value="1.5" />
           </div>
           <div>
-            <label for="tLink">Notes / PDF Link (Optional)</label>
+            <label for="tLink">Reference Link</label>
             <input type="url" id="tLink" placeholder="https://..." />
           </div>
           <button type="button" onclick="addTopic()">+ Add</button>
@@ -919,20 +891,17 @@
             <button type="button" class="btn-outline" onclick="goToStep(4)">View Card 4 (Subject Split) &rarr;</button>
           </div>
         </div>
-        <div id="planContainer" class="empty">No timetable has been generated yet. Add chapters in Card 2 and click Generate Smart Timetable.</div>
+        <div id="planContainer" class="empty">No timetable generated yet.</div>
         <div class="nav-row no-print">
           <button type="button" class="btn-outline" onclick="goToStep(2)">&larr; Edit Topics</button>
           <button type="button" class="btn-secondary" onclick="clearAll()">Reset All Data</button>
         </div>
       </div>
 
-      <!-- CARD 4: DAY-WISE SUBJECT TIME CLASSIFICATION -->
+      <!-- CARD 4 -->
       <div class="card step-card" id="step4">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div>
-            <h2 style="margin:0;">Card 4: Subject-Wise &amp; Day-Wise Time Classification</h2>
-            <p class="subtext" style="margin:4px 0 0;">Jaise Sunday ko 5 ghante mein Science, Maths, AI, Hindi ko kitne-kitne ghante milenge—yahan poora bंटवारा A&ndash;Z order mein dikhega.</p>
-          </div>
+          <h2 style="margin:0;">Card 4: Subject-Wise &amp; Day-Wise Time Allocation</h2>
           <button type="button" class="btn-print no-print" onclick="window.print()">Print / Save PDF</button>
         </div>
         <div id="splitContainer" class="split-grid"></div>
@@ -943,7 +912,6 @@
       </div>
     </div>
 
-    <!-- ===== SIGNATURE FOOTER ===== -->
     <div class="creator-wrap">
       <div class="creator-pill">CREATED BY <span>@SHIVANAND ARYAN</span></div>
     </div>
@@ -1013,8 +981,8 @@
       } catch (e) {
         document.getElementById("authErr").textContent =
           (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/popup-blocked")
-            ? "Google window band ho gayi. Website ko Chrome mein kholkar dobara try karein."
-            : (e?.message || "Sign-in failed.");
+            ? "The Google sign-in window was closed or blocked. Please open this page in Chrome and try again."
+            : (e?.message || "Sign-in failed. Please try again.");
       }
     };
 
@@ -1044,6 +1012,8 @@
     };
 
     const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
+    const PRIORITY_LABEL = { Weak: "High", Medium: "Medium", Strong: "Low" };
+    const PRIORITY_WEIGHT = { Weak: 1.5, Medium: 1.0, Strong: 0.7 };
     const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const defaultState = {
       examDate: "",
@@ -1060,7 +1030,6 @@
       state = { ...defaultState };
     }
 
-    // Natural Alphabetical + Numeric Sort Helper (Carbon < Chemical, Lecture 1 < Lecture 2 < Lecture 10)
     const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
     function naturalCompareTitles(a, b) {
       return collator.compare(String(a || "").trim(), String(b || "").trim());
@@ -1216,7 +1185,9 @@
         .concat(allocateTasks(state.topics.filter((t) => !kept.some((d) => d.id === t.id)), getToday()))
         .sort((a, b) => a.date.localeCompare(b.date) || naturalCompareTitles(a.title, b.title));
       const late = state.schedule.filter((t) => !t.done && t.date >= state.examDate).length;
-      if (late) alert(late + " topic exam date tak fit nahi ho rahe. Study hours badhayein ya topics kam karein.");
+      if (late) {
+        alert(`${late} topic(s) cannot fit before the selected exam date. Please increase daily study hours or reduce the topic list.`);
+      }
       save();
       logEvent("TIMETABLE_GENERATED", `${state.topics.length} topics`);
       goToStep(3);
@@ -1265,17 +1236,16 @@
       }
     };
 
-    // Card 4: Subject-Wise & Day-Wise Classification (Alphabetically Sorted)
     function renderCard4() {
       const box = document.getElementById("splitContainer");
       const sourceList = state.schedule.length > 0 ? state.schedule : state.topics;
 
-      // Aggregate subject weights from user topics (or default Class 10 subjects)
       const subjWeight = {};
       if (sourceList.length > 0) {
         sourceList.forEach((t) => {
           const s = extractSubject(t.title);
-          const w = t.hours * (t.priority === "Weak" ? 1.4 : t.priority === "Medium" ? 1.1 : 0.9);
+          const mult = PRIORITY_WEIGHT[t.priority] || 1.0;
+          const w = t.hours * mult;
           subjWeight[s] = (subjWeight[s] || 0) + w;
         });
       } else {
@@ -1292,8 +1262,7 @@
         if (cap <= 0) {
           return `
             <div class="split-day-card">
-              <div class="split-day-head"><span>${dayName}</span><span>Rest Day (0h)</span></div>
-              <div style="font-size:0.84rem; color:var(--muted);">Aaram / light revision ka din.</div>
+              <div class="split-day-head"><span>${dayName}</span><span>0h</span></div>
             </div>`;
         }
 
@@ -1336,12 +1305,11 @@
         cd.textContent =
           diff >= 0
             ? `${diff} day${diff === 1 ? "" : "s"} remaining until exam (${formatDate(state.examDate)})`
-            : "Exam date has passed";
+            : "The selected exam date has passed";
       } else {
         cd.textContent = "Set your exam countdown";
       }
 
-      // Render Topics sorted alphabetically + naturally (Ca before Ch, Lecture 1 before Lecture 2)
       const topicList = document.getElementById("topicList");
       if (state.topics.length === 0) {
         topicList.innerHTML = `<div class="empty" style="padding:12px;">No topics added yet.</div>`;
@@ -1351,6 +1319,7 @@
           .map((t) => {
             const subj = extractSubject(t.title);
             const dayLabel = t.preferredDay === "any" ? "Auto Day" : DAY_NAMES[parseInt(t.preferredDay, 10)];
+            const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
             const linkHtml = t.link
               ? ` <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>`
               : "";
@@ -1360,7 +1329,7 @@
                   <strong>${t.title}</strong>
                   <span class="badge Subj">${subj}</span>
                   <span class="badge Day">${dayLabel}</span>
-                  <span class="badge ${t.priority}">${t.priority}</span>
+                  <span class="badge ${t.priority}">${prioLabel}</span>
                   <span style="color:var(--muted); margin-left:6px;">${t.hours} hrs</span>${linkHtml}
                 </div>
                 <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
@@ -1378,7 +1347,7 @@
       const container = document.getElementById("planContainer");
       if (total === 0) {
         container.className = "empty";
-        container.textContent = "No timetable has been generated yet. Add chapters in Card 2 and click Generate Smart Timetable.";
+        container.textContent = "No timetable generated yet.";
       } else {
         const grouped = {};
         state.schedule.forEach((t) => {
@@ -1396,17 +1365,18 @@
             const itemsHtml = sortedDayItems
               .map((t) => {
                 const doneCls = t.done ? " completed" : "";
+                const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
                 const linkPart = t.link
                   ? ` | <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>`
                   : "";
                 const shiftBtn = !t.done
-                  ? `<button type="button" class="btn-miss" onclick="autoShiftMissed(${t.id})">Miss &amp; Auto-Shift</button>`
+                  ? `<button type="button" class="btn-miss" onclick="autoShiftMissed(${t.id})">Reschedule</button>`
                   : "";
                 return `
                   <div class="task-item${doneCls}">
                     <div>
                       <strong>${t.title}</strong>
-                      <span class="badge ${t.priority}">${t.priority}</span>
+                      <span class="badge ${t.priority}">${prioLabel}</span>
                       <div class="task-meta">Duration: ${t.hours} hrs | Slot: ${state.slotLabel}${linkPart}</div>
                     </div>
                     <div class="actions no-print">
@@ -1433,23 +1403,173 @@
     }
   </script>
 
-  <!-- ===== UI ENHANCEMENTS & FIREFLIES ===== -->
+  <!-- ===== 60FPS INTERACTIVE CANVAS ENGINE ===== -->
   <script>
   (function () {
-    const sceneBg = document.getElementById("animeSceneBg");
-    for (let i = 0; i < 22; i++) {
-      const f = document.createElement("span");
-      f.className = "firefly";
-      f.style.left = (4 + Math.random() * 92) + "%";
-      f.style.top = (28 + Math.random() * 64) + "%";
-      const sz = 4 + Math.random() * 5;
-      f.style.width = sz + "px";
-      f.style.height = sz + "px";
-      f.style.animationDuration = (4 + Math.random() * 5) + "s";
-      f.style.animationDelay = (-Math.random() * 8) + "s";
-      sceneBg.appendChild(f);
-    }
+    const canvas = document.getElementById("proBgCanvas");
+    const cursorGlow = document.getElementById("cursorGlow");
+    if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = canvas.getContext("2d");
+    let w, h, dpr;
+    const mouse = { x: null, y: null };
+    const shockwaves = [];
 
+    window.addEventListener("pointermove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      if (cursorGlow) {
+        cursorGlow.style.left = e.clientX + "px";
+        cursorGlow.style.top = e.clientY + "px";
+        cursorGlow.style.opacity = "1";
+      }
+    });
+    window.addEventListener("pointerleave", () => {
+      mouse.x = null;
+      mouse.y = null;
+      if (cursorGlow) cursorGlow.style.opacity = "0";
+    });
+    window.addEventListener("pointerdown", (e) => {
+      shockwaves.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 190, alpha: 0.7 });
+    });
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const stars = Array.from({ length: 120 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.6 + Math.random() * 1.4,
+      a: Math.random(),
+      da: (Math.random() - 0.5) * 0.025
+    }));
+
+    const colors = ["#38bdf8", "#f472b6", "#fde047", "#a78bfa", "#34d399"];
+    const nodes = Array.from({ length: Math.min(90, Math.floor((w * h) / 13000) + 40) }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: (Math.random() - 0.5) * 0.7,
+      r: 1.5 + Math.random() * 2.4,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+
+    const meteors = [];
+    function spawnMeteor() {
+      meteors.push({
+        x: Math.random() * w * 0.85,
+        y: Math.random() * h * 0.35,
+        len: 100 + Math.random() * 130,
+        speed: 10 + Math.random() * 7,
+        alpha: 1
+      });
+    }
+    setInterval(spawnMeteor, 2200);
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        st.a += st.da;
+        if (st.a <= 0.1 || st.a >= 1) st.da *= -1;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${st.a * 0.75})`;
+        ctx.fill();
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 4.5;
+        sw.alpha -= 0.018;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, sw.alpha)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) shockwaves.splice(i, 1);
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+
+        if (mouse.x !== null) {
+          const dx = mouse.x - a.x;
+          const dy = mouse.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 160 && dist > 1) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - dist / 160) * 0.55})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+        }
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 130) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(196, 181, 253, ${(1 - d / 130) * 0.28})`;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = a.c;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = a.c;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      for (let m = meteors.length - 1; m >= 0; m--) {
+        const s = meteors[m];
+        const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.42);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${s.alpha})`);
+        grad.addColorStop(0.35, `rgba(253, 224, 71, ${s.alpha * 0.8})`);
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.len, s.y - s.len * 0.42);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        s.x += s.speed;
+        s.y += s.speed * 0.42;
+        s.alpha -= 0.015;
+        if (s.alpha <= 0 || s.x > w + 220) meteors.splice(m, 1);
+      }
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+  </script>
+
+  <!-- ===== UI ENHANCEMENTS ===== -->
+  <script>
+  (function () {
     const curtain = document.getElementById("curtain");
     try {
       if (sessionStorage.getItem("puStarted")) curtain.style.display = "none";
@@ -1531,7 +1651,7 @@
     window.alert = (text) => {
       const m = document.createElement("div");
       m.className = "pu-modal";
-      m.innerHTML = '<div class="pu-box" role="alertdialog"><b>🤓</b><p></p><button type="button">Theek hai 👍</button></div>';
+      m.innerHTML = '<div class="pu-box" role="alertdialog"><b>🤓</b><p></p><button type="button">OK</button></div>';
       m.querySelector("p").textContent = text;
       m.querySelector("button").onclick = () => m.remove();
       document.body.appendChild(m);
@@ -1540,21 +1660,29 @@
     const date = document.getElementById("examDate");
     const hero = document.createElement("div");
     hero.className = "pu-hero";
-    hero.innerHTML = '<div>🎯 Mission Board Exam</div><big></big><div class="pu-say"></div><div class="pu-week"></div><div class="pu-quick"></div>';
+    hero.innerHTML = '<div>🎯 Board Exam Countdown</div><big></big><div class="pu-say"></div><div class="pu-week"></div><div class="pu-quick"></div>';
     date.closest(".grid-2").before(hero);
     function refresh() {
       const big = hero.querySelector("big"), say = hero.querySelector(".pu-say");
       const days = date.value ? Math.round((new Date(date.value + "T00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
       big.textContent = days === null ? "⏳" : days < 0 ? "⌛" : days;
-      say.textContent = days === null ? "Exam date chuno, ulti ginti shuru karo!" : days < 0 ? "Yeh date nikal chuki hai, nayi chuno." : days <= 30 ? "din baaki 🔥 Ab full power!" : days <= 90 ? "din baaki 💪 Roz thoda, pakka result!" : "din baaki 🚀 Shandaar shuruaat karo!";
+      say.textContent = days === null
+        ? "Select your exam date to start the countdown."
+        : days < 0
+          ? "The selected date has passed. Please choose a new date."
+          : days <= 30
+            ? "days remaining — stay focused and consistent."
+            : days <= 90
+              ? "days remaining — steady daily progress delivers results."
+              : "days remaining — build strong momentum early.";
       let total = 0;
       for (let i = 0; i < 7; i++) total += parseFloat(document.getElementById("h" + i).value) || 0;
-      hero.querySelector(".pu-week").textContent = "⏱️ Hafte mein " + total + " ghante padhai";
+      hero.querySelector(".pu-week").textContent = "⏱️ Total weekly study time: " + total + " hours";
     }
     [30, 60, 90].forEach((n) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = "+" + n + " din";
+      b.textContent = "+" + n + " days";
       b.onclick = () => {
         const d = new Date();
         d.setDate(d.getDate() + n);
@@ -1588,7 +1716,7 @@
       return found ? found[1] : 2;
     };
     const level = document.createElement("div");
-    level.innerHTML = '<label for="tLevel">Mushkil level</label><select id="tLevel"><option value="">Auto</option><option value="1">Aasan</option><option value="2">Theek-thaak</option><option value="3">Kathin</option></select>';
+    level.innerHTML = '<label for="tLevel">Difficulty Level</label><select id="tLevel"><option value="">Auto</option><option value="1">Easy</option><option value="2">Moderate</option><option value="3">Hard</option></select>';
     document.getElementById("tPriority").parentElement.after(level);
   })();
   </script>
