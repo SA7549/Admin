@@ -170,17 +170,17 @@
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    /* ===== RIGHT-SIDE ANIMATED MANDIR + BOY SVG CARD ===== */
+    /* ===== RIGHT-SIDE ANIMATED STUDY OWL CHARACTER ===== */
     .anime-photo-right {
       position: absolute;
       right: clamp(10px, 3vw, 36px);
       bottom: 14px;
-      width: clamp(185px, 23vw, 250px);
-      height: clamp(185px, 23vw, 250px);
-      border-radius: 22px;
+      width: clamp(180px, 22vw, 240px);
+      height: clamp(180px, 22vw, 240px);
+      border-radius: 24px;
       overflow: hidden;
-      border: 2.5px solid #fde047;
-      box-shadow: 0 0 32px rgba(253, 224, 71, 0.45), 0 0 18px rgba(56, 189, 248, 0.4);
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.45), 0 0 20px rgba(244, 114, 182, 0.35);
       z-index: 1;
       animation: heroBreathe 4.2s ease-in-out infinite;
     }
@@ -194,21 +194,32 @@
       50% { transform: translateY(-7px); }
     }
 
-    .mandir-flag {
-      transform-origin: 100px 28px;
-      animation: flagWave 2s ease-in-out infinite alternate;
+    .owl-wing-left {
+      transform-origin: 54px 128px;
+      animation: wingFlapL 2.8s ease-in-out infinite alternate;
     }
-    @keyframes flagWave {
-      0% { transform: skewY(-6deg) scaleX(0.95); }
-      100% { transform: skewY(6deg) scaleX(1.05); }
+    .owl-wing-right {
+      transform-origin: 146px 128px;
+      animation: wingFlapR 2.8s ease-in-out infinite alternate;
     }
-    .boy-blink {
+    @keyframes wingFlapL {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(10deg); }
+    }
+    @keyframes wingFlapR {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-10deg); }
+    }
+    .owl-blink {
       transform-origin: center;
-      animation: eyeBlink 4.5s infinite;
+      animation: eyeBlink 4.2s infinite;
     }
     @keyframes eyeBlink {
       0%, 92%, 100% { opacity: 1; }
-      95% { opacity: 0.1; }
+      95% { opacity: 0.12; }
+    }
+    .owl-sparkle {
+      animation: sixEyesPulse 1.8s ease-in-out infinite alternate;
     }
 
     /* ===== BOTTOM-LEFT GOJO SATORU MASCOT (NO CHANGE) ===== */
@@ -739,48 +750,74 @@
     <div class="cyber-grid"></div>
     <canvas id="proBgCanvas"></canvas>
 
-    <!-- ===== RIGHT-SIDE ANIMATED MANDIR + BOY SVG (PHOTO 3) ===== -->
+    <!-- ===== RIGHT-SIDE ANIMATED STUDY OWL CHARACTER ===== -->
     <div class="anime-photo-right">
       <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="55%" stop-color="#bae6fd"/>
-            <stop offset="100%" stop-color="#fef3c7"/>
+          <radialGradient id="owlBg" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#1e1b4b"/>
+            <stop offset="65%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="#020617"/>
+          </radialGradient>
+          <linearGradient id="owlBodyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/>
+            <stop offset="55%" stop-color="#4338ca"/>
+            <stop offset="100%" stop-color="#312e81"/>
           </linearGradient>
-          <linearGradient id="mandirStone" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#f59e0b"/>
-            <stop offset="100%" stop-color="#b45309"/>
-          </linearGradient>
-          <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e2e8f0"/>
-            <stop offset="100%" stop-color="#94a3b8"/>
+          <linearGradient id="owlBellyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0e7ff"/>
+            <stop offset="100%" stop-color="#c7d2fe"/>
           </linearGradient>
         </defs>
-        <rect width="200" height="200" fill="url(#skyGrad)"/>
-        <circle cx="155" cy="36" r="26" fill="#fde047" opacity="0.7"/>
-        <polygon points="100,30 132,90 68,90" fill="url(#mandirStone)" stroke="#78350f" stroke-width="1"/>
-        <rect x="74" y="90" width="52" height="58" fill="url(#mandirStone)" stroke="#78350f" stroke-width="1"/>
-        <rect x="88" y="106" width="24" height="42" rx="12" fill="#451a03"/>
-        <polygon points="100,14 106,30 94,30" fill="#fde047"/>
-        <g class="mandir-flag">
-          <line x1="100" y1="14" x2="100" y2="30" stroke="#78350f" stroke-width="2"/>
-          <polygon points="100,14 126,20 100,26" fill="#f97316"/>
+        <rect width="200" height="200" fill="url(#owlBg)"/>
+        <!-- Twinkling Sparkles -->
+        <circle class="owl-sparkle" cx="32" cy="40" r="2.5" fill="#fde047"/>
+        <circle class="owl-sparkle" cx="168" cy="36" r="3" fill="#38bdf8"/>
+        <circle class="owl-sparkle" cx="156" cy="148" r="2" fill="#f472b6"/>
+        <circle class="owl-sparkle" cx="40" cy="152" r="2.2" fill="#34d399"/>
+
+        <!-- Owl Wings -->
+        <g class="owl-wing-left">
+          <ellipse cx="52" cy="134" rx="18" ry="34" transform="rotate(14 52 134)" fill="#3730a3" stroke="#818cf8" stroke-width="1.5"/>
         </g>
-        <rect x="52" y="148" width="96" height="8" fill="#d97706"/>
-        <rect x="40" y="156" width="120" height="10" fill="#b45309"/>
-        <rect x="0" y="166" width="200" height="34" fill="#92400e"/>
-        <circle cx="22" cy="110" r="26" fill="#15803d"/>
-        <circle cx="180" cy="108" r="28" fill="#166534"/>
-        <path d="M98,200 L104,154 Q132,140 160,154 L166,200 Z" fill="url(#shirtGrad)" stroke="#475569" stroke-width="1"/>
-        <rect x="124" y="130" width="16" height="22" rx="6" fill="#e5b391"/>
-        <ellipse cx="132" cy="112" rx="20" ry="23" fill="#f1c27d"/>
-        <path d="M111,110 Q112,86 134,86 Q154,87 153,110 Q144,97 132,99 Q120,97 111,110 Z" fill="#1e293b"/>
-        <g class="boy-blink">
-          <circle cx="125" cy="112" r="2.6" fill="#0f172a"/>
-          <circle cx="140" cy="112" r="2.6" fill="#0f172a"/>
+        <g class="owl-wing-right">
+          <ellipse cx="148" cy="134" rx="18" ry="34" transform="rotate(-14 148 134)" fill="#3730a3" stroke="#818cf8" stroke-width="1.5"/>
         </g>
-        <path d="M126,123 Q133,128 139,122" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+        <!-- Owl Body -->
+        <ellipse cx="100" cy="126" rx="52" ry="58" fill="url(#owlBodyGrad)" stroke="#a5b4fc" stroke-width="2"/>
+        <!-- Soft Belly -->
+        <ellipse cx="100" cy="142" rx="33" ry="36" fill="url(#owlBellyGrad)"/>
+        <!-- Subtle Belly Feathers -->
+        <path d="M84 134 Q90 139 96 134 M104 134 Q110 139 116 134 M94 148 Q100 153 106 148" stroke="#818cf8" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+        <!-- Owl Ear Tufts -->
+        <polygon points="58,82 52,52 80,72" fill="#4338ca"/>
+        <polygon points="142,82 148,52 120,72" fill="#4338ca"/>
+
+        <!-- Graduation Cap -->
+        <polygon points="100,32 144,48 100,64 56,48" fill="#0f172a" stroke="#fde047" stroke-width="2"/>
+        <rect x="76" y="54" width="48" height="12" rx="4" fill="#1e293b"/>
+        <line x1="142" y1="49" x2="146" y2="74" stroke="#fde047" stroke-width="2.5"/>
+        <circle cx="146" cy="76" r="4" fill="#fde047"/>
+
+        <!-- Cute Study Glasses + Blinking Eyes -->
+        <g class="owl-blink">
+          <circle cx="80" cy="96" r="18" fill="#f8fafc" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="120" cy="96" r="18" fill="#f8fafc" stroke="#38bdf8" stroke-width="3.5"/>
+          <line x1="98" y1="96" x2="102" y2="96" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="80" cy="96" r="9" fill="#0f172a"/>
+          <circle cx="120" cy="96" r="9" fill="#0f172a"/>
+          <circle cx="83" cy="92" r="3.2" fill="#38bdf8"/>
+          <circle cx="123" cy="92" r="3.2" fill="#38bdf8"/>
+        </g>
+
+        <!-- Beak -->
+        <polygon points="92,110 108,110 100,124" fill="#fbbf24" stroke="#d97706" stroke-width="1"/>
+
+        <!-- Feet -->
+        <ellipse cx="82" cy="182" rx="11" ry="6" fill="#fbbf24"/>
+        <ellipse cx="118" cy="182" rx="11" ry="6" fill="#fbbf24"/>
       </svg>
     </div>
   </div>
@@ -1711,7 +1748,7 @@
     document.querySelector(".topic-form").before(quick);
     title.addEventListener("keydown", (e) => { if (e.key === "Enter") window.addTopic(); });
 
-    // ===== POPUP ALERT WITH GOJO CHARACTER (PHOTO 2) =====
+    // ===== POPUP ALERT WITH GOJO CHARACTER =====
     window.alert = (text) => {
       const m = document.createElement("div");
       m.className = "pu-modal";
