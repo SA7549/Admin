@@ -899,6 +899,7 @@
     }
   </script>
 
+
 <!-- Planner animated upgrade: </body> se theek pehle paste karein -->
 <style>
   body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.22;animation:puDrift 14s ease-in-out infinite alternate}
@@ -933,6 +934,20 @@
   @keyframes puTwinkle{50%{opacity:.1;transform:scale(.4)}}
   @keyframes puShoot{0%{transform:none;opacity:1}30%,100%{transform:translateX(150vw);opacity:0}}
   @keyframes puGlow{50%{box-shadow:0 0 30px #38bdf877}}
+  /* right side se katne wali dikkat ka fix */
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+  .curtain-overlay{overflow:hidden}
+  .curtain-center{width:100%;min-width:0;overflow-wrap:break-word}
+  .pu-sky{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+  .curtain-center h1{background:none;color:#fff;animation:none}
+  .pu-word{display:inline-block;white-space:nowrap}
+  .pu-letter{display:inline-block;animation:puDrop .6s cubic-bezier(.2,1.6,.4,1) both,puColor 4s linear infinite}
+  /* har line animated */
+  h2,.subtext,label,header .chip,header h1,.stats,.nav-row>*,#authCard>*,.topic-form>*,.task-meta,.creator-wrap{animation:puLine .6s both}
+  .subtext,header h1{animation-delay:.12s}label,.stats{animation-delay:.2s}.nav-row>*,#authCard>:nth-child(n+3){animation-delay:.3s}
+  @keyframes puLine{from{opacity:0;transform:translateX(-24px)}}
+  @keyframes puDrop{from{opacity:0;transform:translateY(-40px) rotate(-20deg)}}
+  @keyframes puColor{0%,100%{color:#7dd3fc}33%{color:#f9a8d4}66%{color:#fde047}}
   @keyframes puDrift{to{transform:translate(12vw,10vh) scale(1.2)}}
   @keyframes puFloat{50%{transform:translateY(-22px) rotate(12deg)}}
   @keyframes puFlow{to{background-position:250% center}}
@@ -946,6 +961,27 @@
 <script>
 (function () {
   const curtain = document.getElementById("curtain");
+  // Refresh karne par Start screen dobara na aaye
+  try {
+    if (sessionStorage.getItem("puStarted")) curtain.style.display = "none";
+    curtain.querySelector(".curtain-btn").addEventListener("click", () => sessionStorage.setItem("puStarted", "1"));
+  } catch (e) {}
+  const heading = curtain.querySelector("h1");
+  let count = 0;
+  const words = heading.textContent.trim().split(/\s+/);
+  heading.textContent = "";
+  words.forEach((word) => {
+    const w = document.createElement("span");
+    w.className = "pu-word";
+    [...word].forEach((c) => {
+      const l = document.createElement("span");
+      l.className = "pu-letter";
+      l.textContent = c;
+      l.style.animationDelay = count++ * 0.06 + "s";
+      w.appendChild(l);
+    });
+    heading.append(w, " ");
+  });
   ["📚", "✏️", "🎯", "⏰", "🏆", "💡"].forEach((icon, n) => {
     const s = document.createElement("span");
     s.className = "pu-fly";
@@ -983,7 +1019,10 @@
   }
   const shoot = document.createElement("span");
   shoot.className = "pu-shoot";
-  document.body.appendChild(shoot);
+  const sky = document.createElement("div");
+  sky.className = "pu-sky";
+  sky.appendChild(shoot);
+  document.body.appendChild(sky);
   document.addEventListener("pointerdown", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
