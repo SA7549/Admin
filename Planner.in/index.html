@@ -170,59 +170,6 @@
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    /* ===== RIGHT-SIDE FREE-STANDING ANIMATED ANIME HUMAN CHARACTER ===== */
-    .anime-photo-right {
-      position: absolute;
-      right: clamp(4px, 3vw, 32px);
-      bottom: 0;
-      width: clamp(190px, 25vw, 290px);
-      height: auto;
-      z-index: 1;
-      filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.5)) drop-shadow(0 0 12px rgba(244, 114, 182, 0.35));
-      animation: heroBreathe 4.2s ease-in-out infinite;
-      pointer-events: none;
-    }
-    .anime-photo-right svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    @keyframes heroBreathe {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
-    }
-    .human-scarf {
-      transform-origin: 120px 180px;
-      animation: scarfFlutter 2.3s ease-in-out infinite alternate;
-    }
-    @keyframes scarfFlutter {
-      0% { transform: rotate(-4deg) skewX(-3deg); }
-      100% { transform: rotate(7deg) skewX(6deg); }
-    }
-    .human-hair {
-      transform-origin: 145px 100px;
-      animation: hairFlutter 3s ease-in-out infinite alternate;
-    }
-    @keyframes hairFlutter {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(-3.5deg); }
-    }
-    .human-aura {
-      transform-origin: 140px 210px;
-      animation: auraPulse 2.4s ease-in-out infinite alternate;
-    }
-    @keyframes auraPulse {
-      0% { opacity: 0.45; transform: scale(0.95); }
-      100% { opacity: 0.9; transform: scale(1.06); }
-    }
-    .human-blink {
-      animation: eyeBlink 4.4s infinite;
-    }
-    @keyframes eyeBlink {
-      0%, 92%, 100% { opacity: 1; }
-      95% { opacity: 0.1; }
-    }
-
     /* ===== BOTTOM-LEFT GOJO SATORU MASCOT (NO CHANGE) ===== */
     .study-buddy.gojo-buddy {
       position: fixed;
@@ -240,6 +187,36 @@
       transform: scale(1.14);
       filter: drop-shadow(0 0 28px rgba(125, 211, 252, 0.95));
     }
+
+    /* ===== BOTTOM-RIGHT SPIDER-MAN MASCOT (NEW!) ===== */
+    .study-buddy.spidey-buddy {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      width: 86px;
+      height: 86px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.7));
+      animation: spideyFloat 3s ease-in-out infinite;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .study-buddy.spidey-buddy:hover {
+      transform: scale(1.16) rotate(-5deg);
+      filter: drop-shadow(0 0 28px rgba(248, 113, 113, 0.95)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.8));
+    }
+    @keyframes spideyFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .spidey-aura-ring {
+      transform-origin: 50px 50px;
+      animation: gojoAuraSpin 5.5s linear infinite reverse;
+    }
+    .spidey-eye-glow {
+      animation: sixEyesPulse 2s ease-in-out infinite alternate;
+    }
+
     @keyframes gojoFloat {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-9px); }
@@ -680,6 +657,11 @@
       box-shadow: 0 0 46px rgba(244, 114, 182, 0.45);
       animation: puBoing 0.55s cubic-bezier(.2, 1.6, .4, 1);
     }
+    .pu-box.spidey-theme {
+      background: linear-gradient(150deg, #7f1d1d, #1e1b4b);
+      border-color: #ef4444;
+      box-shadow: 0 0 48px rgba(239, 68, 68, 0.5), 0 0 24px rgba(56, 189, 248, 0.35);
+    }
     .pu-box .pu-gojo-icon {
       width: 96px;
       height: 96px;
@@ -750,80 +732,10 @@
     <div class="horizon-ring"></div>
     <div class="cyber-grid"></div>
     <canvas id="proBgCanvas"></canvas>
-
-    <!-- ===== RIGHT-SIDE FREE-STANDING ANIMATED ANIME HUMAN CHARACTER ===== -->
-    <div class="anime-photo-right">
-      <svg viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="humanAura" cx="50%" cy="55%" r="50%">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
-            <stop offset="60%" stop-color="#a855f7" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#03020c" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="jacketGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1e293b"/>
-            <stop offset="100%" stop-color="#090d1a"/>
-          </linearGradient>
-          <linearGradient id="scarfNeon" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="55%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#f472b6"/>
-          </linearGradient>
-          <linearGradient id="hairGrad" x1="100" y1="40" x2="190" y2="130">
-            <stop offset="0%" stop-color="#1e1b4b"/>
-            <stop offset="60%" stop-color="#0f172a"/>
-            <stop offset="100%" stop-color="#020617"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Soft Glowing Aura Behind Character -->
-        <ellipse class="human-aura" cx="145" cy="190" rx="115" ry="135" fill="url(#humanAura)"/>
-
-        <!-- Flowing Animated Scarf -->
-        <path class="human-scarf" d="M122 178 C84 184, 46 168, 16 190 C6 198, 8 214, 26 212 C56 208, 88 196, 122 192 Z" fill="url(#scarfNeon)"/>
-        <path class="human-scarf" d="M124 184 C88 202, 54 218, 34 246 C50 244, 68 232, 84 216 C102 198, 114 194, 128 192 Z" fill="#38bdf8" opacity="0.8"/>
-
-        <!-- Stylish Anime Jacket / Upper Body -->
-        <path d="M98 188 C112 168, 180 168, 198 190 L218 340 L76 340 Z" fill="url(#jacketGrad)" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.5"/>
-        <!-- Inner Hoodie / Shirt Detail -->
-        <path d="M132 178 L148 258 L164 178 Z" fill="#f8fafc" opacity="0.9"/>
-        <path d="M122 172 Q148 184 174 172 Q170 192 148 194 Q126 192 122 172 Z" fill="url(#scarfNeon)"/>
-
-        <!-- Neck -->
-        <rect x="136" y="146" width="24" height="28" rx="8" fill="#f1c27d"/>
-
-        <!-- Anime Face -->
-        <path d="M118 110 C118 138, 128 156, 148 158 C168 156, 178 138, 178 110 C178 90, 165 78, 148 78 C131 78, 118 90, 118 110 Z" fill="#ffedd5"/>
-
-        <!-- Glowing Anime Eyes (Blinking) -->
-        <g class="human-blink">
-          <ellipse cx="134" cy="120" rx="5.5" ry="4" fill="#0f172a"/>
-          <ellipse cx="162" cy="120" rx="5.5" ry="4" fill="#0f172a"/>
-          <circle cx="135.5" cy="119" r="2.2" fill="#38bdf8"/>
-          <circle cx="163.5" cy="119" r="2.2" fill="#38bdf8"/>
-        </g>
-
-        <!-- Eyebrows & Confident Smile -->
-        <path d="M126 111 Q134 108 140 111" stroke="#0f172a" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <path d="M156 111 Q162 108 170 111" stroke="#0f172a" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <path d="M140 140 Q148 145 156 139" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none"/>
-
-        <!-- Stylish Spiky Anime Hair (With Rim Light) -->
-        <g class="human-hair">
-          <path d="M114 114 C106 86, 124 62, 150 64 C178 66, 192 88, 184 116 C178 98, 166 86, 148 88 C132 90, 120 100, 114 114 Z" fill="url(#hairGrad)"/>
-          <path d="M116 106 L102 122 L120 114 Z" fill="#0f172a"/>
-          <path d="M126 78 L112 58 L138 72 Z" fill="#1e1b4b"/>
-          <path d="M150 68 L158 46 L166 70 Z" fill="#1e1b4b"/>
-          <path d="M172 78 L190 62 L180 86 Z" fill="#1e1b4b"/>
-          <!-- Cyan Backlight Highlight -->
-          <path d="M124 88 C136 74, 158 72, 174 84" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
-        </g>
-      </svg>
-    </div>
   </div>
 
-  <!-- ===== BOTTOM-LEFT GOJO SATORU MASCOT (PHOTO 1 - NO CHANGE) ===== -->
-  <div class="study-buddy gojo-buddy no-print" title="Study Helper"
+  <!-- ===== BOTTOM-LEFT GOJO SATORU MASCOT (NO CHANGE) ===== -->
+  <div class="study-buddy gojo-buddy no-print" title="Gojo — Study Helper"
        onclick="alert('You can do it! Study a little every day and you will get great marks!')">
     <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -859,6 +771,47 @@
       <path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>
       <path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoHair)"/>
       <path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/>
+    </svg>
+  </div>
+
+  <!-- ===== BOTTOM-RIGHT SPIDER-MAN MASCOT (CLICK FOR SPECIAL MOTIVATION!) ===== -->
+  <div class="study-buddy spidey-buddy no-print" title="Spider-Man — Click for a Hero Boost!" onclick="openSpideyBoost(event)">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="spideyBg" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#dc2626"/>
+          <stop offset="68%" stop-color="#991b1b"/>
+          <stop offset="100%" stop-color="#450a0a"/>
+        </radialGradient>
+        <linearGradient id="spideyRing" x1="0" y1="0" x2="100" y2="100">
+          <stop offset="0%" stop-color="#ef4444"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#f43f5e"/>
+        </linearGradient>
+      </defs>
+      <!-- Rotating Red-Blue Web Aura Ring -->
+      <circle class="spidey-aura-ring" cx="50" cy="50" r="46" stroke="url(#spideyRing)" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.95"/>
+      <!-- Main Circle Badge -->
+      <circle cx="50" cy="50" r="41" fill="url(#spideyBg)" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Subtle Web Lines -->
+      <g stroke="#1f0505" stroke-width="1.2" opacity="0.55">
+        <line x1="50" y1="10" x2="50" y2="90"/>
+        <line x1="12" y1="50" x2="88" y2="50"/>
+        <line x1="22" y1="22" x2="78" y2="78"/>
+        <line x1="78" y1="22" x2="22" y2="78"/>
+        <ellipse cx="50" cy="50" rx="18" ry="18"/>
+        <ellipse cx="50" cy="50" rx="31" ry="31"/>
+      </g>
+      <!-- Blue Shoulder Collar Accent -->
+      <path d="M22 80 Q50 68 78 80 A41 41 0 0 1 22 80 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.4"/>
+      <!-- Iconic Expressive Spider-Man Eyes -->
+      <g class="spidey-eye-glow">
+        <path d="M25 46 C27 33, 39 32, 46 43 C42 52, 31 53, 25 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M75 46 C73 33, 61 32, 54 43 C58 52, 69 53, 75 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/>
+      </g>
+      <!-- Small Glowing Highlight -->
+      <circle cx="34" cy="40" r="2.2" fill="#e0f2fe" opacity="0.8"/>
+      <circle cx="66" cy="40" r="2.2" fill="#e0f2fe" opacity="0.8"/>
     </svg>
   </div>
 
@@ -1747,6 +1700,59 @@
     });
     document.querySelector(".topic-form").before(quick);
     title.addEventListener("keydown", (e) => { if (e.key === "Enter") window.addTopic(); });
+
+    // ===== SPIDER-MAN SPECIAL MOTIVATION & WEB BURST =====
+    const SPIDEY_QUOTES = [
+      "🕷️ With great consistency comes great marks!\nEk-ek topic karke apna target complete karo!",
+      "⚡ Friendly neighborhood reminder:\nAaj ka 1 ghanta kal ke 10 marks bachata hai!",
+      "🕸️ Fail hone se mat daro, phir se utho aur swing karo!\nTum board exam mein rock karoge!",
+      "🔥 Real superheroes daily practice karte hain.\nApni copy kholo aur aaj ka mission complete karo!"
+    ];
+    let spideyIdx = 0;
+
+    window.openSpideyBoost = (e) => {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const cx = e ? e.clientX : window.innerWidth - 60;
+        const cy = e ? e.clientY : window.innerHeight - 60;
+        for (let n = 0; n < 26; n++) {
+          const p = document.createElement("i");
+          p.className = "pu-pop";
+          p.style.left = cx + "px";
+          p.style.top = cy + "px";
+          p.style.background = ["#ef4444", "#38bdf8", "#ffffff", "#f43f5e"][n % 4];
+          document.body.appendChild(p);
+          p.animate(
+            [
+              { transform: "none", opacity: 1 },
+              { transform: `translate(${Math.random() * 240 - 120}px, ${Math.random() * 240 - 160}px) rotate(540deg)`, opacity: 0 }
+            ],
+            { duration: 950, easing: "ease-out" }
+          ).onfinish = () => p.remove();
+        }
+      }
+
+      const quote = SPIDEY_QUOTES[spideyIdx % SPIDEY_QUOTES.length];
+      spideyIdx++;
+
+      const m = document.createElement("div");
+      m.className = "pu-modal";
+      m.innerHTML =
+        '<div class="pu-box spidey-theme" role="alertdialog">' +
+        '<div class="pu-gojo-icon">' +
+        '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><radialGradient id="spideyPopBg" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#dc2626"/><stop offset="68%" stop-color="#991b1b"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs>' +
+        '<circle class="spidey-aura-ring" cx="50" cy="50" r="46" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.95"/>' +
+        '<circle cx="50" cy="50" r="41" fill="url(#spideyPopBg)" stroke="#ef4444" stroke-width="2"/>' +
+        '<g stroke="#1f0505" stroke-width="1.2" opacity="0.55"><line x1="50" y1="10" x2="50" y2="90"/><line x1="12" y1="50" x2="88" y2="50"/><line x1="22" y1="22" x2="78" y2="78"/><line x1="78" y1="22" x2="22" y2="78"/><ellipse cx="50" cy="50" rx="18" ry="18"/><ellipse cx="50" cy="50" rx="31" ry="31"/></g>' +
+        '<path d="M22 80 Q50 68 78 80 A41 41 0 0 1 22 80 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.4"/>' +
+        '<g class="spidey-eye-glow"><path d="M25 46 C27 33, 39 32, 46 43 C42 52, 31 53, 25 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/><path d="M75 46 C73 33, 61 32, 54 43 C58 52, 69 53, 75 46 Z" fill="#ffffff" stroke="#0b0f19" stroke-width="3.2" stroke-linejoin="round"/></g>' +
+        '</svg>' +
+        '</div>' +
+        '<p></p><button type="button" style="background:linear-gradient(135deg,#ef4444,#38bdf8);color:#fff;">Let\'s Swing &amp; Study! 🕸️</button></div>';
+      m.querySelector("p").textContent = quote;
+      m.querySelector("button").onclick = () => m.remove();
+      document.body.appendChild(m);
+    };
 
     // ===== POPUP ALERT WITH GOJO CHARACTER =====
     window.alert = (text) => {
