@@ -608,13 +608,13 @@
     }
 
     function getToday() {
-      return new Date().toISOString().split("T")[0];
+      return new Date().toLocaleDateString("en-CA");
     }
 
     function addDays(dateStr, days) {
       const d = new Date(dateStr + "T00:00:00");
       d.setDate(d.getDate() + days);
-      return d.toISOString().split("T")[0];
+      return d.toLocaleDateString("en-CA");
     }
 
     function getDayIndex(dateStr) {
@@ -895,5 +895,72 @@
         .join("");
     }
   </script>
+<!-- Planner animated upgrade: </body> se theek pehle paste karein -->
+<style>
+  body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.22;animation:puDrift 14s ease-in-out infinite alternate}
+  body::before{background:#06b6d4;top:-25vmax;left:-25vmax}
+  body::after{background:#a855f7;bottom:-25vmax;right:-25vmax;animation-delay:-7s}
+  .pu-fly{position:absolute;font-size:34px;animation:puFloat 4s ease-in-out infinite;pointer-events:none}
+  .curtain-center h1{background:linear-gradient(90deg,#38bdf8,#f472b6,#fbbf24,#38bdf8);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:puIn .8s both,puFlow 5s linear infinite}
+  .curtain-center>*{animation:puIn .8s both}
+  .curtain-center p{animation-delay:.25s}
+  .curtain-btn{animation:puIn .8s .45s both,puPulse 1.8s 1.3s infinite}
+  #authCard{animation:puFlip .9s cubic-bezier(.2,1.3,.4,1) both}
+  header,.card{background:linear-gradient(150deg,#142447ee,#0b1530f2)}
+  header{animation:puIn .6s both}
+  .step-card.active{animation:puSide .5s both}
+  .step-tab:hover{transform:translateY(-3px)}
+  .step-tab.active{background:linear-gradient(90deg,#0284c7,#7c3aed);color:#fff;box-shadow:0 8px 22px #7c3aed66}
+  .day-box,.topic-chip,.day-group,.task-item{animation:puIn .5s both;transition:transform .2s,box-shadow .2s}
+  .day-box:hover,.topic-chip:hover,.task-item:hover{transform:translateY(-3px);box-shadow:0 8px 20px #38bdf833}
+  .day-box:nth-child(2),.day-group:nth-child(2){animation-delay:.08s}
+  .day-box:nth-child(3),.day-group:nth-child(3){animation-delay:.16s}
+  .day-box:nth-child(n+4),.day-group:nth-child(n+4){animation-delay:.24s}
+  input:focus,select:focus{box-shadow:0 0 0 3px #38bdf844}
+  .progress-fill{background:linear-gradient(90deg,#38bdf8,#34d399,#fbbf24,#38bdf8);background-size:200% auto;animation:puFlow 3s linear infinite}
+  .pu-pop{position:fixed;z-index:10000;width:9px;height:9px;pointer-events:none;border-radius:2px}
+  @keyframes puDrift{to{transform:translate(12vw,10vh) scale(1.2)}}
+  @keyframes puFloat{50%{transform:translateY(-22px) rotate(12deg)}}
+  @keyframes puFlow{to{background-position:250% center}}
+  @keyframes puIn{from{opacity:0;transform:translateY(26px)}}
+  @keyframes puSide{from{opacity:0;transform:translateX(50px)}}
+  @keyframes puFlip{from{opacity:0;transform:perspective(900px) rotateY(70deg)}}
+  @keyframes puPulse{50%{box-shadow:0 0 0 12px #38bdf822}}
+  @media print{body::before,body::after{display:none}*{animation:none!important}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+<script>
+(function () {
+  const curtain = document.getElementById("curtain");
+  ["📚", "✏️", "🎯", "⏰", "🏆", "💡"].forEach((icon, n) => {
+    const s = document.createElement("span");
+    s.className = "pu-fly";
+    s.textContent = icon;
+    s.style.left = [8, 82, 12, 80, 45, 48][n] + "%";
+    s.style.top = [12, 16, 76, 72, 6, 88][n] + "%";
+    s.style.animationDelay = -n * 0.7 + "s";
+    curtain.appendChild(s);
+  });
+  // "Done" dabane par confetti
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".btn-done");
+    if (!b || b.textContent.trim() !== "Done" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let n = 0; n < 24; n++) {
+      const p = document.createElement("i");
+      p.className = "pu-pop";
+      p.style.left = e.clientX + "px";
+      p.style.top = e.clientY + "px";
+      p.style.background = ["#38bdf8", "#34d399", "#fbbf24", "#f472b6"][n % 4];
+      document.body.appendChild(p);
+      p.animate(
+        [{ transform: "none", opacity: 1 },
+         { transform: `translate(${Math.random() * 220 - 110}px, ${Math.random() * 220 - 140}px) rotate(540deg)`, opacity: 0 }],
+        { duration: 900, easing: "ease-out" }
+      ).onfinish = () => p.remove();
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
