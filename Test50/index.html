@@ -559,6 +559,7 @@
   </script>
 
 
+
 <!-- Menu aur popup: </body> se theek pehle paste karein -->
 <style>
   #sx-menuBtn{position:fixed;left:16px;bottom:16px;z-index:900;width:58px;height:58px;border:0;border-radius:50%;font-size:26px;color:#1a0f33;cursor:pointer;background:linear-gradient(135deg,#fde047,#f472b6);box-shadow:0 0 22px #f472b6}
@@ -643,12 +644,12 @@
     const r = document.createElement("div");
     r.id = "sx-rocket";
     r.innerHTML = '<div class="sheet"><b>✏️ MCQ TEST</b><div class="q"></div><div class="opts"><span>A</span><span>B</span><span>C</span><span>D</span></div></div><div class="n">' +
-      [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.07 + 's">' + c + "</span>").join("") +
+      [..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.12 + 's">' + c + "</span>").join("") +
       '</div><div class="p">0%</div><div class="l"><i></i></div>';
     document.body.appendChild(r);
     const pct = r.querySelector(".p"), bar = r.querySelector("i"), t0 = Date.now();
     const tick = setInterval(() => {
-      const v = Math.min(100, Math.round((Date.now() - t0) / 35));
+      const v = Math.min(100, Math.round((Date.now() - t0) / 55));
       const q = Math.max(1, Math.round(v / 2)), pick = (q * 7) % 4;
       r.querySelector(".q").textContent = "Question " + q + " / 50";
       r.querySelectorAll(".opts span").forEach((o, i) => o.classList.toggle("on", i === pick));
