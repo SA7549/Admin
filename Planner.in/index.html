@@ -170,54 +170,48 @@
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    /* ===== RIGHT-SIDE ANIMATED ANIME HERO (BLUE-GLOW ENERGY) ===== */
-    .anime-hero-right {
+    /* ===== RIGHT-SIDE ANIMATED MANDIR + BOY SVG CARD ===== */
+    .anime-photo-right {
       position: absolute;
-      right: clamp(6px, 3vw, 38px);
-      bottom: 0;
-      width: clamp(200px, 27vw, 310px);
-      height: auto;
+      right: clamp(10px, 3vw, 36px);
+      bottom: 14px;
+      width: clamp(185px, 23vw, 250px);
+      height: clamp(185px, 23vw, 250px);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2.5px solid #fde047;
+      box-shadow: 0 0 32px rgba(253, 224, 71, 0.45), 0 0 18px rgba(56, 189, 248, 0.4);
       z-index: 1;
-      filter: drop-shadow(0 0 32px rgba(56, 189, 248, 0.45));
       animation: heroBreathe 4.2s ease-in-out infinite;
+    }
+    .anime-photo-right svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
     @keyframes heroBreathe {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-7px); }
     }
-    .energy-orb-right {
-      transform-origin: 78px 186px;
-      animation: orbPulse 2s ease-in-out infinite alternate;
+
+    .mandir-flag {
+      transform-origin: 100px 28px;
+      animation: flagWave 2s ease-in-out infinite alternate;
     }
-    @keyframes orbPulse {
-      0% { transform: scale(0.92); opacity: 0.8; }
-      100% { transform: scale(1.18); opacity: 1; }
+    @keyframes flagWave {
+      0% { transform: skewY(-6deg) scaleX(0.95); }
+      100% { transform: skewY(6deg) scaleX(1.05); }
     }
-    .energy-ring-right {
-      transform-origin: 78px 186px;
-      animation: ringRotate 4s linear infinite;
+    .boy-blink {
+      transform-origin: center;
+      animation: eyeBlink 4.5s infinite;
     }
-    @keyframes ringRotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .hero-hair {
-      transform-origin: 165px 100px;
-      animation: hairFlutter 3s ease-in-out infinite alternate;
-    }
-    @keyframes hairFlutter {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(-3deg); }
-    }
-    .gojo-six-eyes {
-      animation: sixEyesPulse 2.2s ease-in-out infinite alternate;
-    }
-    @keyframes sixEyesPulse {
-      0% { opacity: 0.72; }
-      100% { opacity: 1; }
+    @keyframes eyeBlink {
+      0%, 92%, 100% { opacity: 1; }
+      95% { opacity: 0.1; }
     }
 
-    /* ===== BOTTOM-LEFT ANIMATED GOJO MASCOT ===== */
+    /* ===== BOTTOM-LEFT GOJO SATORU MASCOT (NO CHANGE) ===== */
     .study-buddy.gojo-buddy {
       position: fixed;
       left: 16px;
@@ -245,6 +239,13 @@
     @keyframes gojoAuraSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
+    }
+    .gojo-six-eyes {
+      animation: sixEyesPulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes sixEyesPulse {
+      0% { opacity: 0.72; }
+      100% { opacity: 1; }
     }
 
     /* ===== CIRCLE REVEAL OVERLAY ===== */
@@ -667,8 +668,18 @@
       box-shadow: 0 0 46px rgba(244, 114, 182, 0.45);
       animation: puBoing 0.55s cubic-bezier(.2, 1.6, .4, 1);
     }
-    .pu-box b { display: block; font-size: 74px; animation: puFloat 1.5s ease-in-out infinite; }
-    .pu-box p { font-size: 18px; font-weight: 800; line-height: 1.5; }
+    .pu-box .pu-gojo-icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      animation: gojoFloat 2.4s ease-in-out infinite;
+    }
+    .pu-box .pu-gojo-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .pu-box p { font-size: 18px; font-weight: 800; line-height: 1.5; white-space: pre-line; }
     .pu-box button { width: 100%; padding: 14px; font-size: 16px; }
 
     /* ===== CREATOR FOOTER ===== */
@@ -728,73 +739,55 @@
     <div class="cyber-grid"></div>
     <canvas id="proBgCanvas"></canvas>
 
-    <!-- ===== RIGHT-SIDE ANIMATED ANIME CHARACTER (BLUE ENERGY AURA) ===== -->
-    <svg class="anime-hero-right" viewBox="0 0 300 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="heroHairGrad" x1="120" y1="40" x2="210" y2="140">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="60%" stop-color="#e2e8f0"/>
-          <stop offset="100%" stop-color="#94a3b8"/>
-        </linearGradient>
-        <linearGradient id="heroSuitGrad" x1="100" y1="160" x2="220" y2="360">
-          <stop offset="0%" stop-color="#1e293b"/>
-          <stop offset="100%" stop-color="#090d16"/>
-        </linearGradient>
-        <radialGradient id="blueOrb" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="35%" stop-color="#38bdf8"/>
-          <stop offset="75%" stop-color="#6366f1" stop-opacity="0.7"/>
-          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-
-      <!-- Glowing Energy Orb (Left Hand) -->
-      <g class="energy-orb-right">
-        <circle cx="78" cy="186" r="38" fill="url(#blueOrb)"/>
-        <circle cx="78" cy="186" r="14" fill="#e0f2fe"/>
-      </g>
-      <g class="energy-ring-right">
-        <circle cx="78" cy="186" r="32" stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="10 8" opacity="0.85"/>
-        <circle cx="78" cy="186" r="44" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="6 10" opacity="0.65"/>
-      </g>
-
-      <!-- Uniform Shoulders & Body -->
-      <path d="M110 185 C120 165, 200 165, 224 188 L244 360 L96 360 Z" fill="url(#heroSuitGrad)" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.4"/>
-      <!-- High Collar -->
-      <path d="M138 156 L194 156 L202 184 Q166 196 130 184 Z" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-      <!-- Left Arm Raised Toward Energy Orb -->
-      <path d="M122 192 L82 206 L74 224 L132 216 Z" fill="#1e293b"/>
-
-      <!-- Neck -->
-      <rect x="155" y="138" width="22" height="24" rx="8" fill="#fde6d2"/>
-
-      <!-- Face -->
-      <path d="M138 106 C138 130, 148 146, 166 148 C184 146, 194 130, 194 106 C194 90, 182 78, 166 78 C150 78, 138 90, 138 106 Z" fill="#ffedd5"/>
-
-      <!-- Black Blindfold -->
-      <path d="M134 100 Q166 95 198 100 L196 118 Q166 122 136 118 Z" fill="#0b0f19" stroke="#334155" stroke-width="1"/>
-
-      <!-- Glowing Six Eyes -->
-      <g class="gojo-six-eyes">
-        <ellipse cx="154" cy="109" rx="5.5" ry="2.2" fill="#38bdf8"/>
-        <ellipse cx="178" cy="109" rx="5.5" ry="2.2" fill="#38bdf8"/>
-        <circle cx="154" cy="109" r="1.4" fill="#e0f2fe"/>
-        <circle cx="178" cy="109" r="1.4" fill="#e0f2fe"/>
-      </g>
-
-      <!-- Confident Smile -->
-      <path d="M158 133 Q167 137 175 132" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none"/>
-
-      <!-- Spiky White Anime Hair -->
-      <g class="hero-hair">
-        <path d="M128 102 L114 88 L134 86 L124 64 L148 74 L146 50 L164 68 L174 44 L182 68 L202 52 L196 76 L218 68 L206 88 L224 94 L204 104 Q166 86 128 102 Z" fill="url(#heroHairGrad)"/>
-        <path d="M138 96 L146 104 L156 93 L166 102 L176 93 L186 104 L194 96 Q166 88 138 96 Z" fill="#cbd5e1" opacity="0.65"/>
-      </g>
-    </svg>
+    <!-- ===== RIGHT-SIDE ANIMATED MANDIR + BOY SVG (PHOTO 3) ===== -->
+    <div class="anime-photo-right">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#bae6fd"/>
+            <stop offset="100%" stop-color="#fef3c7"/>
+          </linearGradient>
+          <linearGradient id="mandirStone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+          <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e2e8f0"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+        </defs>
+        <rect width="200" height="200" fill="url(#skyGrad)"/>
+        <circle cx="155" cy="36" r="26" fill="#fde047" opacity="0.7"/>
+        <polygon points="100,30 132,90 68,90" fill="url(#mandirStone)" stroke="#78350f" stroke-width="1"/>
+        <rect x="74" y="90" width="52" height="58" fill="url(#mandirStone)" stroke="#78350f" stroke-width="1"/>
+        <rect x="88" y="106" width="24" height="42" rx="12" fill="#451a03"/>
+        <polygon points="100,14 106,30 94,30" fill="#fde047"/>
+        <g class="mandir-flag">
+          <line x1="100" y1="14" x2="100" y2="30" stroke="#78350f" stroke-width="2"/>
+          <polygon points="100,14 126,20 100,26" fill="#f97316"/>
+        </g>
+        <rect x="52" y="148" width="96" height="8" fill="#d97706"/>
+        <rect x="40" y="156" width="120" height="10" fill="#b45309"/>
+        <rect x="0" y="166" width="200" height="34" fill="#92400e"/>
+        <circle cx="22" cy="110" r="26" fill="#15803d"/>
+        <circle cx="180" cy="108" r="28" fill="#166534"/>
+        <path d="M98,200 L104,154 Q132,140 160,154 L166,200 Z" fill="url(#shirtGrad)" stroke="#475569" stroke-width="1"/>
+        <rect x="124" y="130" width="16" height="22" rx="6" fill="#e5b391"/>
+        <ellipse cx="132" cy="112" rx="20" ry="23" fill="#f1c27d"/>
+        <path d="M111,110 Q112,86 134,86 Q154,87 153,110 Q144,97 132,99 Q120,97 111,110 Z" fill="#1e293b"/>
+        <g class="boy-blink">
+          <circle cx="125" cy="112" r="2.6" fill="#0f172a"/>
+          <circle cx="140" cy="112" r="2.6" fill="#0f172a"/>
+        </g>
+        <path d="M126,123 Q133,128 139,122" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
   </div>
 
-  <!-- ===== GOJO SATORU STYLE ANIMATED MASCOT (BOTTOM-LEFT) ===== -->
-  <div class="study-buddy gojo-buddy no-print" title="Study Helper" onclick="alert('You can do it! Study a little every day and you will get great marks!')">
+  <!-- ===== BOTTOM-LEFT GOJO SATORU MASCOT (PHOTO 1 - NO CHANGE) ===== -->
+  <div class="study-buddy gojo-buddy no-print" title="Study Helper"
+       onclick="alert('You can do it! Study a little every day and you will get great marks!')">
     <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="gojoBg" cx="50%" cy="45%" r="55%">
@@ -1718,10 +1711,33 @@
     document.querySelector(".topic-form").before(quick);
     title.addEventListener("keydown", (e) => { if (e.key === "Enter") window.addTopic(); });
 
+    // ===== POPUP ALERT WITH GOJO CHARACTER (PHOTO 2) =====
     window.alert = (text) => {
       const m = document.createElement("div");
       m.className = "pu-modal";
-      m.innerHTML = '<div class="pu-box" role="alertdialog"><b>🤓</b><p></p><button type="button">OK</button></div>';
+      m.innerHTML =
+        '<div class="pu-box" role="alertdialog">' +
+        '<div class="pu-gojo-icon">' +
+        '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+        '<radialGradient id="gojoPopBg" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#1e293b"/><stop offset="70%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient>' +
+        '<linearGradient id="gojoPopHair" x1="20" y1="10" x2="80" y2="55"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>' +
+        '<linearGradient id="gojoPopAura" x1="0" y1="0" x2="100" y2="100"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>' +
+        '</defs>' +
+        '<circle class="gojo-aura-ring" cx="50" cy="50" r="46" stroke="url(#gojoPopAura)" stroke-width="2" stroke-dasharray="10 6" opacity="0.9"/>' +
+        '<circle cx="50" cy="50" r="41" fill="url(#gojoPopBg)" stroke="#38bdf8" stroke-width="2"/>' +
+        '<path d="M24 83 C26 70, 36 65, 50 65 C64 65, 74 70, 76 83 A41 41 0 0 1 24 83 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>' +
+        '<path d="M35 66 L50 74 L65 66 L63 80 C55 83, 45 83, 37 80 Z" fill="#1e293b"/>' +
+        '<rect x="44" y="60" width="12" height="10" rx="4" fill="#fde6d2"/>' +
+        '<path d="M33 43 C33 56, 39 65, 50 66 C61 65, 67 56, 67 43 C67 34, 60 28, 50 28 C40 28, 33 34, 33 43 Z" fill="#ffedd5"/>' +
+        '<path d="M31 40 Q50 37 69 40 L68 51 Q50 53 32 51 Z" fill="#0b0f19" stroke="#1e293b" stroke-width="1"/>' +
+        '<g class="gojo-six-eyes"><ellipse cx="42" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/><ellipse cx="58" cy="45.5" rx="3.2" ry="1.4" fill="#38bdf8"/><circle cx="42" cy="45.5" r="0.9" fill="#e0f2fe"/><circle cx="58" cy="45.5" r="0.9" fill="#e0f2fe"/></g>' +
+        '<path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+        '<path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoPopHair)"/>' +
+        '<path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/>' +
+        '</svg>' +
+        '</div>' +
+        '<p></p><button type="button">OK</button></div>';
       m.querySelector("p").textContent = text;
       m.querySelector("button").onclick = () => m.remove();
       document.body.appendChild(m);
