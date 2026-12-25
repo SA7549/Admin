@@ -901,6 +901,7 @@
 
 
 
+
 <!-- Planner animated upgrade: </body> se theek pehle paste karein -->
 <style>
   body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.22;animation:puDrift 14s ease-in-out infinite alternate}
@@ -968,6 +969,23 @@
   @keyframes puHue{0%,100%{border-color:#38bdf8}33%{border-color:#a855f7}66%{border-color:#f472b6}}
   @keyframes puBob{50%{translate:0 -6px}}
   @keyframes puBeat{50%{scale:1.05;box-shadow:0 0 18px #38bdf8aa}}
+  #authCard{max-width:560px!important;padding:44px 22px}
+  #authCard::before{content:"🎓";display:block;font-size:80px;animation:puFloat 2.5s ease-in-out infinite}
+  #authCard h2{font-size:28px}.google-btn{padding:18px;font-size:17px}
+  .pu-modal{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:16px;background:#020617cc}
+  .pu-box{width:min(460px,100%);padding:34px 22px;text-align:center;border-radius:28px;background:linear-gradient(150deg,#4c1d95,#0c4a6e);border:3px solid #fbbf24;box-shadow:0 0 50px #a855f7;animation:puBoing .6s cubic-bezier(.2,1.6,.4,1)}
+  .pu-box b{display:block;font-size:84px;animation:puFloat 1.4s ease-in-out infinite}
+  .pu-box p{font-size:20px;font-weight:800;line-height:1.5}
+  .pu-box button{width:100%;padding:16px;font-size:18px}
+  .pu-hero{text-align:center;border-radius:22px;padding:20px;margin-bottom:16px;background:linear-gradient(120deg,#7c3aed,#db2777,#ea580c,#7c3aed);background-size:300% auto;animation:puFlow 6s linear infinite}
+  .pu-hero big{display:block;font-size:64px;font-weight:900}
+  .pu-hero div{font-weight:800}
+  .pu-hero .pu-quick{justify-content:center;margin:14px 0 0}
+  .pu-hero .pu-quick button{background:#fff;color:#4c1d95}
+  #examDate{min-height:56px;font-size:18px;color-scheme:dark}
+  .pu-step{display:flex;gap:6px;justify-content:center;margin-top:8px}
+  .pu-step button{flex:1;font-size:20px;padding:6px}
+  @keyframes puBoing{from{scale:.3;opacity:0}}
   @keyframes puDrift{to{transform:translate(12vw,10vh) scale(1.2)}}
   @keyframes puFloat{50%{transform:translateY(-22px) rotate(12deg)}}
   @keyframes puFlow{to{background-position:250% center}}
@@ -1083,6 +1101,57 @@
     watch();
     new MutationObserver(watch).observe(document.getElementById("appWrap"), { childList: true, subtree: true });
   }
+  // Saade alert ki jagah bada mazedar popup
+  window.alert = (text) => {
+    const m = document.createElement("div");
+    m.className = "pu-modal";
+    m.innerHTML = '<div class="pu-box" role="alertdialog"><b>🤓</b><p></p><button type="button">Theek hai 👍</button></div>';
+    m.querySelector("p").textContent = text;
+    m.querySelector("button").onclick = () => m.remove();
+    document.body.appendChild(m);
+  };
+  // Exam date ka bada countdown
+  const date = document.getElementById("examDate");
+  const hero = document.createElement("div");
+  hero.className = "pu-hero";
+  hero.innerHTML = '<div>🎯 Mission Board Exam</div><big></big><div class="pu-say"></div><div class="pu-week"></div><div class="pu-quick"></div>';
+  date.closest(".grid-2").before(hero);
+  function refresh() {
+    const big = hero.querySelector("big"), say = hero.querySelector(".pu-say");
+    const days = date.value ? Math.round((new Date(date.value + "T00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
+    big.textContent = days === null ? "📅" : days < 0 ? "⌛" : days;
+    say.textContent = days === null ? "Exam date chuno, ulti ginti shuru karo!" : days < 0 ? "Yeh date nikal chuki hai, nayi chuno." : days <= 30 ? "din baaki 🔥 Ab full power!" : days <= 90 ? "din baaki 💪 Roz thoda, pakka result!" : "din baaki 🚀 Shandaar shuruaat karo!";
+    let total = 0;
+    for (let i = 0; i < 7; i++) total += parseFloat(document.getElementById("h" + i).value) || 0;
+    hero.querySelector(".pu-week").textContent = "⏱️ Hafte mein " + total + " ghante padhai";
+  }
+  [30, 60, 90].forEach((n) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "+" + n + " din";
+    b.onclick = () => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      date.value = d.toLocaleDateString("en-CA");
+      refresh();
+    };
+    hero.querySelector(".pu-quick").appendChild(b);
+  });
+  document.querySelectorAll(".day-box").forEach((box) => {
+    const input = box.querySelector("input"), row = document.createElement("div");
+    row.className = "pu-step";
+    [["−", -0.5], ["+", 0.5]].forEach(([label, diff]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.onclick = () => { input.value = Math.min(16, Math.max(0, (parseFloat(input.value) || 0) + diff)); refresh(); };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+  document.getElementById("step1").addEventListener("input", refresh);
+  new MutationObserver(refresh).observe(document.getElementById("countdown"), { childList: true });
+  refresh();
 })();
 </script>
 
