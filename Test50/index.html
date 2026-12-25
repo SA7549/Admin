@@ -25,7 +25,81 @@
       justify-content: space-between;
       align-items: center;
       text-align: center;
+      overflow-x: hidden;
     }
+
+    /* ===== UNIQUE CURTAIN / PORTAL REVEAL ===== */
+    .t50-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 35%, #3b0764 0%, #1e1b4b 48%, #040714 100%);
+      clip-path: circle(150% at 50% 50%);
+      -webkit-clip-path: circle(150% at 50% 50%);
+      transition: clip-path 0.9s cubic-bezier(.77, 0, .18, 1),
+                  -webkit-clip-path 0.9s cubic-bezier(.77, 0, .18, 1),
+                  opacity 0.5s ease 0.45s;
+    }
+    .t50-curtain.open {
+      clip-path: circle(0% at 50% 50%);
+      -webkit-clip-path: circle(0% at 50% 50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .t50-curtain-box {
+      width: min(460px, calc(100% - 28px));
+      padding: 32px 22px;
+      border-radius: 26px;
+      background: rgba(9, 17, 36, 0.88);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 38px rgba(251, 191, 36, 0.25);
+      backdrop-filter: blur(14px);
+    }
+    .t50-curtain-tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .t50-curtain-title {
+      margin: 14px 0 8px;
+      font-size: clamp(24px, 6vw, 36px);
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8, #fde047);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 4.5s linear infinite;
+    }
+    .t50-curtain-sub {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .t50-curtain-btn {
+      padding: 12px 30px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 900;
+      color: #090d1e;
+      background: linear-gradient(135deg, #fde047, #fb923c, #38bdf8);
+      box-shadow: 0 10px 26px rgba(251, 146, 60, 0.4);
+      transition: transform 0.2s ease;
+    }
+    .t50-curtain-btn:hover { transform: translateY(-2px) scale(1.04); }
+
     .box {
       background: linear-gradient(160deg, rgba(14, 27, 56, 0.92), rgba(7, 14, 30, 0.97));
       border: 1px solid rgba(125, 211, 252, 0.34);
@@ -41,14 +115,8 @@
       animation: fadeUp 0.45s ease-out;
     }
     @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     h2 {
       margin: 0 0 10px;
@@ -129,6 +197,100 @@
     .back-link:hover {
       color: #38bdf8;
     }
+
+    /* ===== UNIQUE MYSTIC / DOCTOR STRANGE-STYLE MASCOT ===== */
+    .mystic-buddy {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 900;
+      width: 84px;
+      height: 84px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.72));
+      animation: mysticFloat 3.1s ease-in-out infinite;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .mystic-buddy:hover {
+      transform: scale(1.15) rotate(4deg);
+      filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.95)) drop-shadow(0 0 14px rgba(168, 85, 247, 0.8));
+    }
+    @keyframes mysticFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(-3deg); }
+    }
+    .mystic-ring {
+      transform-origin: 50px 50px;
+      animation: mysticSpin 7s linear infinite;
+    }
+    @keyframes mysticSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== MODAL BANNER ===== */
+    .mystic-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100001;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(4, 8, 22, 0.82);
+      backdrop-filter: blur(8px);
+    }
+    .mystic-card {
+      width: min(440px, 100%);
+      padding: 30px 22px 24px;
+      border-radius: 26px;
+      background: linear-gradient(155deg, #3b0764 0%, #1e1b4b 55%, #091124 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 48px rgba(251, 191, 36, 0.4), 0 0 26px rgba(168, 85, 247, 0.35);
+      animation: fadeUp 0.35s ease-out;
+    }
+    .mystic-card-icon {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 12px;
+      animation: mysticFloat 2.5s ease-in-out infinite;
+    }
+    .mystic-card h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8, #fde047);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlowSlow 4.5s linear infinite;
+    }
+    .mystic-card p {
+      margin: 0 0 20px;
+      color: #e2e8f0;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .mystic-card button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 900;
+      color: #090d1e;
+      background: linear-gradient(135deg, #fde047, #fb923c, #38bdf8);
+    }
+    .mystic-pop {
+      position: fixed;
+      z-index: 100002;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
     footer {
       padding: 16px 10px 8px;
       width: 100%;
@@ -151,9 +313,7 @@
       animation: rgbBorderGlowSlow 8s linear infinite;
       transition: transform 0.2s ease;
     }
-    .creator-pill:hover {
-      transform: translateY(-1px) scale(1.02);
-    }
+    .creator-pill:hover { transform: translateY(-1px) scale(1.02); }
     .creator-rgb-text {
       background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
       background-size: 240% auto;
@@ -164,34 +324,31 @@
       animation: rgbFlowSlow 7.5s linear infinite;
     }
     @keyframes rgbFlowSlow {
-      0% {
-        background-position: 0% center;
-      }
-      100% {
-        background-position: 240% center;
-      }
+      0% { background-position: 0% center; }
+      100% { background-position: 240% center; }
     }
     @keyframes rgbBorderGlowSlow {
-      0% {
-        border-color: rgba(255, 59, 92, 0.72);
-        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
-      }
-      33% {
-        border-color: rgba(46, 196, 182, 0.75);
-        box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
-      }
-      66% {
-        border-color: rgba(168, 85, 247, 0.78);
-        box-shadow: 0 0 22px rgba(168, 85, 247, 0.28);
-      }
-      100% {
-        border-color: rgba(255, 59, 92, 0.72);
-        box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
-      }
+      0% { border-color: rgba(255, 59, 92, 0.72); box-shadow: 0 0 20px rgba(255, 59, 92, 0.26); }
+      33% { border-color: rgba(46, 196, 182, 0.75); box-shadow: 0 0 20px rgba(56, 189, 248, 0.28); }
+      66% { border-color: rgba(168, 85, 247, 0.78); box-shadow: 0 0 22px rgba(168, 85, 247, 0.28); }
+      100% { border-color: rgba(255, 59, 92, 0.72); box-shadow: 0 0 20px rgba(255, 59, 92, 0.26); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <!-- ===== UNIQUE CURTAIN OVERLAY ===== -->
+  <div class="t50-curtain" id="t50Curtain">
+    <div class="t50-curtain-box">
+      <div class="t50-curtain-tag">MYSTIC VAULT ENTRY</div>
+      <h1 class="t50-curtain-title">Welcome to Test 50</h1>
+      <p class="t50-curtain-sub">Pick your subject and sharpen your board exam prep.</p>
+      <button type="button" class="t50-curtain-btn" onclick="openTest50Curtain()">Enter Portal →</button>
+    </div>
+  </div>
+
   <div class="box">
     <h2>WELCOME TO TEST 50</h2>
     <div class="creator-banner">@SHIVANAND ARYAN</div>
@@ -226,10 +383,96 @@
     <a class="back-link" href="https://sa7549.github.io/Admin/">← Back to Admin</a>
   </div>
 
+  <!-- ===== NEW MYSTIC MASCOT ===== -->
+  <div class="mystic-buddy" title="Mystic Guardian — Click for Welcome Banner" onclick="openMysticBanner(event)">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="mysticBg" cx="50%" cy="42%" r="60%">
+          <stop offset="0%" stop-color="#7e22ce"/>
+          <stop offset="65%" stop-color="#312e81"/>
+          <stop offset="100%" stop-color="#090d1e"/>
+        </radialGradient>
+        <linearGradient id="mysticGold" x1="0" y1="0" x2="100" y2="100">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="50%" stop-color="#fb923c"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+      </defs>
+      <circle class="mystic-ring" cx="50" cy="50" r="46" stroke="url(#mysticGold)" stroke-width="2.2" stroke-dasharray="9 6"/>
+      <circle cx="50" cy="50" r="41" fill="url(#mysticBg)" stroke="#fbbf24" stroke-width="2"/>
+      <!-- Mystic Cloak Collar -->
+      <path d="M18 82 Q50 62 82 82 A41 41 0 0 1 18 82 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="1.5"/>
+      <!-- Glowing Eye of Agamotto Emblem -->
+      <polygon points="50,24 68,50 50,76 32,50" fill="#0f172a" stroke="#fde047" stroke-width="2.2"/>
+      <ellipse cx="50" cy="50" rx="13" ry="7.5" fill="#fde047"/>
+      <circle cx="50" cy="50" r="4.2" fill="#38bdf8"/>
+    </svg>
+  </div>
+
   <footer>
     <div class="creator-pill">
       <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const curtain = document.getElementById("t50Curtain");
+      try {
+        if (sessionStorage.getItem("t50Entered")) curtain.style.display = "none";
+      } catch (e) {}
+    })();
+
+    function openTest50Curtain() {
+      const curtain = document.getElementById("t50Curtain");
+      if (!curtain) return;
+      try { sessionStorage.setItem("t50Entered", "1"); } catch (e) {}
+      curtain.classList.add("open");
+      setTimeout(() => { curtain.style.display = "none"; }, 950);
+    }
+
+    function openMysticBanner(e) {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const cx = e ? e.clientX : window.innerWidth - 60;
+        const cy = e ? e.clientY : window.innerHeight - 60;
+        for (let i = 0; i < 24; i++) {
+          const p = document.createElement("i");
+          p.className = "mystic-pop";
+          p.style.left = cx + "px";
+          p.style.top = cy + "px";
+          p.style.background = ["#fde047", "#fb923c", "#a855f7", "#38bdf8"][i % 4];
+          document.body.appendChild(p);
+          p.animate(
+            [
+              { transform: "none", opacity: 1 },
+              { transform: `translate(${Math.random() * 240 - 120}px, ${Math.random() * 240 - 160}px) rotate(540deg)`, opacity: 0 }
+            ],
+            { duration: 920, easing: "ease-out" }
+          ).onfinish = () => p.remove();
+        }
+      }
+
+      const modal = document.createElement("div");
+      modal.className = "mystic-modal";
+      modal.innerHTML =
+        '<div class="mystic-card" role="dialog" aria-modal="true">' +
+          '<div class="mystic-card-icon">' +
+            '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+              '<circle class="mystic-ring" cx="50" cy="50" r="46" stroke="#fde047" stroke-width="2.2" stroke-dasharray="9 6"/>' +
+              '<circle cx="50" cy="50" r="41" fill="#312e81" stroke="#fbbf24" stroke-width="2"/>' +
+              '<polygon points="50,24 68,50 50,76 32,50" fill="#0f172a" stroke="#fde047" stroke-width="2.2"/>' +
+              '<ellipse cx="50" cy="50" rx="13" ry="7.5" fill="#fde047"/>' +
+              '<circle cx="50" cy="50" r="4.2" fill="#38bdf8"/>' +
+            '</svg>' +
+          '</div>' +
+          '<h3>Welcome to Test 50</h3>' +
+          '<p>50 high-value questions, one subject at a time. Stay sharp and beat your own score!</p>' +
+          '<button type="button">Start Practicing ✨</button>' +
+        '</div>';
+      modal.querySelector("button").onclick = () => modal.remove();
+      modal.addEventListener("click", (ev) => { if (ev.target === modal) modal.remove(); });
+      document.body.appendChild(modal);
+    }
+  </script>
 </body>
 </html>
