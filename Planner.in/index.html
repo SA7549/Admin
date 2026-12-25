@@ -1812,16 +1812,6 @@
       day.textContent = "✅";
       setTimeout(() => intro.classList.add("open"), 500);
       setTimeout(() => intro.remove(), 1500);
-)
-  if (elapsed >= duration) {
-        clearInterval(tick);
-        day.textContent = "31";
-        pct.textContent = "100%";
-        bar.style.width = "100%";
-        setTimeout(() => { day.textContent = "✅"; }, 350);
-        setTimeout(() => intro.classList.add("open"), 900);
-        setTimeout(() => intro.remove(), 1900);
-      }
     }
   }, 50);
 })();
