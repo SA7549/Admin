@@ -2010,21 +2010,21 @@ deviceInfo: navigator.platform || "Web"
 
 
 function userKey() { return "proSmartStudyV4_" + (user ? user.uid : "guest"); }
-    function loadUserState() {
-      let saved = {};
-      try {
-        const legacy = localStorage.getItem("proSmartStudyV4");
-        if (legacy && !localStorage.getItem(userKey())) {
-          localStorage.setItem(userKey(), legacy);
-          localStorage.removeItem("proSmartStudyV4");
-        }
-        saved = JSON.parse(localStorage.getItem(userKey())) || {};
-      } catch {}
-      state = JSON.parse(JSON.stringify({ ...defaultState, ...saved }));
-      if (state.arrangeMode !== "custom") state.arrangeMode = "alpha";
-    }
+function loadUserState() {
+let saved = {};
+try {
+const legacy = localStorage.getItem("proSmartStudyV4");
+if (legacy && !localStorage.getItem(userKey())) {
+localStorage.setItem(userKey(), legacy);
+localStorage.removeItem("proSmartStudyV4");
+}
+saved = JSON.parse(localStorage.getItem(userKey())) || {};
+} catch {}
+state = JSON.parse(JSON.stringify({ ...defaultState, ...saved }));
+if (state.arrangeMode !== "custom") state.arrangeMode = "alpha";
+}
 
-    function showApp() {
+function showApp() {
 loadUserState();
 
 document.getElementById("authCard").style.display = "none";
@@ -2629,66 +2629,66 @@ logEvent("TOPIC_ADDED", `${title} (${hours}h, ${priority})`);
 
 
 window.editTopic = (id) => {
-      const t = state.topics.find((x) => x.id === id);
-      if (!t) return;
-      const m = document.createElement("div");
-      m.className = "pu-modal";
-      const days = DAY_NAMES.map((d, i) => `<option value="${i}">${d}</option>`).join("");
-      m.innerHTML = `<div class="pu-box" style="text-align:left;max-height:92vh;overflow:auto">
-        <label>Subject and Chapter</label><input name="title">
-        <label>Best Day</label><select name="preferredDay"><option value="any">Any Day (Auto)</option>${days}</select>
-        <label>Need Level</label><select name="priority"><option>Weak</option><option>Medium</option><option>Strong</option></select>
-        <label>Hours</label><input name="hours" type="number" min="0.5" max="10" step="0.5">
-        <label>Study Link</label><input name="link" type="url">
-        <label>Level</label><select name="level"><option value="">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select>
-        <button type="button" data-a="save" style="margin-top:12px">Save</button>
-        <button type="button" data-a="cancel" class="btn-secondary" style="margin-top:8px">Cancel</button></div>`;
-      const f = (n) => m.querySelector(`[name="${n}"]`);
-      ["title", "preferredDay", "priority", "hours", "link"].forEach((n) => { f(n).value = t[n] ?? ""; });
-      f("level").value = [1, 2, 3].includes(t.level) ? String(t.level) : "";
-      m.querySelector('[data-a="cancel"]').onclick = () => m.remove();
-      m.querySelector('[data-a="save"]').onclick = () => {
-        const title = f("title").value.trim();
-        if (!title) { f("title").focus(); return; }
-        const c = {
-          title,
-          preferredDay: f("preferredDay").value,
-          priority: f("priority").value,
-          hours: Math.max(0.5, parseFloat(f("hours").value) || 1),
-          link: safeUrl(f("link").value),
-          level: Number(f("level").value) || (window.puLevel ? window.puLevel(title) : 2)
-        };
-        Object.assign(t, c);
-        state.schedule.filter((x) => x.id === id && !x.done).forEach((x) => Object.assign(x, c));
-        m.remove();
-        save();
-        logEvent("TOPIC_EDITED", title);
-      };
-      document.body.appendChild(m);
-    };
+const t = state.topics.find((x) => x.id === id);
+if (!t) return;
+const m = document.createElement("div");
+m.className = "pu-modal";
+const days = DAY_NAMES.map((d, i) => `<option value="${i}">${d}</option>`).join("");
+m.innerHTML = `<div class="pu-box" style="text-align:left;max-height:92vh;overflow:auto">
+<label>Subject and Chapter</label><input name="title">
+<label>Best Day</label><select name="preferredDay"><option value="any">Any Day (Auto)</option>${days}</select>
+<label>Need Level</label><select name="priority"><option>Weak</option><option>Medium</option><option>Strong</option></select>
+<label>Hours</label><input name="hours" type="number" min="0.5" max="10" step="0.5">
+<label>Study Link</label><input name="link" type="url">
+<label>Level</label><select name="level"><option value="">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select>
+<button type="button" data-a="save" style="margin-top:12px">Save</button>
+<button type="button" data-a="cancel" class="btn-secondary" style="margin-top:8px">Cancel</button></div>`;
+const f = (n) => m.querySelector(`[name="${n}"]`);
+["title", "preferredDay", "priority", "hours", "link"].forEach((n) => { f(n).value = t[n] ?? ""; });
+f("level").value = [1, 2, 3].includes(t.level) ? String(t.level) : "";
+m.querySelector('[data-a="cancel"]').onclick = () => m.remove();
+m.querySelector('[data-a="save"]').onclick = () => {
+const title = f("title").value.trim();
+if (!title) { f("title").focus(); return; }
+const c = {
+title,
+preferredDay: f("preferredDay").value,
+priority: f("priority").value,
+hours: Math.max(0.5, parseFloat(f("hours").value) || 1),
+link: safeUrl(f("link").value),
+level: Number(f("level").value) || (window.puLevel ? window.puLevel(title) : 2)
+};
+Object.assign(t, c);
+state.schedule.filter((x) => x.id === id && !x.done).forEach((x) => Object.assign(x, c));
+m.remove();
+save();
+logEvent("TOPIC_EDITED", title);
+};
+document.body.appendChild(m);
+};
 
-    const UNDO_KEY = "proSmartStudyV4_undo";
-    function keepUndo() {
-      try { localStorage.setItem(UNDO_KEY + user.uid, JSON.stringify(state)); } catch {}
-    }
-    window.undoDelete = () => {
-      const old = localStorage.getItem(UNDO_KEY + user.uid);
-      if (!old) { alert("Nothing to undo."); return; }
-      state = JSON.parse(old);
-      localStorage.removeItem(UNDO_KEY + user.uid);
-      save();
-    };
-    window.deleteTopic = (id) => {
-      const t = state.topics.find((x) => x.id === id);
-      if (!t || !confirm("Remove this topic?\n" + t.title)) return;
-      keepUndo();
-      state.topics = state.topics.filter((x) => x.id !== id);
-      state.schedule = state.schedule.filter((x) => x.id !== id || x.done);
-      save();
-      logEvent("TOPIC_DELETED", String(id));
-    };
+const UNDO_KEY = "proSmartStudyV4_undo";
+function keepUndo() {
+try { localStorage.setItem(UNDO_KEY + user.uid, JSON.stringify(state)); } catch {}
+}
+window.undoDelete = () => {
+const old = localStorage.getItem(UNDO_KEY + user.uid);
+if (!old) { alert("Nothing to undo."); return; }
+state = JSON.parse(old);
+localStorage.removeItem(UNDO_KEY + user.uid);
+save();
+};
+window.deleteTopic = (id) => {
+const t = state.topics.find((x) => x.id === id);
+if (!t || !confirm("Remove this topic?\n" + t.title)) return;
+keepUndo();
+state.topics = state.topics.filter((x) => x.id !== id);
+state.schedule = state.schedule.filter((x) => x.id !== id || x.done);
+save();
+logEvent("TOPIC_DELETED", String(id));
+};
 
-    function allocateTasks(tasksList, startDate) {
+function allocateTasks(tasksList, startDate) {
 
 const allocated = [];
 
@@ -3878,21 +3878,21 @@ intro.querySelector(".top").textContent = new Date().toLocaleDateString("en-IN",
 const day = intro.querySelector(".day"), pct = intro.querySelector(".pct"), t0 = Date.now();
 
 const today = new Date().getDate(), bar = intro.querySelector(".bar i");
-  const gap = Math.min(260, Math.max(90, 3000 / today));
-  let n = 0;
-  (function next() {
-    n++;
-    day.textContent = n;
-    day.animate([{ transform: "rotateX(-90deg)", opacity: 0.2 }, { transform: "none", opacity: 1 }], 90);
-    pct.textContent = Math.round(n / today * 100) + "%";
-    bar.style.width = n / today * 100 + "%";
-    if (n < today) { setTimeout(next, gap); return; }
-    setTimeout(() => {
-      day.textContent = "✅";
-      setTimeout(() => intro.classList.add("open"), 700);
-      setTimeout(() => intro.remove(), 1700);
-    }, 600);
-  })();
+const gap = Math.min(260, Math.max(90, 3000 / today));
+let n = 0;
+(function next() {
+n++;
+day.textContent = n;
+day.animate([{ transform: "rotateX(-90deg)", opacity: 0.2 }, { transform: "none", opacity: 1 }], 90);
+pct.textContent = Math.round(n / today * 100) + "%";
+bar.style.width = n / today * 100 + "%";
+if (n < today) { setTimeout(next, gap); return; }
+setTimeout(() => {
+day.textContent = "✅";
+setTimeout(() => intro.classList.add("open"), 700);
+setTimeout(() => intro.remove(), 1700);
+}, 600);
+})();
 
 })();
 
@@ -3903,17 +3903,17 @@ const today = new Date().getDate(), bar = intro.querySelector(".bar i");
 
 <!-- planner-v2 -->
 <style>
-  .topic-list .actions button{padding:4px 8px;font-size:.72rem}
-  .topic-list .actions .btn-edit{background:#38bdf8;color:#061021}
-  .topic-list .actions .btn-del{font-size:.62rem;padding:3px 6px;margin-left:12px;opacity:.75}
+.topic-list .actions button{padding:4px 8px;font-size:.72rem}
+.topic-list .actions .btn-edit{background:#38bdf8;color:#061021}
+.topic-list .actions .btn-del{font-size:.62rem;padding:3px 6px;margin-left:12px;opacity:.75}
 </style>
 <!-- planner-v5 -->
 <style>
-  @media print{
-    #animeSceneBg,.study-buddy.gojo-buddy,.pu-ripple,.pu-pop,.actions{display:none!important}
-    *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important}
-    .subj-bar-fill,.progress-fill{background:#38bdf8!important}
-  }
+@media print{
+#animeSceneBg,.study-buddy.gojo-buddy,.pu-ripple,.pu-pop,.actions{display:none!important}
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important}
+.subj-bar-fill,.progress-fill{background:#38bdf8!important}
+}
 </style>
 <script>
 window.addEventListener("beforeprint", () => { window.puPrinting = true; });
