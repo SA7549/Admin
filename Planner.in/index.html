@@ -3061,6 +3061,7 @@ setInterval(() => meteors.push({ x: Math.random() * w * 0.85, y: Math.random() *
 
 
 function draw() {
+if (window.puPrinting) { requestAnimationFrame(draw); return; }
 
 ctx.clearRect(0, 0, w, h);
 
@@ -3260,7 +3261,7 @@ const title = document.getElementById("tTitle");
 
 const quick = document.createElement("div"); quick.className = "pu-quick";
 
-["AI", "Biology", "Chemistry", "English", "Hindi", "Maths", "Physics", "Science", "Social Science"].forEach((name) => {
+["AI", "Physics", "Chemistry", "Biology", "Maths", "Hindi", "English", "Social Science"].forEach((name) => {
 
 const b = document.createElement("button"); b.type = "button"; b.className = "btn-outline"; b.textContent = name;
 
@@ -3684,49 +3685,17 @@ const today = new Date().getDate(), bar = intro.querySelector(".bar i");
   .topic-list .actions .btn-edit{background:#38bdf8;color:#061021}
   .topic-list .actions .btn-del{font-size:.62rem;padding:3px 6px;margin-left:12px;opacity:.75}
 </style>
-<!-- planner-folders -->
+<!-- planner-v5 -->
 <style>
-  .t-folder{border:1px solid var(--border);border-radius:12px;padding:8px}
-  .t-folder summary{cursor:pointer;font-weight:800;color:#fde047;padding:4px}
-  .t-folder .topic-chip{margin-top:8px}
+  @media print{
+    #animeSceneBg,.study-buddy.gojo-buddy,.pu-ripple,.pu-pop,.actions{display:none!important}
+    *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important}
+    .subj-bar-fill,.progress-fill{background:#38bdf8!important}
+  }
 </style>
 <script>
-(function () {
-  const list = document.getElementById("topicList");
-  const bar = document.querySelector(".arrange-bar");
-  const KEY = "proSmartStudyV4_folder";
-  const pick = document.createElement("select");
-  pick.innerHTML = '<option value="alpha">Folders: A B C</option><option value="num">Folders: 1 2 3</option>';
-  pick.value = localStorage.getItem(KEY) || "alpha";
-  bar.appendChild(pick);
-  const watch = new MutationObserver(group);
-  function group() {
-    watch.disconnect();
-    const chips = [...list.querySelectorAll(".topic-chip")];
-    if (chips.length) {
-      const folders = {};
-      chips.forEach((chip) => {
-        const title = chip.querySelector("strong").textContent.trim();
-        const num = title.match(/\d+/);
-        const name = pick.value === "num" ? (num ? String(Number(num[0])) : "Other") : title.charAt(0).toUpperCase();
-        (folders[name] = folders[name] || []).push(chip);
-      });
-      list.textContent = "";
-      Object.keys(folders).sort((a, b) => a.localeCompare(b, "en", { numeric: true })).forEach((name) => {
-        const box = document.createElement("details");
-        box.className = "t-folder";
-        box.open = true;
-        const head = document.createElement("summary");
-        head.textContent = "📁 " + name + " (" + folders[name].length + ")";
-        box.append(head, ...folders[name]);
-        list.appendChild(box);
-      });
-    }
-    watch.observe(list, { childList: true });
-  }
-  pick.onchange = () => { localStorage.setItem(KEY, pick.value); group(); };
-  group();
-})();
+window.addEventListener("beforeprint", () => { window.puPrinting = true; });
+window.addEventListener("afterprint", () => { window.puPrinting = false; });
 </script>
 </body>
 
