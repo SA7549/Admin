@@ -1197,7 +1197,45 @@
       logEvent("TOPIC_ADDED", `${title} (${hours}h, ${priority})`);
     };
 
-    window.deleteTopic = (id) => {
+    window.editTopic = (id) => {
+      const t = state.topics.find((x) => x.id === id);
+      if (!t) return;
+      const m = document.createElement("div");
+      m.className = "pu-modal";
+      m.innerHTML = `<div class="pu-box" role="dialog" style="text-align:left;max-height:92vh;overflow:auto">
+        <label>Subject &amp; Chapter</label><input name="title">
+        <label>Best Day</label><select name="preferredDay"><option value="any">Any Day (Auto)</option>${DAY_NAMES.map((d, i) => `<option value="${i}">${d}</option>`).join("")}</select>
+        <label>Need Level</label><select name="priority"><option value="Weak">Weak</option><option value="Medium">Medium</option><option value="Strong">Strong</option></select>
+        <label>Hours</label><input name="hours" type="number" min="0.5" max="10" step="0.5">
+        <label>Study Link</label><input name="link" type="url">
+        <label>Level</label><select name="level"><option value="">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select>
+        <div style="display:flex;gap:8px;margin-top:14px"><button type="button" data-a="cancel">Cancel</button><button type="button" data-a="save">Save</button></div></div>`;
+      const f = (n) => m.querySelector(`[name="${n}"]`);
+      ["title", "preferredDay", "priority", "hours", "link"].forEach((n) => { f(n).value = t[n] ?? ""; });
+      f("level").value = [1, 2, 3].includes(t.level) ? String(t.level) : "";
+      m.querySelector('[data-a="cancel"]').onclick = () => m.remove();
+      m.querySelector('[data-a="save"]').onclick = () => {
+        const title = f("title").value.trim();
+        if (!title) { f("title").focus(); return; }
+        const changes = {
+          title,
+          preferredDay: f("preferredDay").value,
+          priority: f("priority").value,
+          hours: Math.max(0.5, parseFloat(f("hours").value) || 1),
+          link: safeUrl(f("link").value),
+          level: Number(f("level").value) || (window.puLevel ? window.puLevel(title) : 2)
+        };
+        Object.assign(t, changes);
+        state.schedule.filter((s) => s.id === id && !s.done).forEach((s) => Object.assign(s, changes));
+        m.remove();
+        save();
+        logEvent("TOPIC_EDITED", title);
+      };
+      document.body.appendChild(m);
+    };
+
+    
+window.deleteTopic = (id) => {
       state.topics = state.topics.filter((t) => t.id !== id);
       save();
       logEvent("TOPIC_DELETED", String(id));
@@ -1397,6 +1435,7 @@
               <div class="actions">
                 <button type="button" class="btn-move" title="Move Up" onclick="moveTopic(${t.id}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
                 <button type="button" class="btn-move" title="Move Down" onclick="moveTopic(${t.id}, 1)" ${idx === sortedTopics.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="btn-del" onclick="editTopic(${t.id})">Edit</button>
                 <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
               </div>
             </div>`;
@@ -1684,6 +1723,7 @@
 
 
 
+
 <!-- Scene theme: </body> se theek pehle paste karein -->
 <style>
   #animeSceneBg{transition:background .8s}
@@ -1796,20 +1836,13 @@
   document.body.appendChild(intro);
   intro.querySelector(".top").textContent = new Date().toLocaleDateString("en-IN", { month: "long" }).toUpperCase();
   const day = intro.querySelector(".day"), pct = intro.querySelector(".pct"), t0 = Date.now();
-  let shown = 0;
+  day.textContent = new Date().getDate();
   const tick = setInterval(() => {
     const v = Math.min(100, Math.round((Date.now() - t0) / 55));
     pct.textContent = v + "%";
     intro.querySelector(".bar i").style.width = v + "%";
-    const d = Math.max(1, Math.round(v * 0.31));
-    if (d !== shown) {
-      shown = d;
-      day.textContent = d;
-      day.animate([{ transform: "rotateX(-90deg)", opacity: 0.2 }, { transform: "none", opacity: 1 }], 90);
-    }
     if (v === 100) {
       clearInterval(tick);
-      day.textContent = "✅";
       setTimeout(() => intro.classList.add("open"), 500);
       setTimeout(() => intro.remove(), 1500);
     }
