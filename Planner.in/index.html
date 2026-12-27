@@ -1850,5 +1850,47 @@ window.deleteTopic = (id) => {
 })();
 </script>
 
+<!-- Calendar count intro + compact Edit/Remove -->
+<style>
+  #scCal .day small{font-size:34px;margin-left:4px;vertical-align:middle}
+  .topic-list .topic-chip{flex-wrap:nowrap}
+  .topic-list .topic-chip > div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+  .topic-list .topic-chip .actions{margin-left:auto;flex-wrap:nowrap;flex-shrink:0;gap:4px}
+  .topic-list .actions button{padding:4px 7px;font-size:.7rem;border-radius:7px}
+  .topic-list .actions button[onclick^="editTopic"]{background:#38bdf8;color:#061021}
+</style>
+<script>
+(function () {
+  const old = document.getElementById("scIntro");
+  if (!old) return;
+  const intro = old.cloneNode(true);
+  old.replaceWith(intro);
+  const day = intro.querySelector(".day");
+  const pct = intro.querySelector(".pct");
+  const bar = intro.querySelector(".bar i");
+  const today = new Date().getDate();
+  const speed = Math.min(250, Math.round(2800 / Math.max(1, today - 1)));
+  let n = 1;
+  function show() {
+    const p = Math.round((n / today) * 100);
+    day.textContent = n;
+    pct.textContent = p + "%";
+    bar.style.width = p + "%";
+  }
+  function next() {
+    if (n < today) { n++; show(); setTimeout(next, speed); return; }
+    setTimeout(() => {
+      day.innerHTML = today + "<small>✅</small>";
+      setTimeout(() => {
+        intro.classList.add("open");
+        setTimeout(() => intro.remove(), 1000);
+      }, 800);
+    }, 500);
+  }
+  show();
+  setTimeout(next, speed);
+})();
+</script>
+
 </body>
 </html>
