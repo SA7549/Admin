@@ -2095,47 +2095,32 @@ if (el) obs.observe(el, { attributes: true, attributeFilter: ["class"] });
 if (app) obs.observe(app, { attributes: true, attributeFilter: ["style"] });
 setScene();
 
-/* splash intro (once per session) */
-let seen = false;
-try { seen = sessionStorage.getItem("scIntroSeen") === "1"; } catch (e) {}
-if (!seen) {
+/* splash intro: pehle wala */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 const intro = document.createElement("div");
 intro.id = "scIntro";
-intro.innerHTML =
-'<div id="scCal"><div class="top">EXAM</div><div class="day">00</div></div>' +
-'<p>Preparing your study vault…</p>' +
-'<div class="pct">0%</div>' +
-'<div class="bar"><i></i></div>';
+intro.innerHTML = '<div id="scCal"><div class="top"></div><div class="day">1</div></div><div>' +
+[..."SHIVANAND ARYAN"].map((c, i) => '<span style="animation-delay:' + i * 0.12 + 's">' + c + "</span>").join("") +
+'</div><div class="pct">0%</div><div class="bar"><i></i></div>';
 document.body.appendChild(intro);
-
-let pct = 0;
-const pctEl = intro.querySelector(".pct");
-const barEl = intro.querySelector(".bar i");
-const dayEl = intro.querySelector(".day");
-const tick = setInterval(() => {
-pct = Math.min(100, pct + 6 + Math.random() * 9);
-pctEl.textContent = Math.round(pct) + "%";
-barEl.style.width = pct + "%";
-dayEl.textContent = String(Math.round(pct)).padStart(2, "0");
-dayEl.style.animation = "none";
-void dayEl.offsetHeight;
-dayEl.style.animation = "scFlip .35s both";
-if (pct >= 100) {
-clearInterval(tick);
+intro.querySelector(".top").textContent = new Date().toLocaleDateString("en-IN", { month: "long" }).toUpperCase();
+const day = intro.querySelector(".day"), pct = intro.querySelector(".pct"), bar = intro.querySelector(".bar i");
+const today = new Date().getDate();
+const gap = Math.min(260, Math.max(90, 3000 / today));
+let n = 0;
+(function next() {
+n++;
+day.textContent = n;
+day.animate([{ transform: "rotateX(-90deg)", opacity: 0.2 }, { transform: "none", opacity: 1 }], 90);
+pct.textContent = Math.round(n / today * 100) + "%";
+bar.style.width = n / today * 100 + "%";
+if (n < today) { setTimeout(next, gap); return; }
 setTimeout(() => {
-intro.classList.add("open");
-try { sessionStorage.setItem("scIntroSeen", "1"); } catch (e) {}
-setTimeout(() => intro.remove(), 1000);
-}, 480);
-}
-}, 170);
-
-intro.addEventListener("click", () => {
-clearInterval(tick);
-intro.classList.add("open");
-try { sessionStorage.setItem("scIntroSeen", "1"); } catch (e) {}
-setTimeout(() => intro.remove(), 1000);
-});
+day.textContent = "✅";
+setTimeout(() => intro.classList.add("open"), 700);
+setTimeout(() => intro.remove(), 1700);
+}, 600);
+})();
 }
 })();
 </script>
@@ -2279,22 +2264,9 @@ signOut.parentElement.insertBefore(b, signOut);
   .drag-handle + div{margin-right:auto;flex:1;min-width:0}
   .topic-chip.dragging{border-color:#38bdf8;box-shadow:0 0 18px #38bdf8}
 
-  /* kam RAM wale phone ke liye */
-  html.lite *, html.lite *::before, html.lite *::after{animation:none!important;transition:none!important;
-    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
-  html.lite .anime-scene-bg > *, html.lite #scIntro{display:none!important}
-</style>
+  </style>
 <script>
 (function () {
-  /* ---- Lite mode: 2 GB ya kam RAM ---- */
-  if (navigator.deviceMemory && navigator.deviceMemory <= 2) {
-    document.documentElement.classList.add("lite");
-    const stopDrawing = () => { window.puPrinting = true; };
-    stopDrawing();
-    window.addEventListener("afterprint", stopDrawing);
-    document.querySelectorAll("#scIntro, #proBgCanvas, .sc-bit").forEach((el) => el.remove());
-  }
-
   /* ---- Swipe / drag se topic ka order ---- */
   const list = document.getElementById("topicList");
 
@@ -2367,5 +2339,12 @@ signOut.parentElement.insertBefore(b, signOut);
 })();
 </script>
 
+<!-- EDIT BUTTON WAPAS -->
+<style>
+#topicList .drag-handle + div{flex:1 1 180px}
+#topicList .actions{display:flex;flex-shrink:0;margin-left:auto}
+#topicList .actions .btn-edit{display:inline-block;background:#38bdf8;color:#061021;padding:6px 12px;font-size:.76rem}
+#topicList .actions .btn-del{font-size:.62rem;padding:3px 6px;margin-left:12px;opacity:.75}
+</style>
 </body>
 </html>
