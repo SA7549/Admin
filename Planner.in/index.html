@@ -1642,7 +1642,6 @@ box-shadow: none !important;
 
 
 
-<button type="button" class="btn-secondary no-print" style="margin-bottom:10px" onclick="undoDelete()">↩ Undo Delete</button>
 <div class="stepper no-print">
 
 <div class="step-tab active" id="tab1" onclick="goToStep(1)">1. Exam Date &amp; Hours</div>
@@ -1704,6 +1703,7 @@ box-shadow: none !important;
 <div class="nav-row">
 
 <button type="button" class="btn-secondary" onclick="clearAll()">Clear All</button>
+<button type="button" class="btn-secondary no-print" onclick="undoDelete()">↩ Undo Delete</button>
 
 <button type="button" onclick="saveStep1AndNext()">Next: Add Topics &rarr;</button>
 
@@ -1796,18 +1796,12 @@ box-shadow: none !important;
 <label for="arrangeMode" style="margin:0;">Auto Arrange:</label>
 
 <select id="arrangeMode" onchange="setArrangeMode(this.value)">
-
-<option value="alpha">Alphabet First (PW → NT)</option>
-
-<option value="nt_first">Next Topper First → PW</option>
-
-<option value="pw_first">PW First → Next Topper</option>
-
-<option value="custom">Custom Manual Order</option>
-
+<option value="alpha">A–Z / 1–9 (Alphabetical, Numerical)</option>
+<option value="custom" hidden>Manual Order</option>
 </select>
 
 <button type="button" class="btn-rgb-blue" onclick="autoArrangeNow()">Auto Arrange</button>
+<button type="button" class="btn-secondary no-print" onclick="undoDelete()">↩ Undo Delete</button>
 
 </div>
 
@@ -2099,6 +2093,7 @@ state = { ...defaultState };
 
 
 
+if (state.arrangeMode !== "custom") state.arrangeMode = "alpha";
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 function detectBatchRank(title) {
