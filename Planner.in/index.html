@@ -325,7 +325,7 @@ inset: 72px;
 
 border-radius: 50%;
 
-border: 1px dotted rgba(253, 224, 71, 0.22);
+border: 1.5px dotted rgba(253, 224, 71, 0.22);
 
 animation: ringSpin 18s linear infinite;
 
@@ -935,7 +935,37 @@ button:active { transform: scale(0.95); }
 
 .btn-del { background: #334155; color: var(--ink); padding: 5px 10px; font-size: 0.76rem; }
 
-.btn-move { background: #1e3a8a; color: #e0f2fe; padding: 5px 8px; font-size: 0.74rem; border: 1px solid rgba(125, 211, 252, 0.4); }
+.btn-move {
+
+background: #1e3a8a;
+
+color: #e0f2fe;
+
+padding: 5px 8px;
+
+font-size: 0.74rem;
+
+border: 1px solid rgba(125, 211, 252, 0.4);
+
+touch-action: none;
+
+user-select: none;
+
+-webkit-user-select: none;
+
+}
+
+.btn-move.holding {
+
+background: #38bdf8;
+
+color: #041326;
+
+box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+
+transform: scale(1.06);
+
+}
 
 .btn-secondary { background: #261b47; color: var(--ink); border: 1px solid var(--border); }
 
@@ -1006,6 +1036,16 @@ flex-wrap: wrap;
 gap: 8px;
 
 animation: puIn 0.45s both;
+
+transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+
+}
+
+.topic-chip.moving-focus {
+
+border-color: #38bdf8;
+
+box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
 
 }
 
@@ -2071,7 +2111,7 @@ setTimeout(() => { curtain.style.display = "none"; }, 950);
 
 const PRIORITY_RANK = { Weak: 1, Medium: 2, Strong: 3 };
 
-const PRIORITY_LABEL = { Weak: "Weak", Medium: "Medium", Strong: "Strong" };
+const PRIORITY_LABEL = { Weak: "Weak", Medium: "Medium", Strong: 3 };
 
 const PRIORITY_WEIGHT = { Weak: 1.6, Medium: 1.0, Strong: 0.6 };
 
@@ -2196,7 +2236,43 @@ save();
 
 
 
-window.moveTopic = (id, dir) => {
+// ===== PRESS-AND-HOLD AUTO-SHIFT FOR TOPIC ORDER =====
+
+let holdTimer = null;
+
+let holdInterval = null;
+
+let holdActiveId = null;
+
+let holdActiveDir = 0;
+
+let holdTickCount = 0;
+
+let suppressNextClick = false;
+
+
+
+function getOrderedTopics() {
+
+if (state.arrangeMode === "custom") {
+
+return state.topics.slice();
+
+}
+
+return state.topics
+
+.map((t, i) => ({ t, i }))
+
+.sort((a, b) => naturalCompareTitles(a.t.title, b.t.title, a.i, b.i))
+
+.map((x) => x.t);
+
+}
+
+
+
+function stepMoveTopic(id, dir, steps = 1, persist = true) {
 
 state.arrangeMode = "custom";
 
@@ -2204,21 +2280,167 @@ const modeSel = document.getElementById("arrangeMode");
 
 if (modeSel) modeSel.value = "custom";
 
-const idx = state.topics.findIndex((t) => t.id === id);
 
-if (idx === -1) return;
 
-const targetIdx = idx + dir;
+const ordered = getOrderedTopics();
 
-if (targetIdx < 0 || targetIdx >= state.topics.length) return;
+const currentIdx = ordered.findIndex((t) => t.id === id);
 
-const [item] = state.topics.splice(idx, 1);
+if (currentIdx === -1) return false;
 
-state.topics.splice(targetIdx, 0, item);
+
+
+const targetIdx = Math.max(0, Math.min(ordered.length - 1, currentIdx + dir * steps));
+
+if (targetIdx === currentIdx) return false;
+
+
+
+const [item] = ordered.splice(currentIdx, 1);
+
+ordered.splice(targetIdx, 0, item);
+
+state.topics = ordered;
+
+holdActiveId = id;
+
+
+
+if (persist) {
 
 save();
 
+} else {
+
+render();
+
+}
+
+return true;
+
+}
+
+
+
+function stopHoldMove() {
+
+if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+
+if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+
+const wasHolding = holdActiveId !== null && holdTickCount > 0;
+
+if (wasHolding) {
+
+try { localStorage.setItem(userKey(), JSON.stringify(state)); } catch {}
+
+logEvent("TOPIC_HOLD_SHIFTED", `${holdActiveId} (${holdActiveDir > 0 ? "DOWN" : "UP"})`);
+
+suppressNextClick = true;
+
+setTimeout(() => { suppressNextClick = false; }, 120);
+
+}
+
+holdActiveId = null;
+
+holdActiveDir = 0;
+
+holdTickCount = 0;
+
+document.querySelectorAll(".btn-move.holding").forEach((el) => el.classList.remove("holding"));
+
+}
+
+
+
+window.startHoldMove = (event, id, dir) => {
+
+if (event && event.button !== undefined && event.button !== 0) return;
+
+if (event && event.cancelable) event.preventDefault();
+
+stopHoldMove();
+
+
+
+holdActiveId = id;
+
+holdActiveDir = dir;
+
+holdTickCount = 0;
+
+
+
+const btnEl = event && event.currentTarget ? event.currentTarget : null;
+
+if (btnEl) btnEl.classList.add("holding");
+
+
+
+const movedOnce = stepMoveTopic(id, dir, 1, false);
+
+if (!movedOnce) {
+
+stopHoldMove();
+
+return;
+
+}
+
+
+
+holdTimer = setTimeout(() => {
+
+holdInterval = setInterval(() => {
+
+holdTickCount++;
+
+// Jitni der dabaye rakhoge, utni tezi se 1 -> 3 -> end tak shift karega
+
+const turboSteps = holdTickCount >= 8 ? 4 : holdTickCount >= 4 ? 2 : 1;
+
+const moved = stepMoveTopic(id, dir, turboSteps, false);
+
+const activeBtn = document.querySelector(`.btn-move[data-move-id="${id}"][data-move-dir="${dir}"]`);
+
+if (activeBtn) activeBtn.classList.add("holding");
+
+if (!moved) {
+
+stopHoldMove();
+
+}
+
+}, 95);
+
+}, 220);
+
 };
+
+
+
+window.moveTopic = (id, dir) => {
+
+if (suppressNextClick) {
+
+suppressNextClick = false;
+
+return;
+
+}
+
+stepMoveTopic(id, dir, 1, true);
+
+};
+
+
+
+window.addEventListener("pointerup", stopHoldMove);
+
+window.addEventListener("pointercancel", stopHoldMove);
+
+window.addEventListener("blur", stopHoldMove);
 
 
 
@@ -2813,13 +3035,7 @@ topicList.innerHTML = `<div class="empty" style="padding:12px;">No topics added 
 
 } else {
 
-const sortedTopics = state.topics
-
-.map((t, i) => ({ t, i }))
-
-.sort((a, b) => naturalCompareTitles(a.t.title, b.t.title, a.i, b.i))
-
-.map((x) => x.t);
+const sortedTopics = getOrderedTopics();
 
 topicList.innerHTML = sortedTopics.map((t, idx) => {
 
@@ -2831,13 +3047,19 @@ const prioLabel = PRIORITY_LABEL[t.priority] || t.priority;
 
 const linkHtml = t.link ? ` <a href="${t.link}" target="_blank" rel="noopener noreferrer" class="task-link">Open Link</a>` : "";
 
+const focusCls = holdActiveId === t.id ? " moving-focus" : "";
+
+const upHolding = holdActiveId === t.id && holdActiveDir === -1 ? " holding" : "";
+
+const downHolding = holdActiveId === t.id && holdActiveDir === 1 ? " holding" : "";
+
 return `
 
-<div class="topic-chip">
+<div class="topic-chip${focusCls}" data-topic-id="${t.id}">
 
 <div>
 
-<strong>${t.title}</strong>
+<strong>#${idx + 1} ${t.title}</strong>
 
 <span class="badge Subj">${subj}</span>
 
@@ -2851,9 +3073,9 @@ return `
 
 <div class="actions">
 
-<button type="button" class="btn-move" title="Move Up" onclick="moveTopic(${t.id}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+<button type="button" class="btn-move${upHolding}" data-move-id="${t.id}" data-move-dir="-1" title="Click or Hold to Move Up" onpointerdown="startHoldMove(event, ${t.id}, -1)" onclick="moveTopic(${t.id}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
 
-<button type="button" class="btn-move" title="Move Down" onclick="moveTopic(${t.id}, 1)" ${idx === sortedTopics.length - 1 ? "disabled" : ""}>↓</button>
+<button type="button" class="btn-move${downHolding}" data-move-id="${t.id}" data-move-dir="1" title="Click or Hold to Move Down" onpointerdown="startHoldMove(event, ${t.id}, 1)" onclick="moveTopic(${t.id}, 1)" ${idx === sortedTopics.length - 1 ? "disabled" : ""}>↓</button>
 
 <button type="button" class="btn-edit" onclick="editTopic(${t.id})">Edit</button>
 <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
