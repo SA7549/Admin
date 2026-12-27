@@ -3919,6 +3919,105 @@ const today = new Date().getDate(), bar = intro.querySelector(".bar i");
 window.addEventListener("beforeprint", () => { window.puPrinting = true; });
 window.addEventListener("afterprint", () => { window.puPrinting = false; });
 </script>
+<!-- ===== SWIPE ORDER + LITE MODE: </body> se theek pehle paste karein ===== -->
+<style>
+  /* purane up/down button hata diye */
+  #topicList .btn-move{display:none!important}
+  .drag-handle{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+    flex:none;width:46px;height:46px;padding:0;border-radius:50%;font-size:1.15rem;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#38bdf8,#8b5cf6,#ec4899);border:2px solid #fff6;box-shadow:0 0 14px #8b5cf6aa}
+  .topic-chip.dragging .drag-handle{cursor:grabbing;transform:scale(1.15)}
+  .drag-handle + div{margin-right:auto;flex:1;min-width:0}
+  .topic-chip.dragging{border-color:#38bdf8;box-shadow:0 0 18px #38bdf8}
+
+  /* kam RAM wale phone ke liye */
+  html.lite *, html.lite *::before, html.lite *::after{animation:none!important;transition:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important}
+  html.lite .anime-scene-bg > *, html.lite #scIntro{display:none!important}
+</style>
+<script>
+(function () {
+  /* ---- Lite mode: 2 GB ya kam RAM ---- */
+  if (navigator.deviceMemory && navigator.deviceMemory <= 2) {
+    document.documentElement.classList.add("lite");
+    const stopDrawing = () => { window.puPrinting = true; };
+    stopDrawing();
+    window.addEventListener("afterprint", stopDrawing);
+    document.querySelectorAll("#scIntro, #proBgCanvas, .sc-bit").forEach((el) => el.remove());
+  }
+
+  /* ---- Swipe / drag se topic ka order ---- */
+  const list = document.getElementById("topicList");
+
+  function addHandles() {
+    list.querySelectorAll(".topic-chip").forEach((chip) => {
+      if (chip.querySelector(".drag-handle")) return;
+      const h = document.createElement("button");
+      h.type = "button";
+      h.className = "drag-handle";
+      const title = chip.querySelector("strong");
+      const found = title.textContent.match(/^#(\d+)\s+/);
+      h.textContent = found ? found[1] : "";
+      if (found) title.textContent = title.textContent.slice(found[0].length);
+      h.setAttribute("aria-label", "Upar ya neeche kheenchein");
+      chip.prepend(h);
+    });
+  }
+  new MutationObserver(addHandles).observe(list, { childList: true });
+  addHandles();
+
+  const chips = () => [...list.querySelectorAll(".topic-chip")];
+
+  list.addEventListener("pointerdown", (e) => {
+    const handle = e.target.closest(".drag-handle");
+    if (!handle || e.button !== 0) return;
+    e.preventDefault();
+
+    const chip = handle.closest(".topic-chip");
+    const id = Number(chip.dataset.topicId);
+    const from = chips().indexOf(chip);
+    let y = e.clientY;
+    chip.classList.add("dragging");
+
+    function reorder() {
+      /* dragged card ko nahi, uske padosi card ko khiskate hain */
+      let prev = chip.previousElementSibling, next = chip.nextElementSibling;
+      const middle = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+      while (prev && y < middle(prev)) { chip.after(prev); prev = chip.previousElementSibling; }
+      while (next && y > middle(next)) { chip.before(next); next = chip.nextElementSibling; }
+      chips().forEach((c, i) => { c.querySelector(".drag-handle").textContent = i + 1; });
+    }
+
+    /* screen ke kinare par apne aap scroll */
+    const scroller = setInterval(() => {
+      const step = y < 80 ? -10 : y > window.innerHeight - 80 ? 10 : 0;
+      if (step) { window.scrollBy(0, step); reorder(); }
+    }, 30);
+
+    const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      y = ev.clientY;
+      reorder();
+    };
+
+    const end = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      clearInterval(scroller);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      chip.classList.remove("dragging");
+      const steps = chips().indexOf(chip) - from;
+      for (let i = 0; i < Math.abs(steps); i++) window.moveTopic(id, Math.sign(steps)); /* save bhi ho jata hai */
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  });
+})();
+</script>
+
 </body>
 
 </html>
