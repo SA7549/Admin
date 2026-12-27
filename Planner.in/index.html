@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Pro Smart Study Planner | @SHIVANAND ARYAN</title>
 
-<!-- ===== PWA META ===== -->
+<!-- ===== PWA (REAL INSTALL) ===== -->
 <meta name="theme-color" content="#03020c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Study Planner" />
-<link rel="manifest" id="pwaManifest" />
+<link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" id="appleIcon" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
 
 <style>
 :root {
@@ -32,12 +33,14 @@
 *{
 box-sizing: border-box;
 font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+-webkit-tap-highlight-color: transparent;
 }
 
 html, body {
 max-width: 100%;
 overflow-x: hidden;
 overflow-x: clip;
+overscroll-behavior: none;
 }
 
 body {
@@ -57,6 +60,7 @@ z-index: -1;
 overflow: hidden;
 pointer-events: none;
 background: radial-gradient(circle at 50% 10%, #1f1147 0%, #0a0621 48%, #03020c 100%);
+contain: strict;
 }
 
 .aurora-band {
@@ -65,8 +69,9 @@ inset: -25%;
 background:
 conic-gradient(from 120deg at 30% 40%, rgba(56, 189, 248, 0.22), transparent 28%, rgba(244, 114, 182, 0.22), transparent 58%, rgba(253, 224, 71, 0.14), transparent 85%),
 conic-gradient(from 300deg at 75% 65%, rgba(168, 85, 247, 0.24), transparent 35%, rgba(52, 211, 153, 0.16), transparent 70%);
-filter: blur(85px);
-animation: auroraSpin 28s linear infinite;
+filter: blur(50px);
+animation: auroraSpin 40s linear infinite;
+will-change: transform;
 }
 @keyframes auroraSpin {
 0% { transform: rotate(0deg) scale(1); }
@@ -85,6 +90,8 @@ filter: blur(20px);
 opacity: 0;
 transition: opacity 0.4s ease;
 }
+/* hide cursor glow on touch devices for perf */
+@media (hover: none) { .cursor-glow { display: none; } }
 
 #proBgCanvas {
 position: absolute;
@@ -108,6 +115,7 @@ transform: perspective(480px) rotateX(68deg);
 animation: gridScroll 10s linear infinite;
 mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 88%);
 -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 88%);
+will-change: background-position;
 }
 @keyframes gridScroll {
 from { background-position: 0 0; }
@@ -117,10 +125,11 @@ to { background-position: 0 52px; }
 .pro-orb {
 position: absolute;
 border-radius: 50%;
-filter: blur(75px);
+filter: blur(40px);
 opacity: 0.45;
 mix-blend-mode: screen;
-animation: orbFloat 16s ease-in-out infinite alternate;
+animation: orbFloat 20s ease-in-out infinite alternate;
+will-change: transform;
 }
 .orb-1 {
 width: 44vw; height: 44vw;
@@ -131,7 +140,7 @@ background: radial-gradient(circle, #38bdf8, #6366f1 55%, transparent 75%);
 width: 40vw; height: 40vw;
 bottom: -12vw; right: -10vw;
 background: radial-gradient(circle, #f472b6, #a855f7 55%, transparent 75%);
-animation-duration: 20s;
+animation-duration: 24s;
 animation-direction: alternate-reverse;
 }
 .orb-3 {
@@ -139,7 +148,7 @@ width: 28vw; height: 28vw;
 top: 30vh; left: 38vw;
 background: radial-gradient(circle, #fde047, #ec4899 55%, transparent 75%);
 opacity: 0.24;
-animation-duration: 13s;
+animation-duration: 16s;
 }
 @keyframes orbFloat {
 0% { transform: translate(0, 0) scale(1); }
@@ -157,7 +166,8 @@ border-radius: 50%;
 border: 1.5px solid rgba(56, 189, 248, 0.18);
 box-shadow: 0 0 40px rgba(56, 189, 248, 0.08), inset 0 0 40px rgba(244, 114, 182, 0.08);
 transform: translate(-50%, -50%);
-animation: ringSpin 36s linear infinite;
+animation: ringSpin 48s linear infinite;
+will-change: transform;
 }
 .horizon-ring::before {
 content: "";
@@ -165,7 +175,7 @@ position: absolute;
 inset: 30px;
 border-radius: 50%;
 border: 1.5px dashed rgba(244, 114, 182, 0.24);
-animation: ringSpin 24s linear infinite reverse;
+animation: ringSpin 32s linear infinite reverse;
 }
 .horizon-ring::after {
 content: "";
@@ -173,14 +183,14 @@ position: absolute;
 inset: 72px;
 border-radius: 50%;
 border: 1.5px dotted rgba(253, 224, 71, 0.22);
-animation: ringSpin 18s linear infinite;
+animation: ringSpin 24s linear infinite;
 }
 @keyframes ringSpin {
 from { transform: translate(-50%, -50%) rotate(0deg); }
 to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-/* ===== BOTTOM-RIGHT GOJO SATORU MASCOT ===== */
+/* ===== BOTTOM-RIGHT GOJO MASCOT ===== */
 .study-buddy.gojo-buddy {
 position: fixed;
 right: 16px;
@@ -197,7 +207,6 @@ transition: transform 0.25s ease, filter 0.25s ease;
 transform: scale(1.14);
 filter: drop-shadow(0 0 28px rgba(125, 211, 252, 0.95));
 }
-
 @keyframes gojoFloat {
 0%, 100% { transform: translateY(0); }
 50% { transform: translateY(-9px); }
@@ -278,8 +287,8 @@ animation: puIn 0.8s 0.4s both, puPulse 1.8s 1.2s infinite, puFlow 4s linear inf
 .container { max-width: 1120px; margin: 0 auto; position: relative; z-index: 1; }
 .card {
 background: var(--panel);
-backdrop-filter: blur(14px);
--webkit-backdrop-filter: blur(14px);
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
 border: 1.5px solid var(--border);
 border-radius: 18px;
 padding: clamp(16px, 3vw, 24px);
@@ -316,8 +325,8 @@ cursor: pointer;
 }
 header {
 background: linear-gradient(135deg, rgba(16, 13, 40, 0.84), rgba(45, 22, 72, 0.80));
-backdrop-filter: blur(14px);
--webkit-backdrop-filter: blur(14px);
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
 border: 1.5px solid rgba(255, 182, 193, 0.45);
 padding: 20px 22px;
 border-radius: 18px;
@@ -349,7 +358,7 @@ transition: width 0.35s ease;
 animation: puFlow 3s linear infinite;
 }
 
-/* ===== STEPPER (4 CARDS) ===== */
+/* ===== STEPPER ===== */
 .stepper {
 display: grid;
 grid-template-columns: repeat(4, 1fr);
@@ -358,7 +367,7 @@ margin-bottom: 16px;
 }
 .step-tab {
 background: var(--panel);
-backdrop-filter: blur(10px);
+backdrop-filter: blur(8px);
 border: 1px solid var(--border);
 padding: 12px 8px;
 border-radius: 12px;
@@ -367,7 +376,7 @@ font-weight: 700;
 font-size: 0.82rem;
 color: var(--muted);
 cursor: pointer;
-transition: 0.2s;
+transition: transform 0.2s;
 }
 .step-tab:hover { transform: translateY(-2px); }
 .step-tab.active {
@@ -408,7 +417,6 @@ padding: 10px;
 border-radius: 12px;
 text-align: center;
 transition: transform 0.2s, box-shadow 0.2s;
-animation: puHueBox 6s linear infinite;
 }
 .day-box:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(244, 114, 182, 0.22); }
 .day-box label::before { content: "⏳ "; }
@@ -471,6 +479,7 @@ cursor: pointer;
 font-weight: 800;
 font-size: 0.88rem;
 transition: transform 0.15s, filter 0.15s;
+touch-action: manipulation;
 }
 button:hover { filter: brightness(1.06); }
 button:active { transform: scale(0.95); }
@@ -591,7 +600,7 @@ border-color: rgba(52, 211, 153, 0.45);
 .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 0.92rem; }
 .empty::before { content: "🗓️"; display: block; font-size: 42px; margin-bottom: 6px; animation: puFloat 2.5s ease-in-out infinite; }
 
-/* ===== CARD 4: AI PRIORITY TIME SPLIT ===== */
+/* ===== CARD 4 ===== */
 .split-grid {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -638,7 +647,7 @@ background-size: 200% auto;
 animation: puFlow 3s linear infinite;
 }
 
-/* ===== AUTH & EXTRAS ===== */
+/* ===== AUTH ===== */
 #authCard {
 max-width: 520px !important;
 padding: 40px 22px;
@@ -692,15 +701,11 @@ height: 96px;
 margin: 0 auto 12px;
 animation: gojoFloat 2.4s ease-in-out infinite;
 }
-.pu-box .pu-gojo-icon svg {
-width: 100%;
-height: 100%;
-display: block;
-}
+.pu-box .pu-gojo-icon svg { width: 100%; height: 100%; display: block; }
 .pu-box p { font-size: 18px; font-weight: 800; line-height: 1.5; white-space: pre-line; }
 .pu-box button { width: 100%; padding: 14px; font-size: 16px; }
 
-/* ===== CREATOR FOOTER ===== */
+/* ===== CREATOR ===== */
 .creator-wrap { display: flex; justify-content: center; margin: 24px 0 8px; }
 .creator-pill {
 display: inline-flex;
@@ -722,36 +727,7 @@ animation: puHueBox 4s linear infinite;
 .creator-pill span { color: #ff8fab; }
 
 /* ===================================================== */
-/* ===== NEW: ANIMATED GLOW BORDER ===== */
-/* ===================================================== */
-@property --borderAng {
-syntax: "<angle>";
-inherits: false;
-initial-value: 0deg;
-}
-@keyframes borderSpin { to { --borderAng: 360deg; } }
-
-.card, header { position: relative; }
-.card::after, header::after {
-content: "";
-position: absolute;
-inset: 0;
-border-radius: inherit;
-padding: 2px;
-background: conic-gradient(from var(--borderAng),
-#38bdf8, #a855f7, #f472b6, #fde047, #34d399, #38bdf8);
--webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
--webkit-mask-composite: xor;
-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-mask-composite: exclude;
-animation: borderSpin 7s linear infinite;
-opacity: .75;
-pointer-events: none;
-z-index: 3;
-}
-
-/* ===================================================== */
-/* ===== NEW: FLOATING STUDY ICONS ===== */
+/* ===== FLOATING STUDY ICONS (reduced for perf) ===== */
 /* ===================================================== */
 .float-icon {
 position: absolute;
@@ -770,7 +746,7 @@ will-change: transform, opacity;
 }
 
 /* ===================================================== */
-/* ===== NEW: DRAG SORT (Card 2) ===== */
+/* ===== DRAG SORT (Card 2) ===== */
 /* ===================================================== */
 .chip-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
@@ -778,8 +754,8 @@ will-change: transform, opacity;
 flex: 0 0 auto;
 display: grid;
 place-items: center;
-width: 28px;
-height: 38px;
+width: 32px;
+height: 42px;
 border-radius: 9px;
 background: rgba(56, 189, 248, .12);
 border: 1px solid rgba(125, 211, 252, .40);
@@ -820,10 +796,7 @@ user-select: none;
 @keyframes puHueBox { 0%, 100% { border-color: rgba(255, 182, 193, 0.55); } 33% { border-color: rgba(192, 132, 252, 0.55); } 66% { border-color: rgba(253, 224, 71, 0.55); } }
 @keyframes puBoing { from { scale: 0.35; opacity: 0; } }
 
-@page {
-margin: 0;
-size: auto;
-}
+@page { margin: 0; size: auto; }
 
 @media print {
 *{
@@ -839,7 +812,7 @@ color: #f8fafc !important;
 border: none !important;
 }
 .anime-scene-bg, .study-buddy.gojo-buddy { display: block !important; position: fixed !important; opacity: 1 !important; }
-#proBgCanvas, .cursor-glow, .curtain-overlay, .stepper, #authCard, .no-print { display: none !important; }
+#proBgCanvas, .cursor-glow, .curtain-overlay, .stepper, #authCard, .no-print, .float-icon { display: none !important; }
 .step-card { display: block !important; page-break-inside: avoid; }
 .card, .task-item, .day-group, .split-day-card {
 background: rgba(18, 14, 48, 0.94) !important;
@@ -847,7 +820,6 @@ color: #f8fafc !important;
 border: none !important;
 box-shadow: none !important;
 }
-.card::after, header::after, .float-icon { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
 *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1233,7 +1205,7 @@ state.arrangeMode = mode || "alpha";
 save();
 };
 
-// ===== PRESS-AND-HOLD AUTO-SHIFT (legacy — kept for compatibility) =====
+// ===== PRESS-AND-HOLD AUTO-SHIFT (legacy) =====
 let holdTimer = null;
 let holdInterval = null;
 let holdActiveId = null;
@@ -1776,13 +1748,14 @@ renderCard4();
 }
 
 /* ===================================================== */
-/* ===== NEW: PRESS & DRAG REORDER (Card 2) ===== */
+/* ===== DRAG SORT (Card 2) — smooth, no lag ===== */
 /* ===================================================== */
 (function initDragSort() {
 const list = document.getElementById("topicList");
 if (!list) return;
 
 let drag = null;
+let rafPending = false;
 const chips = () => Array.from(list.querySelectorAll(".topic-chip"));
 
 list.addEventListener("pointerdown", (e) => {
@@ -1801,7 +1774,13 @@ if (e.pointerType === "mouse" && e.button !== 0) return;
 e.preventDefault();
 
 const rect = chip.getBoundingClientRect();
-drag = { el: chip, id: e.pointerId, grabOffset: e.clientY - rect.top, ty: 0 };
+drag = {
+el: chip,
+id: e.pointerId,
+grabOffset: e.clientY - rect.top,
+ty: 0,
+lastY: e.clientY
+};
 
 chip.classList.add("dragging");
 chip.style.transition = "none";
@@ -1812,38 +1791,46 @@ try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
 
 document.addEventListener("pointermove", (e) => {
 if (!drag || e.pointerId !== drag.id) return;
+drag.lastY = e.clientY;
+if (rafPending) return;
+rafPending = true;
+
+requestAnimationFrame(() => {
+rafPending = false;
+if (!drag) return;
+
 const el = drag.el;
+const y = drag.lastY;
 
 // Element ko finger ke neeche rakho
 let rect = el.getBoundingClientRect();
-drag.ty = e.clientY - drag.grabOffset - (rect.top - drag.ty);
+drag.ty = y - drag.grabOffset - (rect.top - drag.ty);
 el.style.transform = `translateY(${drag.ty}px)`;
 
-// Auto scroll (edge par)
-const edge = 80;
-if (e.clientY < edge) window.scrollBy(0, -8);
-else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 8);
+// Auto scroll at edges
+const edge = 90;
+if (y < edge) window.scrollBy(0, -10);
+else if (y > window.innerHeight - edge) window.scrollBy(0, 10);
 
-// Kaunsa sibling target hai
+// Find swap target
 const allChips = chips();
 let target = null;
 
 for (const c of allChips) {
 if (c === el) continue;
 const r = c.getBoundingClientRect();
-if (e.clientY < r.top || e.clientY > r.bottom) continue;
-target = e.clientY < (r.top + r.height / 2) ? { before: c } : { after: c };
+if (y < r.top || y > r.bottom) continue;
+target = y < (r.top + r.height / 2) ? { before: c } : { after: c };
 break;
 }
 
-// Edge cases: list ke bahar
 if (!target) {
 const others = allChips.filter((c) => c !== el);
 if (others.length) {
 const firstRect = others[0].getBoundingClientRect();
 const lastRect = others[others.length - 1].getBoundingClientRect();
-if (e.clientY < firstRect.top) target = { before: others[0] };
-else if (e.clientY > lastRect.bottom) target = { after: others[others.length - 1] };
+if (y < firstRect.top) target = { before: others[0] };
+else if (y > lastRect.bottom) target = { after: others[others.length - 1] };
 }
 }
 
@@ -1853,11 +1840,12 @@ if (el.nextElementSibling !== target.before) list.insertBefore(el, target.before
 } else {
 if (target.after.nextElementSibling !== el) list.insertBefore(el, target.after.nextElementSibling);
 }
-// Re-anchor after DOM change
+// Re-anchor
 rect = el.getBoundingClientRect();
-drag.ty = e.clientY - drag.grabOffset - (rect.top - drag.ty);
+drag.ty = y - drag.grabOffset - (rect.top - drag.ty);
 el.style.transform = `translateY(${drag.ty}px)`;
 }
+});
 });
 
 function finishDrag(e) {
@@ -1886,7 +1874,6 @@ logEvent("TOPIC_DRAGGED", "manual reorder");
 
 document.addEventListener("pointerup", finishDrag);
 document.addEventListener("pointercancel", finishDrag);
-
 })();
 </script>
 
@@ -1895,7 +1882,7 @@ document.addEventListener("pointercancel", finishDrag);
 const canvas = document.getElementById("proBgCanvas");
 const cursorGlow = document.getElementById("cursorGlow");
 if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
 let w, h, dpr;
 const mouse = { x: null, y: null };
 const shockwaves = [];
@@ -1903,9 +1890,9 @@ const shockwaves = [];
 window.addEventListener("pointermove", (e) => {
 mouse.x = e.clientX; mouse.y = e.clientY;
 if (cursorGlow) { cursorGlow.style.left = e.clientX + "px"; cursorGlow.style.top = e.clientY + "px"; cursorGlow.style.opacity = "1"; }
-});
+}, { passive: true });
 window.addEventListener("pointerleave", () => { mouse.x = null; mouse.y = null; if (cursorGlow) cursorGlow.style.opacity = "0"; });
-window.addEventListener("pointerdown", (e) => { shockwaves.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 190, alpha: 0.7 }); });
+window.addEventListener("pointerdown", (e) => { shockwaves.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 170, alpha: 0.7 }); }, { passive: true });
 
 function resize() {
 dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1914,19 +1901,39 @@ canvas.width = w * dpr; canvas.height = h * dpr;
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 resize();
-window.addEventListener("resize", resize);
+window.addEventListener("resize", resize, { passive: true });
 
-const stars = Array.from({ length: 120 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.4, a: Math.random(), da: (Math.random() - 0.5) * 0.025 }));
+// REDUCED particles for smoothness
+const starCount = window.innerWidth < 700 ? 40 : 70;
+const stars = Array.from({ length: starCount }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 0.6 + Math.random() * 1.4, a: Math.random(), da: (Math.random() - 0.5) * 0.025 }));
 const colors = ["#38bdf8", "#f472b6", "#fde047", "#a78bfa", "#34d399"];
-const nodes = Array.from({ length: Math.min(90, Math.floor((w * h) / 13000) + 40) }, () => ({
-x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.7, vy: (Math.random() - 0.5) * 0.7,
-r: 1.5 + Math.random() * 2.4, c: colors[Math.floor(Math.random() * colors.length)]
-}));
-const meteors = [];
-setInterval(() => meteors.push({ x: Math.random() * w * 0.85, y: Math.random() * h * 0.35, len: 100 + Math.random() * 130, speed: 10 + Math.random() * 7, alpha: 1 }), 2200);
 
-function draw() {
-if (window.puPrinting) { requestAnimationFrame(draw); return; }
+const nodeCount = window.innerWidth < 700 ? 22 : 40;
+const nodes = Array.from({ length: nodeCount }, () => ({
+x: Math.random() * w, y: Math.random() * h,
+vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
+r: 1.4 + Math.random() * 2.0, c: colors[Math.floor(Math.random() * colors.length)]
+}));
+
+const meteors = [];
+setInterval(() => meteors.push({ x: Math.random() * w * 0.85, y: Math.random() * h * 0.35, len: 100 + Math.random() * 130, speed: 10 + Math.random() * 7, alpha: 1 }), 3200);
+
+let lastFrame = 0;
+let isHidden = false;
+
+document.addEventListener("visibilitychange", () => {
+isHidden = document.hidden;
+});
+
+function draw(now) {
+requestAnimationFrame(draw);
+if (isHidden) return;
+
+// 30 FPS throttle for mobile smoothness
+if (now - lastFrame < 33) return;
+lastFrame = now;
+
+if (window.puPrinting) return;
 
 ctx.clearRect(0, 0, w, h);
 for (const st of stars) {
@@ -1941,9 +1948,12 @@ ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
 ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, sw.alpha)})`; ctx.lineWidth = 2; ctx.stroke();
 if (sw.alpha <= 0 || sw.r >= sw.maxR) shockwaves.splice(i, 1);
 }
+
 for (let i = 0; i < nodes.length; i++) {
 const a = nodes[i]; a.x += a.vx; a.y += a.vy;
-if (a.x < 0 || a.x > w) a.vx *= -1; if (a.y < 0 || a.y > h) a.vy *= -1;
+if (a.x < 0 || a.x > w) a.vx *= -1;
+if (a.y < 0 || a.y > h) a.vy *= -1;
+
 if (mouse.x !== null) {
 const d = Math.hypot(mouse.x - a.x, mouse.y - a.y);
 if (d < 160 && d > 1) {
@@ -1959,8 +1969,9 @@ ctx.strokeStyle = `rgba(196, 181, 253, ${(1 - d / 130) * 0.28})`; ctx.lineWidth 
 }
 }
 ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-ctx.fillStyle = a.c; ctx.shadowBlur = 14; ctx.shadowColor = a.c; ctx.fill(); ctx.shadowBlur = 0;
+ctx.fillStyle = a.c; ctx.shadowBlur = 10; ctx.shadowColor = a.c; ctx.fill(); ctx.shadowBlur = 0;
 }
+
 for (let m = meteors.length - 1; m >= 0; m--) {
 const s = meteors[m];
 const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.42);
@@ -1972,10 +1983,9 @@ ctx.strokeStyle = grad; ctx.lineWidth = 2.4; ctx.stroke();
 s.x += s.speed; s.y += s.speed * 0.42; s.alpha -= 0.015;
 if (s.alpha <= 0 || s.x > w + 220) meteors.splice(m, 1);
 }
+}
 requestAnimationFrame(draw);
 }
-draw();
-})();
 </script>
 
 <script>
@@ -2187,7 +2197,6 @@ menu.appendChild(b);
 });
 document.body.append(menu, btn);
 
-// Outside-click closes menu
 document.addEventListener("click", (e) => {
 if (menu.classList.contains("open") && !menu.contains(e.target) && e.target !== btn) {
 menu.classList.remove("open");
@@ -2196,31 +2205,32 @@ menu.classList.remove("open");
 })();
 </script>
 
-<!-- ===== NEW: FLOATING ICONS SPAWNER ===== -->
+<!-- ===== FLOATING ICONS (reduced count) ===== -->
 <script>
 (function () {
 const bg = document.getElementById("animeSceneBg");
 if (!bg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-const icons = ["📚", "✏️", "🎯", "⏰", "🧠", "🏆", "📝", "🔬"];
-const n = window.innerWidth < 700 ? 10 : 16;
+const icons = ["📚", "✏️", "🎯", "⏰", "🧠", "🏆"];
+const n = window.innerWidth < 700 ? 5 : 8;
 for (let i = 0; i < n; i++) {
 const s = document.createElement("span");
 s.className = "float-icon";
 s.textContent = icons[i % icons.length];
 s.style.left = (Math.random() * 100) + "%";
-s.style.fontSize = (16 + Math.random() * 18) + "px";
-s.style.animationDuration = (16 + Math.random() * 16) + "s";
+s.style.fontSize = (16 + Math.random() * 14) + "px";
+s.style.animationDuration = (20 + Math.random() * 16) + "s";
 s.style.animationDelay = (-Math.random() * 30) + "s";
 bg.appendChild(s);
 }
 })();
 </script>
 
-<!-- ===== NEW: PWA (installable app) ===== -->
+<!-- ===== PWA (REAL INSTALL) ===== -->
 <script>
 (function () {
-/* ---- ऐप आइकन canvas से बनाओ ---- */
-function makeIcon(size, maskable) {
+/* ---- Apple touch icon: canvas से PNG बनाओ ---- */
+(function makeAppleIcon() {
+const size = 180;
 const c = document.createElement("canvas");
 c.width = c.height = size;
 const x = c.getContext("2d");
@@ -2233,61 +2243,33 @@ x.fillStyle = g;
 x.fillRect(0, 0, size, size);
 
 x.beginPath();
-x.arc(size / 2, size / 2, size * (maskable ? 0.30 : 0.36), 0, Math.PI * 2);
+x.arc(size / 2, size / 2, size * 0.32, 0, Math.PI * 2);
 x.strokeStyle = "#38bdf8";
-x.lineWidth = size * 0.035;
+x.lineWidth = size * 0.045;
 x.stroke();
 
 x.beginPath();
-x.arc(size / 2, size / 2, size * (maskable ? 0.24 : 0.30), 0, Math.PI * 2);
-x.fillStyle = "rgba(3,2,12,0.55)";
+x.arc(size / 2, size / 2, size * 0.24, 0, Math.PI * 2);
+x.fillStyle = "rgba(3,2,12,0.45)";
 x.fill();
 
 x.textAlign = "center";
 x.textBaseline = "middle";
-x.font = Math.round(size * 0.34) + "px serif";
-x.fillText("📚", size / 2, size * 0.52);
+x.font = Math.round(size * 0.42) + "px serif";
+x.fillText("📚", size / 2, size * 0.54);
 
-return c.toDataURL("image/png");
-}
+const link = document.getElementById("appleIcon");
+if (link) link.href = c.toDataURL("image/png");
+})();
 
-const icon192 = makeIcon(192, false);
-const icon512 = makeIcon(512, false);
-const iconMask = makeIcon(512, true);
-
-const base = location.origin + location.pathname;
-const manifest = {
-name: "Pro Smart Study Planner",
-short_name: "Study Planner",
-description: "Board exam smart timetable planner with AI time split.",
-start_url: base,
-scope: base.replace(/[^/]*$/, ""),
-display: "standalone",
-orientation: "portrait-primary",
-background_color: "#03020c",
-theme_color: "#03020c",
-lang: "en",
-icons: [
-{ src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
-{ src: icon512, sizes: "512x512", type: "image/png", purpose: "any" },
-{ src: iconMask, sizes: "512x512", type: "image/png", purpose: "maskable" }
-]
-};
-
-const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-const mLink = document.getElementById("pwaManifest");
-if (mLink) mLink.href = URL.createObjectURL(blob);
-const aLink = document.getElementById("appleIcon");
-if (aLink) aLink.href = icon192;
-
-/* ---- Service Worker ---- */
+/* ---- Service Worker register ---- */
 if ("serviceWorker" in navigator) {
 window.addEventListener("load", function () {
-navigator.serviceWorker.register("sw.js").catch(function () {});
+navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
 });
 }
 
-/* ---- Install बटन ---- */
+/* ---- Install button ---- */
 let deferred = null;
 const btn = document.getElementById("installBtn");
 
