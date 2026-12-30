@@ -207,6 +207,71 @@ body {
   100% { opacity: 1; }
 }
 
+/* ===== GOJO PROGRESS RING ===== */
+.gojo-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: rotate(-90deg);
+}
+.gojo-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, .14);
+  stroke-width: 3;
+}
+.gojo-ring-fill {
+  fill: none;
+  stroke: url(#gojoRingGrad);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 289;
+  stroke-dashoffset: 289;
+  transition: stroke-dashoffset .9s cubic-bezier(.2, .9, .3, 1);
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, .95));
+}
+.gojo-ring-full {
+  animation: ringPulse 1.5s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  50% { filter: drop-shadow(0 0 14px rgba(52, 211, 153, 1)); }
+}
+
+/* ===== DRAG-TO-REORDER ===== */
+.topic-list.dragging {
+  touch-action: none;
+}
+.topic-list.dragging .btn-move {
+  opacity: 0;
+  transform: scale(.45);
+  pointer-events: none;
+}
+.btn-move {
+  transition: opacity .18s ease, transform .18s ease, background .2s ease, box-shadow .2s ease;
+}
+.topic-chip {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+.topic-chip.dragging-now {
+  position: relative;
+  z-index: 5;
+  border-color: #38bdf8;
+  background: linear-gradient(90deg, rgba(56, 189, 248, .20), rgba(244, 114, 182, .16));
+  box-shadow: 0 0 26px rgba(56, 189, 248, .65), 0 10px 26px rgba(0, 0, 0, .5);
+  transform: scale(1.03);
+}
+
+/* ===== CONFETTI ===== */
+.pu-confetti {
+  position: fixed;
+  width: 10px;
+  height: 14px;
+  z-index: 10002;
+  pointer-events: none;
+  border-radius: 2px;
+}
+
 /* ===== CIRCLE REVEAL OVERLAY ===== */
 .curtain-overlay {
   position: fixed;
@@ -657,6 +722,7 @@ button:active { transform: scale(0.95); }
   box-shadow: 0 12px 30px rgba(236, 72, 153, 0.25);
 }
 .pu-hero big { display: block; font-size: 60px; font-weight: 900; line-height: 1.05; }
+.pu-hero big.pop-num { animation: popNum 0.45s cubic-bezier(.2, 1.6, .4, 1); }
 .pu-hero div { font-weight: 800; }
 .pu-hero .pu-quick { justify-content: center; margin: 14px 0 0; }
 .pu-hero .pu-quick button { background: #fff; color: #3b0764; }
@@ -712,6 +778,7 @@ button:active { transform: scale(0.95); }
 @keyframes puColor { 0%, 100% { color: #ffd6e7; } 33% { color: #fde047; } 66% { color: #7dd3fc; } }
 @keyframes puHueBox { 0%, 100% { border-color: rgba(255, 182, 193, 0.55); } 33% { border-color: rgba(192, 132, 252, 0.55); } 66% { border-color: rgba(253, 224, 71, 0.55); } }
 @keyframes puBoing { from { scale: 0.35; opacity: 0; } }
+@keyframes popNum { from { transform: scale(1.28); } to { transform: scale(1); } }
 
 @page { margin: 0; size: auto; }
 
@@ -731,6 +798,7 @@ button:active { transform: scale(0.95); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .aurora-band, .pro-orb, .cyber-grid, .horizon-ring, .cursor-glow, #proBgCanvas { display: none; }
+  .gojo-ring-full, .topic-chip.dragging-now, .pu-hero big.pop-num { animation: none !important; }
 }
 </style>
 </head>
@@ -782,6 +850,19 @@ button:active { transform: scale(0.95); }
     <path d="M45 58 Q51 60.5 56 57.5" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>
     <path d="M27 42 L20 34 L30 33 L24 22 L37 26 L36 14 L46 22 L52 10 L56 22 L66 13 L64 26 L77 21 L71 32 L81 35 L72 42 Q50 33 27 42 Z" fill="url(#gojoHair)"/>
     <path d="M33 39 L38 43 L44 37 L50 42 L56 37 L62 43 L67 39 Q50 34 33 39 Z" fill="#cbd5e1" opacity="0.65"/>
+  </svg>
+
+  <!-- Gojo progress ring overlay -->
+  <svg class="gojo-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <linearGradient id="gojoRingGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="50%" stop-color="#f472b6"/>
+        <stop offset="100%" stop-color="#34d399"/>
+      </linearGradient>
+    </defs>
+    <circle class="gojo-ring-track" cx="50" cy="50" r="46"/>
+    <circle class="gojo-ring-fill" id="gojoRing" cx="50" cy="50" r="46"/>
   </svg>
 </div>
 
@@ -899,6 +980,8 @@ button:active { transform: scale(0.95); }
         <label for="arrangeMode" style="margin:0;">Auto Arrange:</label>
         <select id="arrangeMode" onchange="setArrangeMode(this.value)">
           <option value="alpha">A–Z / 1–9 (Alphabetical, Numerical)</option>
+          <option value="nt_first">Next Topper First</option>
+          <option value="pw_first">Physics Wallah First</option>
           <option value="custom" hidden>Manual Order</option>
         </select>
         <button type="button" class="btn-rgb-blue" onclick="autoArrangeNow()">Auto Arrange</button>
@@ -1008,7 +1091,7 @@ function showApp() {
   loadUserState();
   document.getElementById("authCard").style.display = "none";
   document.getElementById("appWrap").style.display = "block";
-  document.getElementById("userChip").textContent = `${user.name} • ${user.gmail}`;
+  document.getElementById("userChip").textContent = `${user.name} \u2022 ${user.gmail}`;
   render();
 }
 
@@ -1067,12 +1150,32 @@ try {
 } catch {
   state = { ...defaultState };
 }
-if (state.arrangeMode !== "custom") state.arrangeMode = "alpha";
 
+if (state.arrangeMode !== "custom") state.arrangeMode = "alpha";
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+function detectBatchRank(title) {
+  const s = String(title || "").toLowerCase();
+  const isNT = /\b(nt|next\s*topper)\b/.test(s);
+  const isPW = /\b(pw|physics\s*wallah)\b/.test(s);
+  if (state.arrangeMode === "nt_first") {
+    if (isNT && !isPW) return 0;
+    if (isPW && !isNT) return 1;
+    return 2;
+  }
+  if (state.arrangeMode === "pw_first") {
+    if (isPW && !isNT) return 0;
+    if (isNT && !isPW) return 1;
+    return 2;
+  }
+  return 0;
+}
 
 function naturalCompareTitles(a, b, idxA = 0, idxB = 0) {
   if (state.arrangeMode === "custom") return idxA - idxB;
+  const brA = detectBatchRank(a);
+  const brB = detectBatchRank(b);
+  if (brA !== brB) return brA - brB;
   return collator.compare(String(a || "").trim(), String(b || "").trim());
 }
 
@@ -1091,12 +1194,35 @@ window.setArrangeMode = (mode) => {
   save();
 };
 
-// ===== PRESS-AND-HOLD AUTO-SHIFT FOR TOPIC ORDER =====
-let holdTimer = null;
-let holdInterval = null;
+/* ===== CONFETTI BURST ===== */
+function burstConfetti(x, y, count = 70) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols = ["#fde047", "#34d399", "#f472b6", "#38bdf8", "#a78bfa", "#fb923c"];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("i");
+    p.className = "pu-confetti";
+    p.style.left = x + "px";
+    p.style.top = y + "px";
+    p.style.background = cols[i % cols.length];
+    p.style.borderRadius = Math.random() > .5 ? "50%" : "2px";
+    document.body.appendChild(p);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 280;
+    const dx = Math.cos(ang) * dist;
+    const dy = Math.sin(ang) * dist - 130;
+    p.animate([
+      { transform: "translate(-50%,-50%) rotate(0deg) scale(1)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${Math.random() * 900 - 450}deg) scale(.35)`, opacity: 0 }
+    ], { duration: 1100 + Math.random() * 700, easing: "cubic-bezier(.15,.8,.3,1)" })
+      .onfinish = () => p.remove();
+  }
+}
+window.burstConfetti = burstConfetti;
+
+/* ===== PRESS & DRAG TO REORDER (buttons hide while holding) ===== */
+let dragCtx = null;
 let holdActiveId = null;
 let holdActiveDir = 0;
-let holdTickCount = 0;
 let suppressNextClick = false;
 
 function getOrderedTopics() {
@@ -1122,68 +1248,106 @@ function stepMoveTopic(id, dir, steps = 1, persist = true) {
   const [item] = ordered.splice(currentIdx, 1);
   ordered.splice(targetIdx, 0, item);
   state.topics = ordered;
-  holdActiveId = id;
 
   if (persist) save(); else render();
   return true;
 }
 
-function stopHoldMove() {
-  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-  if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
-  const wasHolding = holdActiveId !== null && holdTickCount > 0;
-  if (wasHolding) {
-    try { localStorage.setItem(userKey(), JSON.stringify(state)); } catch {}
-    suppressNextClick = true;
-    setTimeout(() => { suppressNextClick = false; }, 120);
-  }
+function topicListEl() { return document.getElementById("topicList"); }
+
+function endDrag(syncDom) {
+  if (!dragCtx) return;
+  const ctx = dragCtx;
+  dragCtx = null;
+
+  window.removeEventListener("pointermove", onDragMove);
+  window.removeEventListener("pointerup", onDragEnd);
+  window.removeEventListener("pointercancel", onDragEnd);
+
+  const list = topicListEl();
+  if (list) list.classList.remove("dragging");
+  if (ctx.el) ctx.el.classList.remove("dragging-now");
+
   holdActiveId = null;
   holdActiveDir = 0;
-  holdTickCount = 0;
-  document.querySelectorAll(".btn-move.holding").forEach((el) => el.classList.remove("holding"));
+
+  if (!syncDom) return;
+
+  const quickTap = !ctx.moved && (performance.now() - ctx.startTime) < 400;
+
+  if (quickTap) { stepMoveTopic(ctx.id, ctx.dir, 1, true); return; }
+
+  const l2 = topicListEl();
+  if (!l2) return;
+  const idsInDom = [...l2.querySelectorAll(".topic-chip")].map((x) => Number(x.dataset.topicId));
+  const map = new Map(state.topics.map((t) => [t.id, t]));
+  const newTopics = idsInDom.map((i) => map.get(i)).filter(Boolean);
+  state.topics.forEach((t) => { if (!idsInDom.includes(t.id)) newTopics.push(t); });
+
+  const changed = newTopics.some((t, i) => state.topics[i] && state.topics[i].id !== t.id);
+  state.topics = newTopics;
+
+  if (changed) {
+    state.arrangeMode = "custom";
+    const modeSel = document.getElementById("arrangeMode");
+    if (modeSel) modeSel.value = "custom";
+    save();
+    logEvent("TOPIC_DRAGGED", String(ctx.id));
+  } else {
+    render();
+  }
 }
 
-window.startHoldMove = (event, id, dir) => {
+function onDragMove(e) {
+  if (!dragCtx) return;
+  if (Math.abs(e.clientY - dragCtx.startY) > 6) dragCtx.moved = true;
+  if (!dragCtx.moved) return;
+  if (e.cancelable) e.preventDefault();
+
+  const list = topicListEl();
+  const el = dragCtx.el;
+  if (!list || !el) return;
+
+  const next = el.nextElementSibling;
+  const prev = el.previousElementSibling;
+
+  if (next && next.classList.contains("topic-chip")) {
+    const r = next.getBoundingClientRect();
+    if (e.clientY > r.top + r.height / 2) { list.insertBefore(next, el); return; }
+  }
+  if (prev && prev.classList.contains("topic-chip")) {
+    const r = prev.getBoundingClientRect();
+    if (e.clientY < r.top + r.height / 2) { list.insertBefore(el, prev); return; }
+  }
+}
+
+function onDragEnd() { endDrag(true); }
+
+window.startDragReorder = (event, id, dir) => {
   if (event && event.button !== undefined && event.button !== 0) return;
   if (event && event.cancelable) event.preventDefault();
-  stopHoldMove();
+  endDrag(false);
 
+  const list = topicListEl();
+  if (!list) return;
+  const el = list.querySelector('.topic-chip[data-topic-id="' + id + '"]');
+  if (!el) return;
+
+  dragCtx = { id, dir, el, startY: event.clientY, startTime: performance.now(), moved: false };
   holdActiveId = id;
   holdActiveDir = dir;
-  holdTickCount = 0;
 
-  const btnEl = event && event.currentTarget ? event.currentTarget : null;
-  if (btnEl) btnEl.classList.add("holding");
+  list.classList.add("dragging");
+  el.classList.add("dragging-now");
 
-  const movedOnce = stepMoveTopic(id, dir, 1, false);
-  if (!movedOnce) {
-    stopHoldMove();
-    return;
-  }
+  try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
 
-  holdTimer = setTimeout(() => {
-    holdInterval = setInterval(() => {
-      holdTickCount++;
-      const turboSteps = holdTickCount >= 8 ? 4 : holdTickCount >= 4 ? 2 : 1;
-      const moved = stepMoveTopic(id, dir, turboSteps, false);
-      const activeBtn = document.querySelector(`.btn-move[data-move-id="${id}"][data-move-dir="${dir}"]`);
-      if (activeBtn) activeBtn.classList.add("holding");
-      if (!moved) stopHoldMove();
-    }, 95);
-  }, 220);
+  window.addEventListener("pointermove", onDragMove, { passive: false });
+  window.addEventListener("pointerup", onDragEnd);
+  window.addEventListener("pointercancel", onDragEnd);
 };
 
-window.moveTopic = (id, dir) => {
-  if (suppressNextClick) {
-    suppressNextClick = false;
-    return;
-  }
-  stepMoveTopic(id, dir, 1, true);
-};
-
-window.addEventListener("pointerup", stopHoldMove);
-window.addEventListener("pointercancel", stopHoldMove);
-window.addEventListener("blur", stopHoldMove);
+window.moveTopic = (id, dir) => { stepMoveTopic(id, dir, 1, true); };
 
 window.autoArrangeNow = () => {
   const modeSel = document.getElementById("arrangeMode");
@@ -1289,10 +1453,12 @@ window.editTopic = (id) => {
     <label>Need Level</label><select name="priority"><option>Weak</option><option>Medium</option><option>Strong</option></select>
     <label>Hours</label><input name="hours" type="number" min="0.5" max="10" step="0.5">
     <label>Study Link</label><input name="link" type="url">
+    <label>Level</label><select name="level"><option value="">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select>
     <button type="button" data-a="save" style="margin-top:12px">Save</button>
     <button type="button" data-a="cancel" class="btn-secondary" style="margin-top:8px">Cancel</button></div>`;
   const f = (n) => m.querySelector(`[name="${n}"]`);
   ["title", "preferredDay", "priority", "hours", "link"].forEach((n) => { f(n).value = t[n] ?? ""; });
+  f("level").value = [1, 2, 3].includes(t.level) ? String(t.level) : "";
   m.querySelector('[data-a="cancel"]').onclick = () => m.remove();
   m.querySelector('[data-a="save"]').onclick = () => {
     const title = f("title").value.trim();
@@ -1302,7 +1468,8 @@ window.editTopic = (id) => {
       preferredDay: f("preferredDay").value,
       priority: f("priority").value,
       hours: Math.max(0.5, parseFloat(f("hours").value) || 1),
-      link: safeUrl(f("link").value)
+      link: safeUrl(f("link").value),
+      level: Number(f("level").value) || (window.puLevel ? window.puLevel(title) : 2)
     };
     Object.assign(t, c);
     state.schedule.filter((x) => x.id === id && !x.done).forEach((x) => Object.assign(x, c));
@@ -1389,6 +1556,7 @@ window.generateAndShowStep3 = () => {
 
   save();
   logEvent("TIMETABLE_GENERATED", `${state.topics.length} topics`);
+  burstConfetti(window.innerWidth / 2, window.innerHeight / 2.4, 80);
   goToStep(3);
 };
 
@@ -1532,8 +1700,8 @@ function render() {
             <span style="color:var(--muted); margin-left:6px;">${t.hours} hrs</span>${linkHtml}
           </div>
           <div class="actions">
-            <button type="button" class="btn-move${upHolding}" data-move-id="${t.id}" data-move-dir="-1" title="Click or Hold to Move Up" onpointerdown="startHoldMove(event, ${t.id}, -1)" onclick="moveTopic(${t.id}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
-            <button type="button" class="btn-move${downHolding}" data-move-id="${t.id}" data-move-dir="1" title="Click or Hold to Move Down" onpointerdown="startHoldMove(event, ${t.id}, 1)" onclick="moveTopic(${t.id}, 1)" ${idx === sortedTopics.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" class="btn-move${upHolding}" data-move-id="${t.id}" data-move-dir="-1" title="Hold & Drag to Move" onpointerdown="startDragReorder(event, ${t.id}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="btn-move${downHolding}" data-move-id="${t.id}" data-move-dir="1" title="Hold & Drag to Move" onpointerdown="startDragReorder(event, ${t.id}, 1)" ${idx === sortedTopics.length - 1 ? "disabled" : ""}>↓</button>
             <button type="button" class="btn-edit" onclick="editTopic(${t.id})">Edit</button>
             <button type="button" class="btn-del" onclick="deleteTopic(${t.id})">Remove</button>
           </div>
@@ -1546,6 +1714,21 @@ function render() {
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   document.getElementById("progressText").textContent = `Progress: ${pct}% (${done}/${total})`;
   document.getElementById("progressFill").style.width = `${pct}%`;
+
+  /* Gojo progress ring */
+  const ringEl = document.getElementById("gojoRing");
+  if (ringEl) {
+    const C = 2 * Math.PI * 46;
+    ringEl.style.strokeDasharray = C;
+    ringEl.style.strokeDashoffset = C * (1 - pct / 100);
+    ringEl.classList.toggle("gojo-ring-full", pct >= 100 && total > 0);
+  }
+  /* 100% confetti */
+  if (pct >= 100 && total > 0 && window.__lastPct !== 100) {
+    window.__lastPct = 100;
+    burstConfetti(window.innerWidth / 2, window.innerHeight / 3, 100);
+  }
+  if (pct < 100) window.__lastPct = pct;
 
   const container = document.getElementById("planContainer");
   if (total === 0) {
@@ -1811,15 +1994,288 @@ function render() {
   new MutationObserver(refresh).observe(document.getElementById("countdown"), { childList: true });
   refresh();
 
-  const CHAPTERS = [["real number",1.01],["polynomial",1.02],["linear equation",1.03],["probability",1.04],["statistic",1.05],
-    ["arithmetic",2.01],["quadratic",2.02],["coordinate",2.03],["areas related",2.04],["triangle",2.05],["circle",2.06],
-    ["surface area",3.01],["application",3.03],["trigonometr",3.02]];
+  const CHAPTERS = [["real number", 1.01], ["polynomial", 1.02], ["linear equation", 1.03], ["probability", 1.04], ["statistic", 1.05],
+    ["arithmetic", 2.01], ["quadratic", 2.02], ["coordinate", 2.03], ["areas related", 2.04], ["triangle", 2.05], ["circle", 2.06],
+    ["surface area", 3.01], ["application", 3.03], ["trigonometr", 3.02]];
   window.puLevel = function (title) {
     const t = String(title).toLowerCase();
     const found = CHAPTERS.find((c) => t.includes(c[0]));
     return found ? found[1] : 2;
   };
+
+  const level = document.createElement("div");
+  level.innerHTML = '<label for="tLevel">Level</label><select id="tLevel"><option value="">Auto</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select>';
+  document.getElementById("tPriority").parentElement.after(level);
 })();
 </script>
+
+<!-- ===== Scene theme ===== -->
+<style>
+#animeSceneBg{transition:background .8s}
+body[data-scene] .aurora-band,body[data-scene] .pro-orb,body[data-scene] .horizon-ring,body[data-scene] .cyber-grid{display:none}
+body[data-scene="login"] #animeSceneBg{background:radial-gradient(circle at 50% 30%,#7c3aed,#2e1065 45%,#0b0320)}
+body[data-scene="1"] #animeSceneBg{background:linear-gradient(#0ea5e9,#075985 45%,#020c24)}
+body[data-scene="2"] #animeSceneBg{background:linear-gradient(#022c22,#065f46 60%,#14532d)}
+body[data-scene="3"] #animeSceneBg{background:linear-gradient(#3b0764,#be185d 55%,#f97316)}
+body[data-scene="4"] #animeSceneBg{background:radial-gradient(circle at 20% 20%,#0e7490,transparent 45%),radial-gradient(circle at 80% 70%,#a21caf,transparent 45%),#030014}
+body[data-scene="4"] .cyber-grid{display:block}
+.sc-bit{position:absolute;bottom:-30px;animation:scRise linear infinite}
+body[data-scene="login"] .sc-bit{width:8px;height:8px;rotate:45deg;background:#e9d5ff;box-shadow:0 0 14px #c084fc}
+body[data-scene="1"] .sc-bit{width:18px;height:18px;border-radius:50%;border:2px solid #bae6fdaa}
+body[data-scene="2"] .sc-bit{width:7px;height:7px;border-radius:50%;background:#fef08a;box-shadow:0 0 16px 5px #facc15aa}
+body[data-scene="3"] .sc-bit{width:18px;height:24px;border-radius:40%;background:#fde68a;box-shadow:0 0 22px 8px #fb923caa}
+body[data-scene="4"] .sc-bit{width:3px;height:26px;border-radius:9px;background:linear-gradient(#67e8f9,transparent)}
+@keyframes scRise{to{translate:40px -115vh}}
+#scMenuBtn{position:fixed;left:16px;bottom:16px;z-index:60;width:58px;height:58px;border-radius:50%;font-size:26px;padding:0;box-shadow:0 0 22px #f472b6}
+#scMenu{position:fixed;left:16px;bottom:86px;z-index:60;width:min(260px,calc(100vw - 32px));display:none;gap:8px;padding:12px;border-radius:20px;background:#0f0a2af2;border:2px solid #f9a8d4}
+#scMenu.open{display:grid;animation:scPop .4s cubic-bezier(.2,1.5,.4,1)}
+#scMenu button{text-align:left;padding:13px;font-size:15px}
+@keyframes scPop{from{scale:.4;opacity:0}}
+#scIntro{position:fixed;inset:0;z-index:10002;display:grid;place-content:center;text-align:center;padding:20px;background:radial-gradient(circle,#4c1d95,#030014 70%);transition:clip-path .9s,opacity .9s;clip-path:circle(150%)}
+#scIntro.open{clip-path:circle(0%);opacity:0;pointer-events:none}
+#scIntro span{display:inline-block;white-space:pre;font-size:clamp(20px,6.5vw,44px);font-weight:900;color:#fff;text-shadow:0 0 18px #f472b6;animation:scDrop .6s both}
+#scIntro p{color:#7dd3fc;font-weight:800;animation:scDrop .6s 1.5s both}
+#scCal{width:170px;margin:0 auto 22px;border-radius:18px;background:#fff;box-shadow:0 0 40px #f472b6;perspective:600px}
+#scCal .top{padding:8px;border-radius:18px 18px 0 0;background:#e11d48;color:#fff;font-weight:900;letter-spacing:3px}
+#scCal .day{font-size:76px;font-weight:900;line-height:1.5;color:#1e1b4b;transform-origin:top}
+#scIntro .pct{font-size:26px;font-weight:900;color:#fde047;margin-top:8px}
+#scIntro .bar{width:min(260px,70vw);height:9px;margin:12px auto 0;border-radius:9px;background:#fff2;overflow:hidden}
+#scIntro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#38bdf8,#f472b6,#fde047)}
+@keyframes scFlip{from{transform:rotateX(-90deg);opacity:.2}}
+@keyframes scDrop{from{opacity:0;transform:translateY(-44px) scale(2) rotate(-20deg)}}
+@media print{
+  #scMenuBtn,#scMenu,#scIntro,.sc-bit,.pu-modal,.study-buddy.gojo-buddy,#appWrap header,.creator-wrap{display:none!important}
+  *,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important}
+  html,body{overflow:visible!important;height:auto!important;min-height:0!important}
+  body #appWrap{display:block!important}
+  body .step-card{display:block!important;opacity:1!important;transform:none!important;margin:0!important;break-inside:auto!important;page-break-inside:auto!important;break-before:page;page-break-before:always}
+  body #step1{break-before:auto;page-break-before:auto}
+  body .step-card h2{background:none!important;color:#fde047!important}
+  body .day-group,body .task-item,body .topic-chip,body .split-day-card,body .day-box{opacity:1!important;transform:none!important;break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+
+<script>
+(function () {
+  const bg = document.getElementById("animeSceneBg");
+  const app = document.getElementById("appWrap");
+
+  for (let n = 0; n < 22; n++) {
+    const bit = document.createElement("span");
+    bit.className = "sc-bit";
+    bit.style.left = Math.random() * 96 + "%";
+    bit.style.animationDuration = 7 + Math.random() * 10 + "s";
+    bit.style.animationDelay = -Math.random() * 16 + "s";
+    bg.appendChild(bit);
+  }
+
+  const menu = document.createElement("div");
+  menu.id = "scMenu";
+  const btn = document.createElement("button");
+  btn.id = "scMenuBtn";
+  btn.type = "button";
+  btn.textContent = "☰";
+  btn.setAttribute("aria-label", "Menu");
+  btn.onclick = () => menu.classList.toggle("open");
+
+  ["📅 Exam Date & Hours", "📚 Topics", "🗓️ My Timetable", "🤖 AI Time Split"].forEach((label, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = () => {
+      try { window.goToStep(i + 1); } catch (e) {}
+      menu.classList.remove("open");
+    };
+    menu.appendChild(b);
+  });
+  document.body.append(btn, menu);
+  document.addEventListener("pointerdown", (e) => {
+    if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove("open");
+  });
+
+  function setScene() {
+    let scene = "login";
+    if (app && app.style.display !== "none") {
+      if (document.getElementById("step4")?.classList.contains("active")) scene = "4";
+      else if (document.getElementById("step3")?.classList.contains("active")) scene = "3";
+      else if (document.getElementById("step2")?.classList.contains("active")) scene = "2";
+      else if (document.getElementById("step1")?.classList.contains("active")) scene = "1";
+    }
+    if (document.body.dataset.scene !== scene) document.body.dataset.scene = scene;
+  }
+  const obs = new MutationObserver(setScene);
+  [1, 2, 3, 4].forEach((n) => {
+    const el = document.getElementById("step" + n);
+    if (el) obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
+  if (app) obs.observe(app, { attributes: true, attributeFilter: ["style"] });
+  setScene();
+
+  let seen = false;
+  try { seen = sessionStorage.getItem("scIntroSeen") === "1"; } catch (e) {}
+  if (!seen) {
+    const intro = document.createElement("div");
+    intro.id = "scIntro";
+    intro.innerHTML =
+      '<div id="scCal"><div class="top">EXAM</div><div class="day">00</div></div>' +
+      '<p>Preparing your study vault…</p>' +
+      '<div class="pct">0%</div>' +
+      '<div class="bar"><i></i></div>';
+    document.body.appendChild(intro);
+
+    let pct = 0;
+    const pctEl = intro.querySelector(".pct");
+    const barEl = intro.querySelector(".bar i");
+    const dayEl = intro.querySelector(".day");
+    const tick = setInterval(() => {
+      pct = Math.min(100, pct + 6 + Math.random() * 9);
+      pctEl.textContent = Math.round(pct) + "%";
+      barEl.style.width = pct + "%";
+      dayEl.textContent = String(Math.round(pct)).padStart(2, "0");
+      dayEl.style.animation = "none";
+      void dayEl.offsetHeight;
+      dayEl.style.animation = "scFlip .35s both";
+      if (pct >= 100) {
+        clearInterval(tick);
+        setTimeout(() => {
+          intro.classList.add("open");
+          try { sessionStorage.setItem("scIntroSeen", "1"); } catch (e) {}
+          setTimeout(() => intro.remove(), 1000);
+        }, 480);
+      }
+    }, 170);
+
+    intro.addEventListener("click", () => {
+      clearInterval(tick);
+      intro.classList.add("open");
+      try { sessionStorage.setItem("scIntroSeen", "1"); } catch (e) {}
+      setTimeout(() => intro.remove(), 1000);
+    });
+  }
+})();
+</script>
+
+<!-- ===== PWA: install-as-app ===== -->
+<script>
+(function () {
+  "use strict";
+  const DIR  = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+  const PAGE = location.href.split("#")[0];
+
+  function makeIcon(size, maskable) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, size, size);
+    g.addColorStop(0,   "#1e1b4b");
+    g.addColorStop(0.5, "#6d28d9");
+    g.addColorStop(1,   "#db2777");
+    x.fillStyle = g; x.fillRect(0, 0, size, size);
+
+    const rg = x.createRadialGradient(size/2, size*0.42, size*0.04, size/2, size/2, size*0.6);
+    rg.addColorStop(0, "rgba(56,189,248,.60)");
+    rg.addColorStop(1, "rgba(56,189,248,0)");
+    x.fillStyle = rg; x.fillRect(0, 0, size, size);
+
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "bold " + Math.round(size * (maskable ? 0.46 : 0.52)) +
+             'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    x.fillText("📚", size/2, size*0.52);
+    return c.toDataURL("image/png");
+  }
+
+  const icons = [
+    { src: makeIcon(192, false), sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: makeIcon(512, false), sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: makeIcon(512, true),  sizes: "512x512", type: "image/png", purpose: "maskable" }
+  ];
+
+  const manifest = {
+    name: "Pro Smart Study Planner",
+    short_name: "Study Planner",
+    description: "Smart board-exam timetable with AI priority time split.",
+    start_url: PAGE,
+    scope: DIR,
+    display: "standalone",
+    background_color: "#03020c",
+    theme_color: "#03020c",
+    orientation: "portrait-primary",
+    lang: "en",
+    icons: icons
+  };
+
+  try {
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) {}
+
+  function meta(name, content) {
+    let m = document.querySelector('meta[name="' + name + '"]');
+    if (!m) { m = document.createElement("meta"); m.name = name; document.head.appendChild(m); }
+    m.content = content;
+  }
+  meta("theme-color", "#03020c");
+  meta("mobile-web-app-capable", "yes");
+  meta("apple-mobile-web-app-capable", "yes");
+  meta("apple-mobile-web-app-status-bar-style", "black-translucent");
+  meta("apple-mobile-web-app-title", "Study Planner");
+
+  const apple = document.createElement("link");
+  apple.rel = "apple-touch-icon";
+  apple.href = makeIcon(180, false);
+  document.head.appendChild(apple);
+
+  const fav = document.createElement("link");
+  fav.rel = "icon";
+  fav.href = makeIcon(64, false);
+  document.head.appendChild(fav);
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register(DIR + "sw.js", { scope: DIR }).catch(function () {});
+    });
+  }
+
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    addInstallBtn();
+  });
+  window.addEventListener("appinstalled", function () {
+    const b = document.getElementById("installBtn");
+    if (b) b.remove();
+  });
+
+  function addInstallBtn() {
+    if (document.getElementById("installBtn")) return;
+    const signOut = document.querySelector('header button[onclick="signOutUser()"]');
+    if (!signOut) { setTimeout(addInstallBtn, 800); return; }
+    const b = document.createElement("button");
+    b.id = "installBtn";
+    b.type = "button";
+    b.className = "no-print";
+    b.style.cssText =
+      "padding:5px 10px;font-size:12px;border-radius:10px;font-weight:800;" +
+      "cursor:pointer;background:linear-gradient(135deg,#34d399,#38bdf8);color:#04202e;";
+    b.textContent = "⬇ Install App";
+    b.onclick = async function () {
+      if (!deferred) {
+        alert("Chrome के ⋮ मेन्यू से 'Install app' या 'Add to Home screen' चुनें।");
+        return;
+      }
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (e) {}
+      deferred = null;
+      b.remove();
+    };
+    signOut.parentElement.insertBefore(b, signOut);
+  }
+})();
+</script>
+
 </body>
 </html>
