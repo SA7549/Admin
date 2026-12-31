@@ -906,6 +906,19 @@ box-shadow: none !important;
 <button type="button" class="alt" id="otpClose">Close</button>
 </dialog>
 
+<style>
+#hiDlg{border:3px solid #f59e0b;border-radius:28px;padding:32px 24px;width:min(340px,86vw);text-align:center;color:#fff;background:linear-gradient(160deg,#064e3b,#0f766e 55%,#1e3a8a)}
+#hiDlg::backdrop{background:rgba(2,6,23,.75)}
+#hiDlg .big{font-size:64px}
+#hiDlg button{border:0;border-radius:99px;padding:12px 28px;font-weight:800;cursor:pointer;background:#fbbf24;color:#422006}
+</style>
+<dialog id="hiDlg" aria-label="Welcome">
+<div class="big">🎉</div>
+<h2><span id="hiTitle">Welcome</span>, <span id="hiName"></span>!</h2>
+<p>You are now part of AdminKing. Plan well and study smart.</p>
+<form method="dialog"><button>Start studying</button></form>
+</dialog>
+
 <div id="appWrap" style="display:none;">
 <header>
 <div>
@@ -1052,6 +1065,7 @@ import {
 getAuth,
 GoogleAuthProvider,
 signInWithPopup,
+signInWithCustomToken,
 signOut,
 onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -1120,6 +1134,8 @@ const r = await signInWithPopup(auth, provider);
 user = { uid: r.user.uid, name: r.user.displayName || "Student", gmail: r.user.email || "" };
 logEvent("GOOGLE_LOGIN", "Study Planner");
 showApp();
+welcomePopup(user.name);
+sendWelcome(r.user);
 } catch (e) {
 document.getElementById("authErr").textContent =
 (e?.code === "auth/popup-closed-by-user" || e?.code === "auth/popup-blocked")
@@ -1129,7 +1145,6 @@ document.getElementById("authErr").textContent =
 };
 
 window.signOutUser = async () => {
-localStorage.removeItem(OTP_SESSION);
 logEvent("LOGOUT", "Study Planner");
 await signOut(auth).catch(() => {});
 location.reload();
@@ -1137,11 +1152,11 @@ location.reload();
 
 /* ===== EMAIL OTP LOGIN ===== */
 const OTP_API = "https://adminking-otp.opchallenge007.workers.dev";
-const OTP_SESSION = "akOtpSession";
+localStorage.removeItem("akOtpSession");
 const $ = (id) => document.getElementById(id);
 
-function emailLogin(email) {
-user = { uid: "otp_" + email, name: email.split("@")[0], gmail: email };
+function emailLogin(uid, email) {
+user = { uid, name: email.split("@")[0], gmail: email };
 showApp();
 }
 
@@ -1168,10 +1183,12 @@ if (d.sent) {
 $("otpCode").value = "";
 otpStep(true);
 $("otpTo").textContent = "OTP sent to " + email;
-} else if (d.verified) {
-localStorage.setItem(OTP_SESSION, JSON.stringify({ email, until: Date.now() + 30 * 864e5 }));
+} else if (d.verified && d.token) {
+const cred = await signInWithCustomToken(auth, d.token);
 $("otpDlg").close();
-emailLogin(email);
+emailLogin(cred.user.uid, email);
+welcomePopup(user.name);
+if (d.back) $("hiTitle").textContent = "Welcome back";
 logEvent("EMAIL_LOGIN", "Study Planner");
 } else {
 $("otpMsg").textContent = d.error || "Something went wrong.";
@@ -1188,18 +1205,34 @@ $("codeForm").onsubmit = (e) => { e.preventDefault(); otpCall("verify", e.target
 $("otpBack").onclick = () => otpStep(false);
 $("otpClose").onclick = () => $("otpDlg").close();
 
-onAuthStateChanged(auth, (u) => {
-if (!u) {
-try {
-const saved = JSON.parse(localStorage.getItem(OTP_SESSION));
-if (saved && saved.until > Date.now()) emailLogin(saved.email);
-} catch {}
-}
-if (u?.email) {
+onAuthStateChanged(auth, async (u) => {
+if (!u) return;
+if (u.email) {
 user = { uid: u.uid, name: u.displayName || "Student", gmail: u.email };
 showApp();
+return;
 }
+const email = (await u.getIdTokenResult()).claims.email_otp;
+if (email) emailLogin(u.uid, email);
 });
+
+/* ===== GOOGLE WELCOME ===== */
+async function sendWelcome(fbUser) {
+try {
+const r = await fetch(`${OTP_API}/welcome`, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ idToken: await fbUser.getIdToken() })
+});
+if ((await r.json()).back) $("hiTitle").textContent = "Welcome back";
+} catch {}
+}
+
+function welcomePopup(name) {
+$("hiTitle").textContent = "Welcome";
+$("hiName").textContent = name;
+$("hiDlg").showModal();
+}
 
 window.openPlanner = () => {
 const curtain = document.getElementById("curtain");
