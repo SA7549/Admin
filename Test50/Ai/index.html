@@ -170,12 +170,8 @@
       text-align: center;
       animation: rgbBorderGlowSlow 8s linear infinite;
     }
-    .stat-pill.right-stat {
-      color: #4ade80;
-    }
-    .stat-pill.wrong-stat {
-      color: #f87171;
-    }
+    .stat-pill.right-stat { color: #4ade80; }
+    .stat-pill.wrong-stat { color: #f87171; }
     .q-box {
       padding: 16px 14px;
       border-radius: 14px;
@@ -256,16 +252,9 @@
       transition: transform 0.15s, filter 0.2s;
       animation: rgbFlowSlow 7.5s linear infinite;
     }
-    .action-btn:hover:not(:disabled) {
-      filter: brightness(1.1);
-    }
-    .action-btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-    .action-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .action-btn:hover:not(:disabled) { filter: brightness(1.1); }
+    .action-btn:active:not(:disabled) { transform: scale(0.98); }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .secondary-btn {
       padding: 10px 12px;
       font-size: 13px;
@@ -277,10 +266,7 @@
       cursor: pointer;
       transition: transform 0.15s, filter 0.2s;
     }
-    .secondary-btn:hover {
-      filter: brightness(1.12);
-      transform: translateY(-1px);
-    }
+    .secondary-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
     #feedback,
     #loginError {
       margin-top: 12px;
@@ -288,19 +274,16 @@
       font-size: 13.5px;
       font-weight: 600;
       text-align: center;
+      overflow-wrap: anywhere;
     }
-    #loginError {
-      color: #f87171;
-    }
+    #loginError { color: #f87171; }
     .save-note {
       margin-top: 10px;
       font-size: 12px;
       color: #94a3b8;
       text-align: center;
     }
-    .result-box {
-      text-align: center;
-    }
+    .result-box { text-align: center; }
     .score-big {
       font-size: 30px;
       font-weight: 900;
@@ -360,9 +343,7 @@
       animation: rgbBorderGlowSlow 8s linear infinite;
       transition: transform 0.2s ease;
     }
-    .creator-pill:hover {
-      transform: translateY(-1px) scale(1.02);
-    }
+    .creator-pill:hover { transform: translateY(-1px) scale(1.02); }
     .creator-rgb-text {
       background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
       background-size: 240% auto;
@@ -478,13 +459,23 @@
     const OTP_WORKER_URL = "https://adminking-otp.opchallenge007.workers.dev";
     const HISTORY_QUEUE_KEY = "shivanand_worker_history_queue_v1";
 
+    // Yahan apne Firebase Console -> Project Settings se exact values check karke dalein:
     const firebaseConfig = {
       apiKey: "AIzaSyAcqy8qv-RUyQCffPK0R2i8x5ONWtLLo-M",
       authDomain: "adminking-otp.firebaseapp.com",
       projectId: "adminking-otp"
     };
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
+
+    let firebaseReady = false;
+    try {
+      if (window.firebase) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        firebaseReady = true;
+      }
+    } catch (e) {
+      console.error("Firebase init error:", e);
     }
 
     function getDeviceInfo() {
@@ -614,9 +605,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(entry)
       });
-      if (!res.ok) {
-        throw new Error("HTTP " + res.status);
-      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
     }
 
     async function flushHistoryQueue() {
@@ -654,9 +643,7 @@
       };
 
       postSingleEntry(payload)
-        .then(() => {
-          flushHistoryQueue();
-        })
+        .then(() => flushHistoryQueue())
         .catch(() => {
           const q = readHistoryQueue();
           q.push(payload);
@@ -675,9 +662,7 @@
       try {
         localStorage.setItem(getUserStorageKey(state.studentName), JSON.stringify(state));
         const el = document.getElementById("saveStatus");
-        if (el) {
-          el.innerText = "Saved for " + state.studentName + " • " + formatTime(state.elapsedSeconds);
-        }
+        if (el) el.innerText = "Saved for " + state.studentName + " • " + formatTime(state.elapsedSeconds);
       } catch (e) {}
     }
 
@@ -700,20 +685,14 @@
         if (!state.completed) {
           state.elapsedSeconds += 1;
           document.getElementById("timerBadge").innerText = "Time: " + formatTime(state.elapsedSeconds);
-          if (state.elapsedSeconds % 5 === 0) {
-            saveState();
-          }
+          if (state.elapsedSeconds % 5 === 0) saveState();
         }
       }, 1000);
     }
 
     function launchTestForUser(cleanName) {
       const existingState = loadUserState(cleanName);
-      if (existingState) {
-        state = existingState;
-      } else {
-        state = createFreshState(cleanName);
-      }
+      state = existingState ? existingState : createFreshState(cleanName);
       saveState();
       recordAdminHistory("LOGIN", {
         resumedExisting: Boolean(existingState),
@@ -722,33 +701,52 @@
       enterQuizView();
     }
 
+    async function handleGoogleUser(user) {
+      if (!user || !user.email) return;
+      try {
+        const idToken = await user.getIdToken();
+        fetch(`${OTP_WORKER_URL}/welcome`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken })
+        }).catch(() => {});
+      } catch (e) {}
+
+      const displayName = (user.displayName || user.email.split("@")[0] || "Student").trim();
+      launchTestForUser(displayName);
+    }
+
     async function signInWithGoogle() {
       const errEl = document.getElementById("loginError");
       const btnEl = document.getElementById("googleSignInBtn");
       errEl.innerText = "";
+
+      if (!firebaseReady) {
+        errEl.innerText = "Firebase load nahi hua. Internet check karke page refresh karein.";
+        return;
+      }
+
       btnEl.disabled = true;
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
 
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
         const result = await firebase.auth().signInWithPopup(provider);
-        const user = result.user;
-        if (!user || !user.email) {
-          throw new Error("Google sign-in failed.");
-        }
-
-        try {
-          const idToken = await user.getIdToken();
-          fetch(`${OTP_WORKER_URL}/welcome`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idToken })
-          }).catch(() => {});
-        } catch (e) {}
-
-        const displayName = (user.displayName || user.email.split("@")[0] || "Student").trim();
-        launchTestForUser(displayName);
+        await handleGoogleUser(result.user);
       } catch (err) {
-        errEl.innerText = err.message || "Google sign-in cancelled or failed.";
+        const code = err && err.code ? err.code : "";
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await firebase.auth().signInWithRedirect(provider);
+            return;
+          } catch (rErr) {
+            errEl.innerText = `Google login error (${rErr.code || "redirect-failed"}): ${rErr.message}`;
+          }
+        } else {
+          errEl.innerText = code
+            ? `Google Sign-In failed (${code}): ${err.message}`
+            : (err.message || "Google sign-in cancelled or failed.");
+        }
       } finally {
         btnEl.disabled = false;
       }
@@ -817,7 +815,7 @@
           throw new Error(data.error || "Invalid or expired OTP.");
         }
 
-        if (data.token) {
+        if (data.token && firebaseReady) {
           try {
             await firebase.auth().signInWithCustomToken(data.token);
           } catch (e) {}
@@ -927,16 +925,9 @@
       const item = baseQuestions[state.currentIndex];
       const isCorrect = selectedOption === item.answer;
 
-      state.answersRecord[state.currentIndex] = {
-        chosen: selectedOption,
-        isCorrect: isCorrect
-      };
-
-      if (isCorrect) {
-        state.correctCount += 1;
-      } else {
-        state.wrongCount += 1;
-      }
+      state.answersRecord[state.currentIndex] = { chosen: selectedOption, isCorrect };
+      if (isCorrect) state.correctCount += 1;
+      else state.wrongCount += 1;
 
       const buttons = document.querySelectorAll(".option-btn");
       buttons.forEach((btn, idx) => {
@@ -947,13 +938,10 @@
       });
 
       const fb = document.getElementById("feedback");
-      if (isCorrect) {
-        fb.style.color = "#4ade80";
-        fb.innerText = "Well Done!";
-      } else {
-        fb.style.color = "#f87171";
-        fb.innerText = "Incorrect Option. Correct Option Is Highlighted In Green.";
-      }
+      fb.style.color = isCorrect ? "#4ade80" : "#f87171";
+      fb.innerText = isCorrect
+        ? "Well Done!"
+        : "Incorrect Option. Correct Option Is Highlighted In Green.";
 
       updateStatsBar();
       saveState();
@@ -974,9 +962,7 @@
       }
     }
 
-    function finishEarly() {
-      showResult(true);
-    }
+    function finishEarly() { showResult(true); }
 
     function saveStudentReport(reportId, reportData) {
       try {
@@ -990,9 +976,7 @@
     function encodeReportData(obj) {
       const bytes = new TextEncoder().encode(JSON.stringify(obj));
       let bin = "";
-      bytes.forEach((b) => {
-        bin += String.fromCharCode(b);
-      });
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
       return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
@@ -1032,8 +1016,8 @@
         right: state.correctCount,
         wrong: state.wrongCount,
         total: baseQuestions.length,
-        attempted: attempted,
-        accuracy: accuracy,
+        attempted,
+        accuracy,
         time: timeFormatted,
         deviceInfo: getDeviceInfo()
       };
@@ -1051,7 +1035,7 @@
           attempted: reportPayload.attempted,
           accuracy: reportPayload.accuracy,
           time: reportPayload.time,
-          reportId: reportId
+          reportId
         });
       }
 
@@ -1083,7 +1067,7 @@
       clearInterval(timerInterval);
       saveState();
       selectedOption = null;
-      firebase.auth().signOut().catch(() => {});
+      if (firebaseReady) firebase.auth().signOut().catch(() => {});
       resetEmailLogin();
       document.getElementById("emailInput").value = "";
       document.getElementById("quizArea").style.display = "none";
@@ -1103,9 +1087,8 @@
       enterQuizView();
     }
 
-    function resetPageOnRefresh() {
+    async function initPage() {
       clearInterval(timerInterval);
-      state = createFreshState("");
       selectedOption = null;
       resetEmailLogin();
       document.getElementById("emailInput").value = "";
@@ -1113,6 +1096,18 @@
       document.getElementById("resultArea").style.display = "none";
       document.getElementById("loginArea").style.display = "block";
       flushHistoryQueue();
+
+      if (firebaseReady) {
+        try {
+          const res = await firebase.auth().getRedirectResult();
+          if (res && res.user) {
+            await handleGoogleUser(res.user);
+          }
+        } catch (err) {
+          document.getElementById("loginError").innerText =
+            `Redirect login error (${err.code || "error"}): ${err.message}`;
+        }
+      }
     }
 
     document.getElementById("emailInput").addEventListener("keydown", function (e) {
@@ -1129,8 +1124,7 @@
       }
     });
 
-    window.addEventListener("DOMContentLoaded", resetPageOnRefresh);
-    window.addEventListener("pageshow", resetPageOnRefresh);
+    window.addEventListener("DOMContentLoaded", initPage);
   </script>
 </body>
 </html>
