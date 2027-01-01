@@ -95,7 +95,7 @@
       display: block;
     }
 
-    /* Falling Sakura Petals (replaces star dots) */
+    /* Falling Sakura Petals */
     .sakura-petal {
       position: fixed;
       z-index: -1;
@@ -224,7 +224,14 @@
       font-size: 20px;
       font-weight: 900;
       color: #ffffff;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
+    }
+    .test-name-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
     }
     .acc-wrap {
       width: 100%;
@@ -268,13 +275,14 @@
       animation: rcRowIn 0.5s both;
       transition: background 0.2s;
     }
-    .report-table tr:nth-child(1) { animation-delay: 0.15s; }
-    .report-table tr:nth-child(2) { animation-delay: 0.22s; }
-    .report-table tr:nth-child(3) { animation-delay: 0.29s; }
-    .report-table tr:nth-child(4) { animation-delay: 0.36s; }
-    .report-table tr:nth-child(5) { animation-delay: 0.43s; }
-    .report-table tr:nth-child(6) { animation-delay: 0.50s; }
-    .report-table tr:nth-child(7) { animation-delay: 0.57s; }
+    .report-table tr:nth-child(1) { animation-delay: 0.12s; }
+    .report-table tr:nth-child(2) { animation-delay: 0.18s; }
+    .report-table tr:nth-child(3) { animation-delay: 0.24s; }
+    .report-table tr:nth-child(4) { animation-delay: 0.30s; }
+    .report-table tr:nth-child(5) { animation-delay: 0.36s; }
+    .report-table tr:nth-child(6) { animation-delay: 0.42s; }
+    .report-table tr:nth-child(7) { animation-delay: 0.48s; }
+    .report-table tr:nth-child(8) { animation-delay: 0.54s; }
     .report-table tr:hover {
       background: rgba(255, 143, 171, 0.14);
     }
@@ -496,21 +504,31 @@
       }
     }
 
+    function formatTestName(report) {
+      const series = String(report.testSeries || "").trim();
+      const subject = String(report.subject || "").trim();
+      if (series && subject) return series + " • " + subject;
+      return series || subject || "Class 10 Test";
+    }
+
     function renderTable(report) {
       const nameStr = String(report.name || "Student").trim();
       const initial = nameStr.charAt(0).toUpperCase() || "S";
       const accNum = Math.max(0, Math.min(100, parseFloat(report.accuracy) || 0));
+      const testLabel = formatTestName(report);
 
       return (
         "<div class='student-hero'>" +
           "<div class='student-avatar'>" + escapeHtml(initial) + "</div>" +
           "<div class='student-hero-name'>" + escapeHtml(nameStr) + "</div>" +
+          "<div class='test-name-label'>" + escapeHtml(testLabel) + "</div>" +
           "<div class='acc-wrap'>" +
             "<div class='acc-label'><span>Accuracy</span><span>" + escapeHtml(report.accuracy) + "%</span></div>" +
             "<div class='acc-track'><div class='acc-fill' id='accBarFill' data-acc='" + accNum + "'></div></div>" +
           "</div>" +
         "</div>" +
         "<table class='report-table'>" +
+        "<tr><th>Test / Subject</th><td>" + escapeHtml(testLabel) + "</td></tr>" +
         "<tr><th>Student Name</th><td>" + escapeHtml(report.name) + "</td></tr>" +
         "<tr><th>Marks Obtained</th><td>" + escapeHtml(report.right) + " / " + escapeHtml(report.total) + "</td></tr>" +
         "<tr><th>Right Answers</th><td>" + escapeHtml(report.right) + "</td></tr>" +
